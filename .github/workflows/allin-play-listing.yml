@@ -1,0 +1,23 @@
+# AllIn: uploads the Google Play store listing (text, icon, banner, screenshots) from play-store/.
+# Runs when play-store/ changes on allin, or by hand (Actions > AllIn Google Play listing > Run workflow).
+name: AllIn Google Play listing
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [allin]
+    paths: ['play-store/**']
+
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        sparse-checkout: |
+          play-store
+          scripts/allin_play_listing.py
+    - run: pip install google-auth requests
+    - run: python scripts/allin_play_listing.py play-store
+      env:
+        PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
