@@ -85,7 +85,7 @@ fun AppSettingsEntry(
 /** AllIn: the rows for AllIn's own features, shown above Help. */
 private fun LazyListScope.allinSettingsRows() {
   allinRow("Google Voice", R.drawable.symbol_phone_plus_24) { GoogleVoiceSettingsActivity.createIntent(it) }
-  allinRow("Phone texts (SMS & RCS)", R.drawable.symbol_chat_24) { org.thoughtcrime.securesms.googlemessages.GoogleMessagesSettingsActivity.createIntent(it) }
+  allinRow("Phone texts (SMS & RCS)", org.signal.core.ui.R.drawable.symbol_chat_24) { org.thoughtcrime.securesms.googlemessages.GoogleMessagesSettingsActivity.createIntent(it) }
   allinRow("Family (Find My Device)", R.drawable.symbol_location_circle_24) { org.thoughtcrime.securesms.allin.family.FamilySettingsActivity.createIntent(it) }
   allinRow("Deals", R.drawable.symbol_tag_24) { org.thoughtcrime.securesms.allin.deals.DealsSettingsActivity.createIntent(it) }
   allinRow("Fantasy Football", R.drawable.ic_avatar_football, Modifier.size(24.dp)) { FantasySettingsActivity.createIntent(it) }

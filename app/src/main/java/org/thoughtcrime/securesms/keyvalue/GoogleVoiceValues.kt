@@ -1,5 +1,10 @@
 package org.thoughtcrime.securesms.keyvalue
 
+import org.signal.storage.keyvalue.KeyValueStore
+import org.signal.storage.keyvalue.SignalStoreValues
+import org.signal.storage.keyvalue.booleanValue
+import org.signal.storage.keyvalue.longValue
+
 /**
  * AllIn: settings for the optional Google Voice integration. Off by default.
  */
@@ -13,7 +18,8 @@ class GoogleVoiceValues internal constructor(store: KeyValueStore) : SignalStore
 
   public override fun onFirstEverAppLaunch() = Unit
 
-  public override fun getKeysToIncludeInBackup(): List<String> = emptyList()
+  override val keysToIncludeInBackup: List<String>
+    get() = emptyList()
 
   var enabled by booleanValue(ENABLED, false)
 

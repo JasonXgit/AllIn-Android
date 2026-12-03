@@ -1,5 +1,10 @@
 package org.thoughtcrime.securesms.keyvalue
 
+import org.signal.storage.keyvalue.KeyValueStore
+import org.signal.storage.keyvalue.SignalStoreValues
+import org.signal.storage.keyvalue.booleanValue
+import org.signal.storage.keyvalue.longValue
+
 /**
  * AllIn: settings for the optional ESPN fantasy football entry in the chat list. Off by default.
  */
@@ -12,7 +17,8 @@ class FantasyValues internal constructor(store: KeyValueStore) : SignalStoreValu
 
   public override fun onFirstEverAppLaunch() = Unit
 
-  public override fun getKeysToIncludeInBackup(): List<String> = emptyList()
+  override val keysToIncludeInBackup: List<String>
+    get() = emptyList()
 
   var enabled by booleanValue(ENABLED, false)
 

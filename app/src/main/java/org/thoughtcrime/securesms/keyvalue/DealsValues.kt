@@ -1,5 +1,10 @@
 package org.thoughtcrime.securesms.keyvalue
 
+import org.signal.storage.keyvalue.KeyValueStore
+import org.signal.storage.keyvalue.SignalStoreValues
+import org.signal.storage.keyvalue.booleanValue
+import org.signal.storage.keyvalue.stringValue
+
 /**
  * AllIn: settings for the optional Deals entry (Jason's Deal Reader RSS site) in the chat list. Off by default.
  */
@@ -14,7 +19,8 @@ class DealsValues internal constructor(store: KeyValueStore) : SignalStoreValues
 
   public override fun onFirstEverAppLaunch() = Unit
 
-  public override fun getKeysToIncludeInBackup(): List<String> = emptyList()
+  override val keysToIncludeInBackup: List<String>
+    get() = emptyList()
 
   var enabled by booleanValue(ENABLED, false)
 

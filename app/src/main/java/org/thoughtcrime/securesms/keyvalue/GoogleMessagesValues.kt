@@ -1,5 +1,11 @@
 package org.thoughtcrime.securesms.keyvalue
 
+import org.signal.storage.keyvalue.KeyValueStore
+import org.signal.storage.keyvalue.SignalStoreValues
+import org.signal.storage.keyvalue.booleanValue
+import org.signal.storage.keyvalue.stringValue
+import org.signal.storage.keyvalue.longValue
+
 /**
  * AllIn: settings for the optional phone texts (Google Messages) integration. Off by default.
  */
@@ -14,7 +20,8 @@ class GoogleMessagesValues internal constructor(store: KeyValueStore) : SignalSt
 
   public override fun onFirstEverAppLaunch() = Unit
 
-  public override fun getKeysToIncludeInBackup(): List<String> = emptyList()
+  override val keysToIncludeInBackup: List<String>
+    get() = emptyList()
 
   var enabled by booleanValue(ENABLED, false)
 
