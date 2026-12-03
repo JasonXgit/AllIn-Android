@@ -28,6 +28,7 @@ import org.signal.core.util.groups.GroupChangeException
 import org.signal.core.util.logging.Log
 import org.signal.core.util.orNull
 import org.signal.core.util.readToList
+import org.signal.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.conversation.shared.CallEntry
 import org.thoughtcrime.securesms.components.settings.conversation.shared.GroupMember
@@ -58,7 +59,6 @@ import org.thoughtcrime.securesms.messagerequests.MessageRequestRepository
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.recipients.RecipientUtil
 import org.thoughtcrime.securesms.stories.Stories
-import org.thoughtcrime.securesms.util.RemoteConfig
 import java.io.IOException
 import kotlin.coroutines.resume
 
@@ -371,6 +371,8 @@ class ConversationSettingsRepository(
     val self = Recipient.self()
     val selfMemberLevel = record.memberLevel(self)
     val members = record.members
+      .takeUnless { record.isDeletedDataTombstone }
+      .orEmpty()
       .map { Recipient.resolved(it) }
       .map { GroupMember(recipient = it, isAdmin = record.isAdmin(it)) }
       .sortedWith(MEMBER_ORDER)
@@ -392,6 +394,7 @@ class ConversationSettingsRepository(
       canAddMembers = record.isActive && record.membershipAdditionAccessControl.allows(selfMemberLevel),
       isActive = record.isActive,
       isTerminated = record.isTerminated,
+      isDataDeleted = record.isDeletedDataTombstone,
       isAnnouncementGroup = record.isAnnouncementGroup,
       groupLinkEnabled = record.isGroupLinkEnabled,
       membershipCountDescription = membershipCountDescription(pendingMemberCount, members.size),
@@ -424,7 +427,8 @@ class ConversationSettingsRepository(
     val isAnnouncementGroup: Boolean,
     val groupLinkEnabled: Boolean,
     val membershipCountDescription: String,
-    val legacyGroupState: LegacyGroupState
+    val legacyGroupState: LegacyGroupState,
+    val isDataDeleted: Boolean = false
   )
 
   companion object {

@@ -18,6 +18,7 @@ import org.signal.libsignal.zkgroup.groups.GroupMasterKey
 import org.signal.network.util.JsonUtil
 import org.signal.spinner.Plugin
 import org.signal.spinner.PluginResult
+import org.signal.storage.keyvalue.KeyValueDatabase
 import org.signal.storageservice.storage.protos.groups.Member
 import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup
 import org.signal.storageservice.storage.protos.groups.local.DecryptedMember
@@ -26,7 +27,6 @@ import org.thoughtcrime.securesms.attachments.UriAttachment
 import org.thoughtcrime.securesms.crypto.ProfileKeyUtil
 import org.thoughtcrime.securesms.database.AttachmentTable
 import org.thoughtcrime.securesms.database.JobDatabase
-import org.thoughtcrime.securesms.database.KeyValueDatabase
 import org.thoughtcrime.securesms.database.LocalMetricsDatabase
 import org.thoughtcrime.securesms.database.LogDatabase
 import org.thoughtcrime.securesms.database.MegaphoneDatabase
@@ -37,6 +37,7 @@ import org.thoughtcrime.securesms.database.withAttachments
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.mms.IncomingMessage
 import org.thoughtcrime.securesms.mms.OutgoingMessage
+import org.thoughtcrime.securesms.mms.QuoteMissingState
 import org.thoughtcrime.securesms.mms.QuoteModel
 import org.thoughtcrime.securesms.notifications.v2.ConversationId
 import org.thoughtcrime.securesms.profiles.ProfileName
@@ -409,7 +410,7 @@ class ApiPlugin : Plugin {
       }
 
       SignalDatabase.recipients.setProfileKeyIfAbsent(recipientId, ProfileKeyUtil.createNew())
-      SignalDatabase.recipients.setCapabilities(recipientId, SignalServiceProfile.Capabilities(true, true, true, false))
+      SignalDatabase.recipients.setCapabilities(recipientId, SignalServiceProfile.Capabilities(storage = true, storageServiceEncryptionV2 = true, usernameSyncMessages = true, optionalPhoneNumber = false, adminRemoveAndDelete = true))
       SignalDatabase.recipients.setProfileSharing(recipientId, profileSharing)
 
       if (registered) {
@@ -661,7 +662,7 @@ class ApiPlugin : Plugin {
           id = target.dateSent,
           author = quoteAuthorId?.toLongOrNull()?.let { RecipientId.from(it) } ?: target.fromRecipient.id,
           text = quoteBody ?: target.body,
-          isOriginalMissing = quoteMissing,
+          missingState = if (quoteMissing) QuoteMissingState.Original else QuoteMissingState.None,
           attachment = mmsTarget?.slideDeck?.asAttachments()?.firstOrNull(),
           mentions = null,
           type = quoteType,
@@ -677,7 +678,7 @@ class ApiPlugin : Plugin {
         id = System.currentTimeMillis() - 1.days.inWholeMilliseconds,
         author = RecipientId.from(authorId),
         text = quoteBody ?: "",
-        isOriginalMissing = true,
+        missingState = QuoteMissingState.Original,
         attachment = null,
         mentions = null,
         type = quoteType,

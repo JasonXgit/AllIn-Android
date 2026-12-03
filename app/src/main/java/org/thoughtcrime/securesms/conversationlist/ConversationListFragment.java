@@ -47,6 +47,8 @@ import androidx.compose.ui.platform.ComposeView;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
+import androidx.lifecycle.DefaultLifecycleObserver;
+import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.ItemTouchHelper;
@@ -71,11 +73,14 @@ import org.signal.core.util.DimensionUnit;
 import org.signal.core.util.ServiceUtil;
 import org.signal.core.util.Stopwatch;
 import org.signal.core.util.concurrent.LifecycleDisposable;
+import org.signal.core.util.concurrent.RxExtensions;
 import org.signal.core.util.concurrent.SignalExecutors;
 import org.signal.core.util.concurrent.SimpleTask;
 import org.signal.core.util.eventbus.EventBus;
 import org.signal.core.util.eventbus.ThreadMode;
 import org.signal.core.util.logging.Log;
+import org.signal.remoteconfig.RemoteConfig;
+import org.signal.remoteconfig.SelectionLimits;
 import org.thoughtcrime.securesms.MainFragment;
 import org.thoughtcrime.securesms.MainNavigator;
 import org.thoughtcrime.securesms.MuteDialog;
@@ -99,6 +104,7 @@ import org.thoughtcrime.securesms.banner.banners.CdsTemporaryErrorBanner;
 import org.thoughtcrime.securesms.banner.banners.DeprecatedBuildBanner;
 import org.thoughtcrime.securesms.banner.banners.DeprecatedSdkBanner;
 import org.thoughtcrime.securesms.banner.banners.DozeBanner;
+import org.thoughtcrime.securesms.banner.banners.LanguagePackReadyBanner;
 import org.thoughtcrime.securesms.banner.banners.OutdatedBuildBanner;
 import org.thoughtcrime.securesms.banner.banners.ServiceOutageBanner;
 import org.thoughtcrime.securesms.banner.banners.UnauthorizedBanner;
@@ -139,7 +145,6 @@ import org.thoughtcrime.securesms.database.SignalDatabase;
 import org.thoughtcrime.securesms.database.ThreadTable;
 import org.thoughtcrime.securesms.database.model.ThreadWithRecipient;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
-import org.thoughtcrime.securesms.groups.SelectionLimits;
 import org.thoughtcrime.securesms.jobs.RefreshOwnProfileJob;
 import org.thoughtcrime.securesms.keyvalue.AccountValues;
 import org.thoughtcrime.securesms.keyvalue.SignalStore;
@@ -152,7 +157,7 @@ import org.thoughtcrime.securesms.main.MainToolbarViewModel;
 import org.thoughtcrime.securesms.main.Material3OnScrollHelperBinder;
 import org.thoughtcrime.securesms.megaphone.Megaphones;
 import org.thoughtcrime.securesms.notifications.MarkReadReceiver;
-import org.thoughtcrime.securesms.profiles.manage.UsernameEditFragment;
+import org.thoughtcrime.securesms.profiles.manage.username.UsernameEditFragment;
 import org.thoughtcrime.securesms.ratelimit.RecaptchaProofBottomSheetFragment;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.search.MessageResult;
@@ -163,7 +168,6 @@ import org.thoughtcrime.securesms.sms.MessageSender;
 import org.thoughtcrime.securesms.util.AppStartup;
 import org.thoughtcrime.securesms.util.CachedInflater;
 import org.thoughtcrime.securesms.util.ConversationUtil;
-import org.thoughtcrime.securesms.util.RemoteConfig;
 import org.thoughtcrime.securesms.util.SignalLocalMetrics;
 import org.thoughtcrime.securesms.util.SignalProxyUtil;
 import org.thoughtcrime.securesms.util.SnapToTopDataObserver;
@@ -213,7 +217,7 @@ public class ConversationListFragment extends MainFragment implements Conversati
   private View                                   coordinator;
   private RecyclerView                           chatFolderList;
   private RecyclerView                           list;
-  private View                                   searchLoading;
+  private Stub<View>                             searchLoading;
   private boolean                                searchInProgress;
   private Stub<ComposeView>                      bannerView;
   private AllInPinnedRows                        allInPinnedRows;
@@ -324,7 +328,7 @@ public class ConversationListFragment extends MainFragment implements Conversati
 
     chatFolderList          = view.findViewById(R.id.chat_folder_list);
     list                    = view.findViewById(R.id.list);
-    searchLoading           = view.findViewById(R.id.search_loading);
+    searchLoading           = new Stub<>(view.findViewById(R.id.search_loading));
     bottomActionBar         = view.findViewById(R.id.conversation_list_bottom_action_bar);
     bannerView              = new Stub<>(view.findViewById(R.id.banner_compose_view));
     allInPinnedRows         = new AllInPinnedRows(view.findViewById(R.id.allin_pinned_rows), getViewLifecycleOwner());
@@ -537,7 +541,7 @@ public class ConversationListFragment extends MainFragment implements Conversati
     searchAdapter  = null;
 
     if (searchLoading != null) {
-      searchLoading.removeCallbacks(showSearchLoadingRunnable);
+      requireView().removeCallbacks(showSearchLoadingRunnable);
       searchLoading = null;
     }
 
@@ -593,12 +597,7 @@ public class ConversationListFragment extends MainFragment implements Conversati
       SignalStore.inAppPayments().setExpiredBadge(null);
 
       Log.w(TAG, "Displaying bottom sheet for an expired badge", true);
-      ExpiredOneTimeBadgeBottomSheetDialogFragment.show(
-          expiredBadge,
-          unexpectedSubscriptionCancellation,
-          SignalStore.inAppPayments().getUnexpectedSubscriptionCancelationChargeFailure(),
-          getParentFragmentManager()
-      );
+      ExpiredOneTimeBadgeBottomSheetDialogFragment.show(expiredBadge, getParentFragmentManager());
     }
 
     if (this.bannerManager != null) {
@@ -894,7 +893,8 @@ public class ConversationListFragment extends MainFragment implements Conversati
                 })
                 .show();
           }
-        })
+        }),
+        new LanguagePackReadyBanner(requireContext())
     );
 
     this.bannerManager = new BannerManager(bannerRepositories);
@@ -977,11 +977,11 @@ public class ConversationListFragment extends MainFragment implements Conversati
     }
 
     boolean shouldShow = searchInProgress && activeAdapter == searchAdapter;
-    searchLoading.removeCallbacks(showSearchLoadingRunnable);
+    requireView().removeCallbacks(showSearchLoadingRunnable);
 
     if (shouldShow) {
-      if (searchLoading.getVisibility() != View.VISIBLE) {
-        searchLoading.postDelayed(showSearchLoadingRunnable, SEARCH_LOADING_SHOW_DELAY_MS);
+      if (!searchLoading.isVisible()) {
+        requireView().postDelayed(showSearchLoadingRunnable, SEARCH_LOADING_SHOW_DELAY_MS);
       }
     } else {
       searchLoading.setVisibility(View.GONE);
@@ -1006,8 +1006,9 @@ public class ConversationListFragment extends MainFragment implements Conversati
     Class<? extends ConversationListViewModel> viewModelClass = isArchived() ? ConversationListViewModel.ArchivedConversationListViewModel.class : ConversationListViewModel.UnarchivedConversationListViewModel.class;
     viewModel = new ViewModelProvider(requireActivity(), new ConversationListViewModel.Factory(isArchived())).get(viewModelClass);
 
-    lifecycleDisposable.add(viewModel.getConversationsState().subscribe(this::onConversationListChanged));
-    lifecycleDisposable.add(viewModel.getHasNoConversations().subscribe(this::updateEmptyState));
+    submitLoadedConversationsOnStart();
+    RxExtensions.subscribeWhileStarted(viewModel.getConversationsState(), getViewLifecycleOwner(), this::onConversationListChanged);
+    RxExtensions.subscribeWhileStarted(viewModel.getHasNoConversations(), getViewLifecycleOwner(), this::updateEmptyState);
     lifecycleDisposable.add(viewModel.getWebSocketState().subscribe(pipeState -> requireCallback().updateProxyStatus(pipeState)));
     lifecycleDisposable.add(viewModel.getChatFolderState().subscribe(this::onChatFoldersChanged));
 
@@ -1053,9 +1054,31 @@ public class ConversationListFragment extends MainFragment implements Conversati
       CachedInflater.from(context).cacheUntilLimit(R.layout.v2_conversation_item_text_only_outgoing, parent, 25);
       CachedInflater.from(context).cacheUntilLimit(R.layout.conversation_item_received_multimedia, parent, 10);
       CachedInflater.from(context).cacheUntilLimit(R.layout.conversation_item_sent_multimedia, parent, 10);
+      CachedInflater.from(context).cacheUntilLimit(R.layout.conversation_item_received_thumbnail, parent, 5);
+      CachedInflater.from(context).cacheUntilLimit(R.layout.conversation_item_sent_thumbnail, parent, 5);
+      CachedInflater.from(context).cacheUntilLimit(R.layout.conversation_item_thumbnail_thumbnail_view_stub, parent, 10);
+      CachedInflater.from(context).cacheUntilLimit(R.layout.conversation_item_received_audio, parent, 3);
+      CachedInflater.from(context).cacheUntilLimit(R.layout.conversation_item_sent_audio, parent, 3);
       CachedInflater.from(context).cacheUntilLimit(R.layout.conversation_item_update, parent, 5);
       CachedInflater.from(context).cacheUntilLimit(R.layout.cursor_adapter_header_footer_view, parent, 2);
+      CachedInflater.from(context).cacheUntilLimit(R.layout.v2_conversation_fragment, parent, 1);
     }
+  }
+
+  /**
+   * The subscription delivers through a main thread message, which cannot run until the frame that started this view
+   * has finished. Submitting an already loaded list directly lets that same frame draw it.
+   */
+  private void submitLoadedConversationsOnStart() {
+    getViewLifecycleOwner().getLifecycle().addObserver(new DefaultLifecycleObserver() {
+      @Override
+      public void onStart(@NonNull LifecycleOwner owner) {
+        List<Conversation> loaded = viewModel.getCurrentConversations();
+        if (!loaded.isEmpty()) {
+          onConversationListChanged(loaded);
+        }
+      }
+    });
   }
 
   private void onConversationListChanged(@NonNull List<Conversation> conversations) {
@@ -1308,7 +1331,11 @@ public class ConversationListFragment extends MainFragment implements Conversati
                                                     .filter(r -> r.getMuteUntil() != until)
                                                     .map(Recipient::getId)
                                                     .collect(Collectors.toList());
-      SignalDatabase.recipients().setMuted(recipientIds, until);
+      if (recipientIds.isEmpty()) {
+        Log.i(TAG, "All " + conversations.size() + " conversation(s) already muted until " + until + ", skipping.");
+      } else {
+        SignalDatabase.recipients().setMuted(recipientIds, until);
+      }
       return null;
     }, unused -> {
       endActionModeIfActive();
@@ -1407,7 +1434,7 @@ public class ConversationListFragment extends MainFragment implements Conversati
       if (conversation.getThreadRecord().isRead()) {
         items.add(new ActionItem(R.drawable.symbol_chat_badge_24, getResources().getQuantityString(R.plurals.ConversationListFragment_unread_plural, 1), () -> handleMarkAsUnread(id)));
       } else {
-        items.add(new ActionItem(R.drawable.symbol_chat_24, getResources().getQuantityString(R.plurals.ConversationListFragment_read_plural, 1), () -> handleMarkAsRead(id)));
+        items.add(new ActionItem(org.signal.core.ui.R.drawable.symbol_chat_24, getResources().getQuantityString(R.plurals.ConversationListFragment_read_plural, 1), () -> handleMarkAsRead(id)));
       }
 
       if (conversation.getThreadRecord().isPinned()) {
@@ -1542,7 +1569,7 @@ public class ConversationListFragment extends MainFragment implements Conversati
                                       .collect(Collectors.toSet());
 
     if (hasUnread) {
-      items.add(new ActionItem(R.drawable.symbol_chat_24, getResources().getQuantityString(R.plurals.ConversationListFragment_read_plural, count), () -> handleMarkAsRead(selectionIds)));
+      items.add(new ActionItem(org.signal.core.ui.R.drawable.symbol_chat_24, getResources().getQuantityString(R.plurals.ConversationListFragment_read_plural, count), () -> handleMarkAsRead(selectionIds)));
     } else {
       items.add(new ActionItem(R.drawable.symbol_chat_badge_24, getResources().getQuantityString(R.plurals.ConversationListFragment_unread_plural, count), () -> handleMarkAsUnread(selectionIds)));
     }
@@ -1667,7 +1694,7 @@ public class ConversationListFragment extends MainFragment implements Conversati
     }
 
     if (oldIndex < newIndex) {
-      smoothScroller.setTargetPosition(Math.min(newIndex + 1, viewModel.getFolders().size()));
+      smoothScroller.setTargetPosition(Math.min(newIndex + 1, viewModel.getFolders().size() - 1));
     } else {
       smoothScroller.setTargetPosition(Math.max(newIndex - 1, 0));
     }

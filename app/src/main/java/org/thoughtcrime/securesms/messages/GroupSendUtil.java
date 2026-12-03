@@ -9,6 +9,7 @@ import androidx.annotation.WorkerThread;
 import org.signal.core.models.ServiceId;
 import org.signal.core.models.recipients.RecipientId;
 import org.signal.core.util.Util;
+import org.signal.core.util.groups.GroupChangeBusyException;
 import org.signal.core.util.groups.GroupChangeException;
 import org.signal.core.util.logging.Log;
 import org.signal.libsignal.metadata.certificate.SenderCertificate;
@@ -18,7 +19,10 @@ import org.signal.libsignal.protocol.NoSessionException;
 import org.signal.libsignal.zkgroup.groups.GroupSecretParams;
 import org.signal.libsignal.zkgroup.groupsend.GroupSendEndorsement;
 import org.signal.libsignal.zkgroup.groupsend.GroupSendFullToken;
+import org.signal.network.crypto.SealedSenderAccess;
+import org.signal.network.crypto.UnidentifiedAccess;
 import org.signal.network.util.Preconditions;
+import org.signal.remoteconfig.RemoteConfig;
 import org.thoughtcrime.securesms.crypto.SealedSenderAccessUtil;
 import org.thoughtcrime.securesms.crypto.SenderKeyUtil;
 import org.thoughtcrime.securesms.database.MessageSendLogTables;
@@ -35,14 +39,11 @@ import org.thoughtcrime.securesms.keyvalue.SignalStore;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.recipients.RecipientUtil;
 import org.thoughtcrime.securesms.util.RecipientAccessList;
-import org.thoughtcrime.securesms.util.RemoteConfig;
 import org.thoughtcrime.securesms.util.SignalLocalMetrics;
 import org.whispersystems.signalservice.api.SignalServiceMessageSender;
 import org.whispersystems.signalservice.api.SignalServiceMessageSender.LegacyGroupEvents;
 import org.whispersystems.signalservice.api.SignalServiceMessageSender.SenderKeyGroupEvents;
 import org.whispersystems.signalservice.api.crypto.ContentHint;
-import org.whispersystems.signalservice.api.crypto.SealedSenderAccess;
-import org.whispersystems.signalservice.api.crypto.UnidentifiedAccess;
 import org.whispersystems.signalservice.api.crypto.UntrustedIdentityException;
 import org.whispersystems.signalservice.api.groupsv2.GroupSendEndorsements;
 import org.whispersystems.signalservice.api.messages.SendMessageResult;
@@ -297,12 +298,14 @@ public final class GroupSendUtil {
           groupSendEndorsementExpiration = SignalDatabase.groups().getGroupSendEndorsementsExpiration(groupId);
           groupSendEndorsementRecords    = SignalDatabase.groups().getGroupSendEndorsements(groupId);
         } catch (GroupChangeException | IOException e) {
-          if (groupSendEndorsementExpiration == 0) {
-            Log.w(TAG, "Unable to update group send endorsements, falling back to legacy", e);
+          if (groupSendEndorsementExpiration <= System.currentTimeMillis()) {
+            Log.w(TAG, "Unable to update missing or expired group send endorsements, falling back to legacy", e);
             useGroupSendEndorsements = false;
             groupSendEndorsementRecords = new GroupSendEndorsementRecords(Collections.emptyMap());
 
-            GroupSendEndorsementInternalNotifier.maybePostGroupSendFallbackError(context);
+            if (!(e instanceof GroupChangeBusyException)) {
+              GroupSendEndorsementInternalNotifier.maybePostGroupSendFallbackError(context);
+            }
           } else {
             Log.w(TAG, "Unable to update group send endorsements, using what we have", e);
           }

@@ -20,6 +20,7 @@ import org.signal.core.util.logging.Log
 import org.signal.libsignal.zkgroup.InvalidInputException
 import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialPresentation
 import org.signal.network.service.MessageService
+import org.signal.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.contactshare.Contact
 import org.thoughtcrime.securesms.crypto.ProfileKeyUtil
@@ -166,7 +167,8 @@ private fun QuoteModel.toProto(isMessageEdit: Boolean): Either<DataMessageError,
     text = text,
     attachments = quoteAttachments ?: emptyList(),
     bodyRanges = combinedBodyRanges,
-    type = type.dataMessageType.protoType
+    type = type.dataMessageType.protoType,
+    groupId = groupRecipientId?.let { Recipient.resolved(it).requireGroupId().decodedId.toByteString() }
   )
 }
 

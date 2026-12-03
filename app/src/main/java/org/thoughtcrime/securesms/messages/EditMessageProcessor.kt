@@ -130,14 +130,15 @@ object EditMessageProcessor {
     val targetQuote = targetMessage.quote
     val quote: QuoteModel? = if (targetQuote != null && (message.quote != null || (targetMessage.parentStoryId != null && message.storyContext != null))) {
       QuoteModel(
-        targetQuote.id,
-        targetQuote.author,
-        targetQuote.displayText.toString(),
-        targetQuote.isOriginalMissing,
-        null,
-        null,
-        targetQuote.quoteType,
-        null
+        id = targetQuote.id,
+        author = targetQuote.author,
+        text = targetQuote.displayText.toString(),
+        missingState = targetQuote.missingState,
+        attachment = null,
+        mentions = null,
+        type = targetQuote.quoteType,
+        bodyRanges = null,
+        groupRecipientId = targetQuote.groupRecipientId
       )
     } else {
       null
@@ -152,7 +153,6 @@ object EditMessageProcessor {
       serverTimeMillis = envelope.serverTimestamp!!,
       receivedTimeMillis = targetMessage.dateReceived,
       expiresIn = targetMessage.expiresIn,
-      isViewOnce = message.isViewOnce == true,
       isUnidentified = metadata.sealedSender,
       body = message.body,
       groupId = groupId,

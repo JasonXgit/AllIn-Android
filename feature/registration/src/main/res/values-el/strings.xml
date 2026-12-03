@@ -71,6 +71,14 @@
     <string name="RegistrationActivity_link_device">Σύνδεση συσκευής</string>
     <!-- Clickable text that opens a corresponding URL -->
     <string name="RegistrationActivity_learn_more">Μάθε περισσότερα</string>
+    <!-- Dialog message shown when the server rejects the user\'s captcha response during registration -->
+    <string name="PhoneNumberEntryScreen__captcha_not_accepted">Η απάντησή σου για την επαλήθευση δεν έγινε αποδεκτή. Δοκίμασε ξανά ή επικοινώνησε με την υποστήριξη αν το πρόβλημα παραμένει.</string>
+    <!-- Dialog button that lets the user contact support after their captcha response was rejected -->
+    <string name="PhoneNumberEntryScreen__contact_support">Επικοινωνία με την υποστήριξη</string>
+    <!-- Subject line of the support email composed when the user\'s captcha response was rejected during registration -->
+    <string name="PhoneNumberEntryScreen__contact_support_email_subject">Εγγραφή Signal - Το Captcha δεν έγινε αποδεκτό για Android</string>
+    <!-- Text placed in the body of the support email composed when the user\'s captcha response was rejected. Used to route the request, so it is not translated. -->
+  <!-- Removed by excludeNonTranslatables <string name="PhoneNumberEntryScreen__contact_support_email_filter" translatable="false">Signal Registration - Captcha Not Accepted for Android</string> -->
 
     <!-- CountryCodePickerScreen -->
     <!-- Title of the country code selection screen -->
@@ -736,6 +744,8 @@
     <string name="SignalLoginCredentialEntryScreen__show_login_info_again">Εμφάνιση στοιχείων σύνδεσης ξανά</string>
     <!-- Error shown when what the user typed back doesn\'t match the Signal Login they were given. -->
     <string name="SignalLoginCredentialEntryScreen__that_doesnt_match_the_signal_login_you_were_shown">Δεν ταιριάζει με το Signal Login που σου δείξαμε</string>
+    <!-- Subtitle on the Signal Login entry screen when the user opened it from a reminder to check they still know their login -->
+    <string name="SignalLoginCredentialEntryScreen__enter_your_signal_login_to_verify_you_still_know_it">Γράψε το Signal Login σου για να βεβαιωθούμε ότι το θυμάσαι.</string>
 
     <!-- Add username screen -->
     <!-- Title of the screen offering the user an optional username. -->
@@ -820,4 +830,16 @@
     <string name="TwoFactorSelectionScreen__cancel">Ακύρωση</string>
     <!-- Dialog message shown when a passkey verification attempt fails for a reason the user can\'t act on -->
     <string name="TwoFactorSelectionScreen__something_went_wrong_with_your_passkey">Κάτι πήγε στραβά με το κλειδί πρόσβασής σου. Δοκίμασε ξανά ή επίλεξε διαφορετική μέθοδο.</string>
+
+    <!-- PasskeyVerificationScreen -->
+    <!-- Title of the screen asking the user to verify their account with their passkey -->
+    <string name="PasskeyVerificationScreen__two_factor_authentication">Έλεγχος ταυτότητας δύο παραγόντων</string>
+    <!-- Subtitle telling the user to verify their account with their passkey -->
+    <string name="PasskeyVerificationScreen__to_continue_verify_your_account">Για να συνεχίσεις, επιβεβαίωσε τον λογαριασμό σου με το κλειδί πρόσβασης.</string>
+    <!-- Button text to start verifying with a passkey -->
+    <string name="PasskeyVerificationScreen__continue">Συνέχεια</string>
+    <!-- Button text to cancel two-factor authentication -->
+    <string name="PasskeyVerificationScreen__cancel">Ακύρωση</string>
+    <!-- Dialog message shown when a passkey verification attempt fails for a reason the user can\'t act on -->
+    <string name="PasskeyVerificationScreen__something_went_wrong_with_your_passkey">Κάτι πήγε στραβά με το κλειδί πρόσβασής σου. Δοκίμασε ξανά.</string>
 </resources>

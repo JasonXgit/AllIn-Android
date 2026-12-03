@@ -60,6 +60,7 @@ import org.thoughtcrime.securesms.util.VibrateUtil
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingModel
 import org.thoughtcrime.securesms.util.hasExtraText
 import org.thoughtcrime.securesms.util.hasNoBubble
+import org.thoughtcrime.securesms.util.isBodyTruncated
 import org.thoughtcrime.securesms.util.isScheduled
 import org.thoughtcrime.securesms.util.visible
 import java.util.Locale
@@ -115,6 +116,8 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
   private val footerDrawable = ChatColorsDrawable(conversationContext::getChatColorsData)
   private val senderDrawable = ChatColorsDrawable(conversationContext::getChatColorsData)
   private val bodyBubbleLayoutTransition = BodyBubbleLayoutTransition()
+  private val footerFadeTransition = V2FooterFadeTransition()
+  private val bubbleBoundsAnimator = V2BubbleBoundsAnimator(binding.bodyWrapper)
 
   private val gestureDetector = GestureDetector(
     context,
@@ -132,9 +135,9 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
   protected lateinit var shape: V2ConversationItemShape.MessageShape
 
   private val replyDelegate = object : V2ConversationItemLayout.OnMeasureListener {
-    override fun onPreMeasure() = Unit
+    override fun onPreMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) = Unit
 
-    override fun onPostMeasure(): Boolean {
+    override fun onPostMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int): Boolean {
       return false
     }
   }
@@ -218,6 +221,23 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
         hasProcessedSupportedPayload = true
       }
     }
+
+    val isSameMessage = this::conversationMessage.isInitialized &&
+      model is ConversationMessageElement &&
+      model.conversationMessage.messageRecord.id == conversationMessage.messageRecord.id
+
+    val rootLayoutTransition = if (isSameMessage) footerFadeTransition else null
+    if (binding.root.layoutTransition !== rootLayoutTransition) {
+      binding.root.layoutTransition = rootLayoutTransition
+    }
+
+    if (isSameMessage) {
+      bubbleBoundsAnimator.animateNextLayout()
+    } else {
+      bubbleBoundsAnimator.cancel()
+    }
+
+    binding.deliveryStatus?.setAnimateStateChanges(isSameMessage)
 
     check(model is ConversationMessageElement)
 
@@ -427,7 +447,7 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
   }
 
   private fun linkifyMessageBody(messageBody: Spannable) {
-    V2ConversationItemUtils.linkifyUrlLinks(messageBody, conversationContext.selectedItems.isEmpty(), conversationContext.clickListener::onUrlClicked)
+    V2ConversationItemUtils.linkifyUrlLinks(messageBody, conversationContext.selectedItems.isEmpty(), conversationContext.clickListener::onUrlClicked, conversationMessage.messageRecord.isBodyTruncated())
 
     if (conversationMessage.hasStyleLinks()) {
       val isReleaseNotes = conversationMessage.threadRecipient.isReleaseNotes
@@ -509,7 +529,7 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
   private fun presentFooterExpiry() {
     val timer = binding.footerExpiry
     val record = conversationMessage.messageRecord
-    if (record.expiresIn > 0 && !record.isPending) {
+    if (record.expiresIn > 0) {
       timer.setColorFilter(themeDelegate.getFooterForegroundColor(conversationMessage), PorterDuff.Mode.SRC_IN)
 
       timer.visible = true
@@ -862,9 +882,9 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
   }
 
   private inner class ReactionMeasureListener : V2ConversationItemLayout.OnMeasureListener {
-    override fun onPreMeasure() = Unit
+    override fun onPreMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) = Unit
 
-    override fun onPostMeasure(): Boolean {
+    override fun onPostMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int): Boolean {
       return binding.reactions.setBubbleWidth(binding.bodyWrapper.measuredWidth)
     }
   }

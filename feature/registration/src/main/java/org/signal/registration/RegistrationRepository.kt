@@ -119,6 +119,7 @@ class RegistrationRepository(
   val isLinkAndSyncAvailable: Boolean,
   val isPhoneNumberlessRegistrationAvailable: Boolean = false,
   private val isGooglePlayBillingAvailable: Boolean = false,
+  private val isAdminRemoveAndDeleteCapable: Boolean = false,
   private val signalLoginPurchaseApi: OneTimePurchaseApi,
   private val googlePlayServicesStatus: () -> PaymentAvailability = { PaymentAvailability.fromConnectionResult(GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context)) }
 ) {
@@ -155,6 +156,7 @@ class RegistrationRepository(
         isLinkAndSyncAvailable = dependencies.isLinkAndSyncAvailable,
         isPhoneNumberlessRegistrationAvailable = dependencies.isPhoneNumberlessRegistrationAvailable,
         isGooglePlayBillingAvailable = dependencies.isGooglePlayBillingAvailable,
+        isAdminRemoveAndDeleteCapable = dependencies.isAdminRemoveAndDeleteCapable,
         signalLoginPurchaseApi = BillingFactory.createOneTimePurchaseApi(
           context = application,
           isAvailable = dependencies.isGooglePlayBillingAvailable
@@ -847,6 +849,10 @@ class RegistrationRepository(
 
     if (result is RequestResult.Success && result.result.response.authCredentialSalt == null) {
       Log.w(TAG, "[reRegisterAccountWithoutPhoneNumber] The service did not return an authCredentialSalt!")
+    }
+
+    if (result is RequestResult.Success && (totp != null || webAuthnResponse != null)) {
+      storageController.markHasTwoFactorMethods()
     }
 
     result
@@ -1735,7 +1741,9 @@ class RegistrationRepository(
       attachmentBackfill = true,
       spqr = true,
       usernameChangeSyncMessage = true,
-      optionalPhoneNumber = false
+      optionalPhoneNumber = false,
+      replyPrivately = true,
+      adminRemoveAndDelete = isAdminRemoveAndDeleteCapable
     )
   }
 

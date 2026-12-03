@@ -15,20 +15,23 @@ import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.fragment.compose.AndroidFragment
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.signal.core.models.recipients.RecipientId
 import org.signal.core.ui.WindowBreakpoint
+import org.signal.core.ui.compose.Fragments
+import org.signal.core.ui.compose.KeepScreenOnEffect
 import org.signal.core.ui.compose.LocalChatColorProvider
 import org.signal.core.ui.compose.LocalDisplayNameProvider
 import org.signal.core.ui.getWindowBreakpoint
@@ -114,12 +117,15 @@ class MediaSendV3Activity :
       val isOnCaptureScreen = viewModel.backStack.lastOrNull() is MediaSendRoute.Capture
       val noteToSelf = stringResource(R.string.note_to_self)
 
+      KeepScreenOnEffect()
+
       LaunchedEffect(isOnCaptureScreen) {
         onCaptureScreenChanged(isOnCaptureScreen)
       }
 
       CompositionLocalProvider(
         LocalAddAMessageRowTextField provides { message, modifier ->
+          val textColor = MaterialTheme.colorScheme.onSurfaceVariant.toArgb()
           AndroidView(
             factory = {
               EmojiTextView(it).apply {
@@ -131,6 +137,7 @@ class MediaSendV3Activity :
             },
             update = { view ->
               view.text = message
+              view.setTextColor(textColor)
             },
             modifier = modifier
           )
@@ -156,13 +163,13 @@ class MediaSendV3Activity :
         MediaSendScreen(
           contractArgs = contractArgs,
           textStoryEditorSlot = {
-            AndroidFragment(
+            Fragments.Fragment(
               clazz = TextStoryPostCreationFragment::class.java,
               modifier = Modifier.fillMaxSize()
             )
           },
           sendSlot = {
-            AndroidFragment(
+            Fragments.Fragment(
               clazz = MediaSendV3ForwardFragment::class.java,
               modifier = Modifier.fillMaxSize()
             )

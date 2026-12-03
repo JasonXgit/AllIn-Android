@@ -28,6 +28,7 @@ import org.signal.network.api.AttachmentApi
 import org.signal.network.api.CdnApi
 import org.signal.network.exceptions.NonSuccessfulResponseCodeException
 import org.signal.network.exceptions.PushNetworkException
+import org.signal.storageservice.storage.protos.groups.AvatarUploadAttributes
 import org.whispersystems.signalservice.api.crypto.AttachmentCipherStreamUtil
 import org.whispersystems.signalservice.api.messages.SignalServiceAttachment
 import org.whispersystems.signalservice.api.messages.SignalServiceAttachmentStream
@@ -63,6 +64,15 @@ class CdnServiceTest {
 
   private val cdn3Form = AttachmentUploadForm(cdn = 3, key = "cdn-key", headers = mapOf("Authorization" to "Bearer token"), signedUploadLocation = "https://upload.test/tus")
   private val cdn2Form = AttachmentUploadForm(cdn = 2, key = "cdn-key", headers = mapOf("Authorization" to "Bearer token"), signedUploadLocation = "https://upload.test/signed")
+  private val groupAvatarForm = AvatarUploadAttributes(
+    key = "groups/avatar-key",
+    credential = "credential",
+    acl = "private",
+    algorithm = "AWS4-HMAC-SHA256",
+    date = "20261130T000000Z",
+    policy = "policy",
+    signature = "signature"
+  )
 
   @Test
   fun `fresh CDN3 attachment is created with its data and the resume spec is reported first`() = runTest {
@@ -255,6 +265,75 @@ class CdnServiceTest {
       .isInstanceOf<NonSuccessfulResponseCodeException>()
       .prop(NonSuccessfulResponseCodeException::code)
       .isEqualTo(429)
+  }
+
+  @Test
+  fun `uploadGroupAvatarBlocking returns the CDN key on success`() {
+    coEvery { cdnApi.uploadGroupAvatar(groupAvatarForm, any()) } returns RequestResult.Success("groups/avatar-key")
+
+    assertThat(service.uploadGroupAvatarBlocking(groupAvatarForm, ByteArray(1))).isEqualTo("groups/avatar-key")
+  }
+
+  @Test
+  fun `uploadGroupAvatarBlocking throws the exceptions GroupsV2Api expects`() {
+    coEvery { cdnApi.uploadGroupAvatar(groupAvatarForm, any()) } returns RequestResult.NonSuccess(CdnApi.UploadError.TooLarge)
+    assertFailure { service.uploadGroupAvatarBlocking(groupAvatarForm, ByteArray(1)) }
+      .isInstanceOf<NonSuccessfulResponseCodeException>()
+      .prop(NonSuccessfulResponseCodeException::code)
+      .isEqualTo(413)
+
+    coEvery { cdnApi.uploadGroupAvatar(groupAvatarForm, any()) } returns RequestResult.NonSuccess(CdnApi.UploadError.RateLimited(5.seconds))
+    assertFailure { service.uploadGroupAvatarBlocking(groupAvatarForm, ByteArray(1)) }
+      .isInstanceOf<NonSuccessfulResponseCodeException>()
+      .prop(NonSuccessfulResponseCodeException::code)
+      .isEqualTo(429)
+
+    coEvery { cdnApi.uploadGroupAvatar(groupAvatarForm, any()) } returns RequestResult.RetryableNetworkError(IOException("offline"))
+    assertFailure { service.uploadGroupAvatarBlocking(groupAvatarForm, ByteArray(1)) }.isInstanceOf<PushNetworkException>()
+
+    val pushNetworkException = PushNetworkException("offline")
+    coEvery { cdnApi.uploadGroupAvatar(groupAvatarForm, any()) } returns RequestResult.RetryableNetworkError(pushNetworkException)
+    assertFailure { service.uploadGroupAvatarBlocking(groupAvatarForm, ByteArray(1)) }.isSameInstanceAs(pushNetworkException)
+  }
+
+  @Test
+  fun `uploading without a form fetches one and uploads with a new key`() = runTest {
+    every { attachmentApi.getAttachmentV4UploadForm(CIPHERTEXT_LENGTH) } returns RequestResult.Success(cdn3Form)
+    var sent: ByteArray? = null
+    coEvery { cdnApi.createUploadWithData(cdn3Form, null, CIPHERTEXT_LENGTH, CIPHERTEXT_LENGTH, any()) } answers {
+      sent = writeBody(arg(4))
+      RequestResult.Success(CIPHERTEXT_LENGTH)
+    }
+
+    val result = service.uploadAttachment(attachmentStream())
+
+    val upload = (result as RequestResult.Success).result
+    assertThat(upload.cdnNumber).isEqualTo(3)
+    assertThat(upload.remoteId.toString()).isEqualTo("cdn-key")
+    assertThat(upload.dataSize).isEqualTo(PLAINTEXT_LENGTH)
+    assertThat(upload.key.size).isEqualTo(64)
+    assertThat(sent!!.size.toLong()).isEqualTo(CIPHERTEXT_LENGTH)
+  }
+
+  @Test
+  fun `uploading without a form reports a too large form as TooLarge without contacting the CDN`() = runTest {
+    every { attachmentApi.getAttachmentV4UploadForm(CIPHERTEXT_LENGTH) } returns RequestResult.NonSuccess(UploadTooLargeException("too large"))
+
+    val result = service.uploadAttachment(attachmentStream())
+
+    assertThat(result).isEqualTo(RequestResult.NonSuccess(CdnApi.UploadError.TooLarge))
+    coVerify(exactly = 0) { cdnApi.createUploadWithData(any(), any(), any(), any(), any()) }
+    coVerify(exactly = 0) { cdnApi.createResumableUpload(any(), any()) }
+  }
+
+  @Test
+  fun `uploading without a form passes through a network error fetching the form`() = runTest {
+    val error = RequestResult.RetryableNetworkError(IOException("offline"))
+    every { attachmentApi.getAttachmentV4UploadForm(CIPHERTEXT_LENGTH) } returns error
+
+    val result = service.uploadAttachment(attachmentStream())
+
+    assertThat(result).isEqualTo(error)
   }
 
   @Test

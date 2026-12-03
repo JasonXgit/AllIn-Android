@@ -7,10 +7,7 @@
 
 package org.signal.registration
 
-import android.app.Activity
-import android.content.ActivityNotFoundException
 import android.content.Context
-import android.content.Intent
 import android.os.Parcelable
 import android.widget.Toast
 import androidx.activity.compose.LocalActivity
@@ -29,7 +26,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -56,6 +52,7 @@ import org.signal.core.ui.navigation.ResultEventBus
 import org.signal.core.ui.navigation.TransitionSpecs
 import org.signal.core.util.LinkActions
 import org.signal.core.util.LinkActions.OpenUrlError
+import org.signal.core.util.PlayStoreUtil
 import org.signal.core.util.Result
 import org.signal.core.util.Util
 import org.signal.core.util.billing.OneTimePurchaseResult
@@ -107,6 +104,10 @@ import org.signal.registration.screens.localbackuprestore.LocalBackupRestoreView
 import org.signal.registration.screens.messagesync.MessageSyncScreen
 import org.signal.registration.screens.messagesync.MessageSyncScreenAction
 import org.signal.registration.screens.messagesync.MessageSyncViewModel
+import org.signal.registration.screens.passkeyverification.PasskeyVerificationAction
+import org.signal.registration.screens.passkeyverification.PasskeyVerificationScreen
+import org.signal.registration.screens.passkeyverification.PasskeyVerificationScreenEvents
+import org.signal.registration.screens.passkeyverification.PasskeyVerificationViewModel
 import org.signal.registration.screens.permissions.PermissionsScreen
 import org.signal.registration.screens.phonenumber.PhoneNumberEntryScreenEvents
 import org.signal.registration.screens.phonenumber.PhoneNumberEntryViewModel
@@ -229,6 +230,10 @@ sealed interface RegistrationRoute : NavKey, Parcelable {
   /** Choosing which second factor to authenticate with when logging in requires two-factor authentication. */
   @Serializable
   data class TwoFactorSelection(val methods: List<TwoFactorMethod>) : RegistrationRoute
+
+  /** Authenticating with a passkey when that's the only second factor the account has. */
+  @Serializable
+  data class PasskeyVerification(val parameters: WebAuthnParameters) : RegistrationRoute
 
   /** Entering the six-digit code from the user's authenticator app. */
   @Serializable
@@ -724,7 +729,7 @@ private fun EntryProviderScope<NavKey>.navigationEntries(
     val purchaseScope = rememberCoroutineScope()
     CollectActions(viewModel.actions) { action ->
       when (action) {
-        SignalLoginPaymentScreenActions.OpenLearnMoreArticle -> openUrl(context, "https://support.signal.org/hc/articles/11197884108826")
+        SignalLoginPaymentScreenActions.OpenLearnMoreArticle -> openUrl(context, SignalLoginCredentialEntryScreenActions.NEED_HELP_ARTICLE_URL)
 
         SignalLoginPaymentScreenActions.OpenPaymentUnavailableArticle -> openUrl(context, "https://support.signal.org/hc/articles/11228705649690")
 
@@ -747,7 +752,7 @@ private fun EntryProviderScope<NavKey>.navigationEntries(
           }
         }
 
-        SignalLoginPaymentScreenActions.OpenPlayStore -> openPlayStore(context)
+        SignalLoginPaymentScreenActions.OpenPlayStore -> PlayStoreUtil.openPlayStoreHome(context)
       }
     }
 
@@ -912,7 +917,7 @@ private fun EntryProviderScope<NavKey>.navigationEntries(
     val state by viewModel.state.collectAsStateWithLifecycle()
     CollectActions(viewModel.actions) { action ->
       when (action) {
-        SignalLoginCredentialEntryScreenActions.OpenNeedHelpArticle -> openUrl(context, "https://support.signal.org/hc/articles/11197884108826")
+        SignalLoginCredentialEntryScreenActions.OpenNeedHelpArticle -> openUrl(context, SignalLoginCredentialEntryScreenActions.NEED_HELP_ARTICLE_URL)
       }
     }
 
@@ -965,6 +970,46 @@ private fun EntryProviderScope<NavKey>.navigationEntries(
     }
 
     TwoFactorSelectionScreen(
+      state = state,
+      onEvent = { viewModel.onEvent(it) }
+    )
+  }
+
+  // -- Passkey Verification Screen
+  entry<RegistrationRoute.PasskeyVerification> { key ->
+    val viewModel: PasskeyVerificationViewModel = viewModel {
+      PasskeyVerificationViewModel(
+        parameters = key.parameters,
+        parentEventEmitter = parentEventEmitter
+      )
+    }
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val activity = LocalActivity.current
+    val scope = rememberCoroutineScope()
+
+    CollectActions(viewModel.actions) { action ->
+      when (action) {
+        is PasskeyVerificationAction.AuthenticateWithPasskey -> {
+          if (activity == null) {
+            Log.w(TAG, "[PasskeyVerification] No activity to show the passkey provider's sheet on. Leaving the user on the verification screen.")
+            viewModel.onEvent(PasskeyVerificationScreenEvents.PasskeyCeremonyFailed)
+          } else {
+            scope.launch {
+              runPasskeyAssertion(
+                activityContext = activity,
+                relyingPartyId = RegistrationDependencies.get().webAuthnRelyingPartyId,
+                parameters = action.parameters,
+                resultBus = registrationViewModel.resultBus,
+                parentEventEmitter = parentEventEmitter,
+                onCeremonyFailed = { viewModel.onEvent(PasskeyVerificationScreenEvents.PasskeyCeremonyFailed) }
+              )
+            }
+          }
+        }
+      }
+    }
+
+    PasskeyVerificationScreen(
       state = state,
       onEvent = { viewModel.onEvent(it) }
     )
@@ -1393,21 +1438,5 @@ private fun openUrl(context: Context, url: String) {
     when (error) {
       OpenUrlError.NoBrowserFound -> Toast.makeText(context, R.string.LinkActions_error_no_browser_found, Toast.LENGTH_SHORT).show()
     }
-  }
-}
-
-/** Opens the Play Store app so the user can sign into it, falling back to the web store when it is not installed. */
-private fun openPlayStore(context: Context) {
-  val intent = Intent(Intent.ACTION_VIEW, "market://details?id=com.android.vending".toUri()).apply {
-    setPackage("com.android.vending")
-    if (context !is Activity) {
-      addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    }
-  }
-
-  try {
-    context.startActivity(intent)
-  } catch (_: ActivityNotFoundException) {
-    openUrl(context, "https://play.google.com/store/apps/")
   }
 }

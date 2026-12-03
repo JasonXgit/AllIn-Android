@@ -15,6 +15,7 @@ import androidx.annotation.Nullable;
 import org.signal.core.models.ServiceId.ACI;
 import org.signal.core.models.recipients.RecipientId;
 import org.signal.core.util.AppForegroundObserver;
+import org.signal.core.util.Stopwatch;
 import org.signal.core.util.Util;
 import org.signal.core.util.concurrent.KeyedSerialMonoLifoExecutor;
 import org.signal.core.util.concurrent.SignalExecutors;
@@ -28,6 +29,8 @@ import org.signal.libsignal.zkgroup.calllinks.CallLinkAuthCredentialPresentation
 import org.signal.libsignal.zkgroup.calllinks.CallLinkSecretParams;
 import org.signal.libsignal.zkgroup.groups.GroupIdentifier;
 import org.signal.network.NetworkResult;
+import org.signal.network.crypto.SealedSenderAccess;
+import org.signal.ringrtc.AudioConfig;
 import org.signal.ringrtc.CallException;
 import org.signal.ringrtc.CallId;
 import org.signal.ringrtc.CallLinkRootKey;
@@ -39,8 +42,10 @@ import org.signal.ringrtc.HttpHeader;
 import org.signal.ringrtc.NetworkRoute;
 import org.signal.ringrtc.PeekInfo;
 import org.signal.ringrtc.Remote;
+import org.signal.ringrtc.VideoConfig;
 import org.signal.storageservice.storage.protos.groups.ExternalGroupCredential;
 import org.thoughtcrime.securesms.calls.quality.CallQuality;
+import org.thoughtcrime.securesms.components.webrtc.EglBaseWrapper;
 import org.thoughtcrime.securesms.components.webrtc.v2.CallIntent;
 import org.thoughtcrime.securesms.crypto.SealedSenderAccessUtil;
 import org.thoughtcrime.securesms.crypto.storage.SignalServiceAccountDataStoreImpl;
@@ -79,9 +84,9 @@ import org.thoughtcrime.securesms.util.rx.RxStore;
 import org.thoughtcrime.securesms.webrtc.CallNotificationBuilder;
 import org.thoughtcrime.securesms.webrtc.audio.SignalAudioManager;
 import org.thoughtcrime.securesms.webrtc.locks.LockManager;
+import org.webrtc.EglBase;
 import org.webrtc.PeerConnection;
 import org.whispersystems.signalservice.api.NetworkResultUtil;
-import org.whispersystems.signalservice.api.crypto.SealedSenderAccess;
 import org.whispersystems.signalservice.api.crypto.UntrustedIdentityException;
 import org.whispersystems.signalservice.api.messages.SendMessageResult;
 import org.whispersystems.signalservice.api.messages.calls.CallingResponse;
@@ -150,6 +155,8 @@ public final class SignalCallManager implements CallManager.Observer, GroupCall.
   private RxStore<Map<RecipientId, CallLinkPeekInfo>> linkPeekInfoStore;
 
   public SignalCallManager(@NonNull Application application) {
+    Stopwatch stopwatch = new Stopwatch("call-manager-init");
+
     this.context             = application.getApplicationContext();
     this.lockManager         = new LockManager(this.context);
     this.serviceExecutor     = Executors.newSingleThreadExecutor();
@@ -157,13 +164,23 @@ public final class SignalCallManager implements CallManager.Observer, GroupCall.
     this.ephemeralStateStore = new RxStore<>(new WebRtcEphemeralState(), Schedulers.from(serviceExecutor));
     this.linkPeekInfoStore   = new RxStore<>(new HashMap<>(), Schedulers.from(serviceExecutor));
 
+    EglBase eglBase = null;
+    try {
+      eglBase = EglBaseWrapper.pinRootEglBase().require();
+    } catch (RuntimeException e) {
+      Log.w(TAG, "Unable to create root EglBase, falling back to software codecs", e);
+    }
+    stopwatch.split("egl");
+
     CallManager callManager = null;
     try {
-      callManager = CallManager.createCallManager(this);
+      AudioConfig audioConfig = RingRtcDynamicConfiguration.getAudioConfig();
+      callManager = CallManager.createCallManager(this, eglBase, audioConfig);
     } catch (CallException e) {
       Log.w(TAG, "Unable to create CallManager", e);
     }
     this.callManager = callManager;
+    stopwatch.split("call-manager");
 
     this.serviceState = new WebRtcServiceState(new IdleActionProcessor(new WebRtcInteractor(this.context,
                                                                                             this,
@@ -171,6 +188,8 @@ public final class SignalCallManager implements CallManager.Observer, GroupCall.
                                                                                             this,
                                                                                             this,
                                                                                             this)));
+
+    Log.i(TAG, stopwatch.stopAndGetLogString() + " on " + Thread.currentThread().getName());
   }
 
   public @NonNull Flowable<WebRtcEphemeralState> ephemeralStates() {
@@ -404,7 +423,11 @@ public final class SignalCallManager implements CallManager.Observer, GroupCall.
   }
 
   public void dropCall(long callId) {
-    process((s, p) -> p.handleDropCall(s, callId));
+    dropCall(callId, false);
+  }
+
+  public void dropCall(long callId, boolean busy) {
+    process((s, p) -> p.handleDropCall(s, callId, busy));
   }
 
   public void setCallLinkJoinRequestAccepted(@NonNull RecipientId participant) {
@@ -425,6 +448,16 @@ public final class SignalCallManager implements CallManager.Observer, GroupCall.
 
   public void blockFromCallLink(@NonNull CallParticipant participant) {
     process((s, p) -> p.handleBlockFromCallLink(s, participant));
+  }
+
+  public void logBookmarkMessage() {
+    if (callManager == null) {
+      Log.w(TAG, "Unable to log bookmark message, call manager is null");
+      return;
+    }
+
+    Log.i(TAG, "Logging bookmark message");
+    callManager.logBookmarkMessage();
   }
 
   public void peekCallLinkCall(@NonNull RecipientId id) {
@@ -1146,10 +1179,10 @@ public final class SignalCallManager implements CallManager.Observer, GroupCall.
   }
 
   public void insertMissedCall(@NonNull RemotePeer remotePeer, long timestamp, boolean isVideoOffer, @NonNull CallTable.Event missedEvent) {
-    CallTable.Call call = SignalDatabase.calls()
-                                        .updateOneToOneCall(remotePeer.getCallId().longValue(), missedEvent);
+    CallTable.OneToOneCallUpdate update = SignalDatabase.calls()
+                                                        .updateOneToOneCall(remotePeer.getCallId().longValue(), missedEvent);
 
-    if (call == null) {
+    if (update instanceof CallTable.OneToOneCallUpdate.NotFound) {
       CallTable.Type type = isVideoOffer ? CallTable.Type.VIDEO_CALL : CallTable.Type.AUDIO_CALL;
 
       SignalDatabase.calls()
@@ -1158,10 +1191,10 @@ public final class SignalCallManager implements CallManager.Observer, GroupCall.
   }
 
   public void insertReceivedCall(@NonNull RemotePeer remotePeer, boolean isVideoOffer) {
-    CallTable.Call call = SignalDatabase.calls()
-                                        .updateOneToOneCall(remotePeer.getCallId().longValue(), CallTable.Event.ACCEPTED);
+    CallTable.OneToOneCallUpdate update = SignalDatabase.calls()
+                                                        .updateOneToOneCall(remotePeer.getCallId().longValue(), CallTable.Event.ACCEPTED);
 
-    if (call == null) {
+    if (update instanceof CallTable.OneToOneCallUpdate.NotFound) {
       CallTable.Type type = isVideoOffer ? CallTable.Type.VIDEO_CALL : CallTable.Type.AUDIO_CALL;
 
       SignalDatabase.calls()
@@ -1371,9 +1404,13 @@ public final class SignalCallManager implements CallManager.Observer, GroupCall.
   }
 
   public void sendAcceptedCallEventSyncMessage(@NonNull RemotePeer remotePeer, boolean isOutgoing, boolean isVideoCall) {
-    SignalDatabase
-        .calls()
-        .updateOneToOneCall(remotePeer.getCallId().longValue(), CallTable.Event.ACCEPTED);
+    long                         callId = remotePeer.getCallId().longValue();
+    CallTable.OneToOneCallUpdate update = SignalDatabase.calls().updateOneToOneCall(callId, CallTable.Event.ACCEPTED);
+
+    if (update instanceof CallTable.OneToOneCallUpdate.Rejected rejected) {
+      Log.i(TAG, "Call " + callId + " is " + rejected.getCall().getEvent() + ", not sending accepted sync message");
+      return;
+    }
 
     if (SignalStore.account().isMultiDevice()) {
       SignalExecutors.BOUNDED_IO.execute(() -> {
@@ -1388,9 +1425,13 @@ public final class SignalCallManager implements CallManager.Observer, GroupCall.
   }
 
   public void sendNotAcceptedCallEventSyncMessage(@NonNull RemotePeer remotePeer, boolean isOutgoing, boolean isVideoCall) {
-    SignalDatabase
-        .calls()
-        .updateOneToOneCall(remotePeer.getCallId().longValue(), CallTable.Event.NOT_ACCEPTED);
+    long                         callId = remotePeer.getCallId().longValue();
+    CallTable.OneToOneCallUpdate update = SignalDatabase.calls().updateOneToOneCall(callId, CallTable.Event.NOT_ACCEPTED);
+
+    if (update instanceof CallTable.OneToOneCallUpdate.Rejected rejected) {
+      Log.i(TAG, "Call " + callId + " is " + rejected.getCall().getEvent() + ", not sending not accepted sync message");
+      return;
+    }
 
     if (SignalStore.account().isMultiDevice()) {
       SignalExecutors.BOUNDED_IO.execute(() -> {

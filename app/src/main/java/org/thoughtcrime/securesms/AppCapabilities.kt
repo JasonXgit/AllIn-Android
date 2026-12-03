@@ -1,5 +1,6 @@
 package org.thoughtcrime.securesms
 
+import org.thoughtcrime.securesms.util.Environment
 import org.whispersystems.signalservice.api.account.AccountAttributes
 
 object AppCapabilities {
@@ -15,7 +16,9 @@ object AppCapabilities {
       attachmentBackfill = true,
       spqr = true,
       usernameChangeSyncMessage = true,
-      optionalPhoneNumber = false
+      optionalPhoneNumber = false,
+      replyPrivately = true,
+      adminRemoveAndDelete = Environment.isInternal()
     )
   }
 }

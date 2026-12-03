@@ -238,6 +238,10 @@ object ExportOddities {
     return log(0, "Distribution list had self as a member. Removing it.")
   }
 
+  fun myStoryMarkedDeleted(): String {
+    return log(0, "My Story was marked as deleted. Exporting it as a live list with default settings.")
+  }
+
   fun quoteAuthorNotFound(sentTimestamp: Long): String {
     return log(sentTimestamp, "Quote author was not found in the exported recipients. Removing the quote.")
   }
@@ -248,6 +252,18 @@ object ExportOddities {
 
   fun emptyQuote(sentTimestamp: Long): String {
     return log(sentTimestamp, "Quote had no text or attachments. Removing it.")
+  }
+
+  fun privateReplyNotInContactChat(sentTimestamp: Long): String {
+    return log(sentTimestamp, "Private reply quote isn't in a 1:1 chat. Removing the quote.")
+  }
+
+  fun privateReplyQuoteAuthorMismatch(sentTimestamp: Long): String {
+    return log(sentTimestamp, "Private reply quote isn't of the other person in the chat. Removing the quote.")
+  }
+
+  fun privateReplyGroupNotExported(sentTimestamp: Long): String {
+    return log(sentTimestamp, "Private reply quote named a group that isn't in the backup. Exporting it as an unknown private reply.")
   }
 
   fun undownloadedLongTextAttachment(sentTimestamp: Long): String {
@@ -272,6 +288,10 @@ object ExportOddities {
 
   fun adminDeleteInNonGroupChat(sentTimestamp: Long): String {
     return log(sentTimestamp, "Message was deleted by someone other than the author, but it isn't in a group chat. Exporting it as a normal remote delete.")
+  }
+
+  fun adminDeleteByUnexportedRecipient(sentTimestamp: Long): String {
+    return log(sentTimestamp, "Message was deleted by an admin who isn't in the backup, such as a deleted contact. Exporting it as a normal remote delete.")
   }
 
   private fun log(sentTimestamp: Long, message: String): String {

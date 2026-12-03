@@ -55,7 +55,7 @@ fun ChatColorAndWallpaperRow(
 ) {
   Rows.TextRow(
     text = stringResource(AppSettingsR.string.preferences__chat_color_and_wallpaper),
-    icon = painterResource(R.drawable.symbol_color_24),
+    icon = painterResource(CoreUiR.drawable.symbol_color_24),
     onClick = onClick,
     modifier = modifier
   )
@@ -106,7 +106,7 @@ fun BlockRow(
 
   Rows.TextRow(
     text = stringResource(titleRes),
-    icon = painterResource(R.drawable.symbol_block_24),
+    icon = painterResource(CoreUiR.drawable.symbol_block_24),
     foregroundTint = if (isBlocked) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
     enabled = enabled,
     onClick = onClick,

@@ -37,23 +37,7 @@
     <string name="ApplicationMigrationActivity__signal_is_updating">Signal si sta aggiornando…</string>
 
     <!-- ApplicationPreferencesActivity -->
-    <string name="ApplicationPreferenceActivity_you_havent_set_a_passphrase_yet">Non hai ancora impostato una password!</string>
-    <string name="ApplicationPreferencesActivity_disable_passphrase">Disabilitare la password?</string>
-    <string name="ApplicationPreferencesActivity_this_will_permanently_unlock_signal_and_message_notifications">Saranno sbloccati definitivamente Signal e le relative notifiche.</string>
-    <string name="ApplicationPreferencesActivity_disable">Disabilita</string>
     <string name="ApplicationPreferencesActivity_error_connecting_to_server">Errore durante la connessione al server!</string>
-    <string name="ApplicationPreferencesActivity_pins_are_required_for_registration_lock">I PIN sono richiesti per il blocco registrazione. Per disabilitare i PIN, disabilita prima il blocco registrazione.</string>
-    <string name="ApplicationPreferencesActivity_pin_created">PIN creato.</string>
-    <string name="ApplicationPreferencesActivity_pin_disabled">PIN disabilitato.</string>
-    <string name="ApplicationPreferencesActivity_record_payments_recovery_phrase">Annota la frase di recupero dei pagamenti</string>
-    <string name="ApplicationPreferencesActivity_record_phrase">Annota frase</string>
-    <string name="ApplicationPreferencesActivity_before_you_can_disable_your_pin">Prima di disattivare il PIN, salva la frase di recupero per assicurarti di poter recuperare il tuo account dei pagamenti.</string>
-    <!-- The title of a dialog letting the user know they have to rotate their recovery key if they want to disable PINs -->
-    <string name="AdvancedPinSettingsFragment_rotate_aep_dialog_title">Crea una nuova chiave di ripristino</string>
-    <!-- The body of a dialog letting the user know they have to rotate their recovery key if they want to disable PINs -->
-    <string name="AdvancedPinSettingsFragment_rotate_aep_dialog_body">Devi creare e registrare una chiave di ripristino prima di poter disabilitare il tuo PIN.</string>
-    <!-- The confirmation button for a dialog letting the user know they have to rotate their recovery key if they want to disable PINs. If they click the button, they will be taken to a flow to rotate their key. -->
-    <string name="AdvancedPinSettingsFragment_rotate_aep_dialog_positive_button">Crea una chiave</string>
 
     <!-- NumericKeyboardView -->
   <!-- Removed by excludeNonTranslatables <string name="NumericKeyboardView__1" translatable="false">1</string> -->
@@ -377,8 +361,6 @@
     <!-- Conversation message shown when someone deletes their own message. Placeholder is the name of the person. -->
     <string name="ConversationItem_s_deleted_this_message">%1$s ha eliminato questo messaggio</string>
     <string name="ConversationItem_you_deleted_this_message">Hai eliminato questo messaggio</string>
-    <!-- Tappable text shown on a locally-deleted message tombstone, prompting the user to promote it to a delete-for-everyone -->
-    <string name="ConversationItem_delete_for_everyone_question">Eliminare per tutti?</string>
     <!-- Conversation message when a message has been deleted by an admin. The placeholder is the admin\'s name. -->
     <string name="ConversationItem_admin_s_deleted_this_message">L\'admin %1$s ha eliminato questo messaggio</string>
     <!-- Dialog error message shown when user can\'t download a message from someone else due to a permanent failure (e.g., unable to decrypt), placeholder is other\'s name -->
@@ -489,7 +471,7 @@
     <!-- Message shown when opening a conversation with an unregistered user who used to be on Signal -->
     <string name="ConversationActivity__this_person_is_no_longer_using_signal">Questa persona non sta più usando Signal. Invitala su Signal per continuare la conversazione in app.</string>
     <!-- Message shown when opening a conversation with an unregistered user who is not on Signal -->
-    <string name="ConversationActivity__this_person_is_not_using_signal">This person is not using Signal. Invite them to keep the conversation here.</string>
+    <string name="ConversationActivity__this_person_is_not_using_signal">Questa persona non sta usando Signal. Invitala per continuare la conversazione in app.</string>
     <!-- Action button shown when opening an SMS conversation with SMS disabled and there are no exported messages -->
     <string name="ConversationActivity__invite_to_signal">Invita a Signal</string>
     <!-- Toast message shown when trying to record a voice message during an ongoing call -->
@@ -509,7 +491,7 @@
     <!-- Content description for the button that closes the sticker confirmation without sending -->
     <string name="ChatStickerConfirmation__go_back">Torna indietro</string>
     <!-- Content description for the button that opens the sticker\'s pack, where it can be managed -->
-    <string name="ChatStickerConfirmation__manage_pack">Manage pack</string>
+    <string name="ChatStickerConfirmation__manage_pack">Gestisci pacchetto</string>
 
     <!-- ConversationFragment -->
     <!-- Toast text when contacts activity is not found -->
@@ -533,6 +515,8 @@
     <string name="ConversationFragment_deleting_messages">Eliminazione messaggi…</string>
     <string name="ConversationFragment_delete_for_me">Elimina per me</string>
     <string name="ConversationFragment_delete_for_everyone">Elimina per tutti</string>
+    <!-- Snackbar text shown after the user deletes one or more messages only for themselves -->
+    <string name="ConversationFragment__deleted_for_me">Elimina per me</string>
     <!-- Title of dialog confirming whether to delete the message -->
     <plurals name="ConversationFragment_delete_selected_title">
         <item quantity="one">Eliminare il messaggio selezionato?</item>
@@ -554,6 +538,8 @@
     <string name="ConversationFragment_delete">Elimina</string>
     <string name="ConversationFragment_this_message_will_be_deleted_for_everyone_in_the_conversation">Questo messaggio verrà eliminato per ogni utente della chat. Chiunque potrà vedere che hai rimosso tu questo messaggio.</string>
     <string name="ConversationFragment_quoted_message_not_found">Messaggio originale non trovato</string>
+    <!-- Toast shown after tapping a quoted message that came from a group chat (direct reply), when neither the quoted message nor its group is found -->
+    <string name="ConversationFragment_quoted_message_and_group_not_found">Original message and group not found</string>
     <string name="ConversationFragment_quoted_message_no_longer_available">Messaggio originale non più disponibile</string>
     <string name="ConversationFragment_failed_to_open_message">Apertura messaggio fallita</string>
     <string name="ConversationFragment_you_can_swipe_to_the_right_reply">Puoi scorrere verso destra su qualsiasi messaggio per rispondere rapidamente</string>
@@ -839,7 +825,6 @@
     <string name="CreateProfileActivity_error_setting_profile_photo">Errore salvando la foto del profilo</string>
     <string name="CreateProfileActivity_problem_setting_profile">Errore nella configurazione del profilo</string>
     <string name="CreateProfileActivity_set_up_your_profile">Imposta il tuo profilo</string>
-    <string name="CreateProfileActivity_signal_profiles_are_end_to_end_encrypted">Il tuo profilo e le modifiche che apporti saranno visibili alle persone a cui invii i messaggi, ai tuoi contatti e gruppi.</string>
     <string name="CreateProfileActivity_set_avatar_description">Imposta avatar</string>
 
     <!-- ProfileCreateFragment -->
@@ -1237,6 +1222,14 @@
         <item quantity="other">Impossibile aggiungere le persone.</item>
     </plurals>
 
+    <!-- LanguagePackReadyBanner -->
+    <!-- Banner shown after a language finished downloading in the background. %1$s is the language\'s name written in that language, for example "Deutsch". -->
+    <string name="LanguagePackReadyBanner__body">"La lingua %1$s per l\'app è pronta per l\'uso. Riavvia Signal per utilizzarla."</string>
+    <!-- Button on the banner shown after a language finished downloading. Restarts the app so the language takes effect. -->
+    <string name="LanguagePackReadyBanner__restart">Riavvia</string>
+    <!-- Button on the banner shown after a language finished downloading. Hides the banner without restarting and applying the new language. -->
+    <string name="LanguagePackReadyBanner__not_now">Non ora</string>
+
     <!-- LeaveGroupDialog -->
     <string name="LeaveGroupDialog_leave_group">Vuoi abbandonare il gruppo?</string>
     <string name="LeaveGroupDialog_you_will_no_longer_be_able_to_send_or_receive_messages_in_this_group">Non sarai più in grado di inviare o ricevere messaggi in questo gruppo.</string>
@@ -1345,17 +1338,13 @@
 
     <!-- AddGroupDetailsFragment -->
     <string name="AddGroupDetailsFragment__name_this_group">Dai un nome a questo gruppo</string>
-    <string name="AddGroupDetailsFragment__create_group">Crea gruppo</string>
     <string name="AddGroupDetailsFragment__create">Crea</string>
     <string name="AddGroupDetailsFragment__members">Membri</string>
     <string name="AddGroupDetailsFragment__you_can_add_or_invite_friends_after_creating_this_group">Puoi aggiungere o invitare amici dopo aver creato questo gruppo.</string>
     <string name="AddGroupDetailsFragment__group_name_required">Nome del gruppo (obbligatorio)</string>
-    <string name="AddGroupDetailsFragment__group_name_optional">Nome del gruppo (facoltativo)</string>
-    <string name="AddGroupDetailsFragment__this_field_is_required">Questo campo è obbligatorio.</string>
     <string name="AddGroupDetailsFragment__group_creation_failed">Creazione gruppo non riuscita.</string>
     <string name="AddGroupDetailsFragment__try_again_later">Riprova più tardi.</string>
     <string name="AddGroupDetailsFragment__remove">Rimuovi</string>
-    <string name="AddGroupDetailsFragment__sms_contact">Contatto SMS</string>
     <string name="AddGroupDetailsFragment__remove_s_from_this_group">Rimuovere %1$s da questo gruppo?</string>
     <!-- Title of the dialog shown when tapping an existing group while creating a new group, confirming the user wants to leave and discard their in-progress group -->
     <string name="AddGroupDetailsFragment__discard_group">Annullare la creazione del gruppo?</string>
@@ -1363,8 +1352,6 @@
     <string name="AddGroupDetailsFragment__if_you_continue_to_the_group_s_your_changes_wont_be_saved">Se prosegui verso il gruppo \"%1$s\", le tue modifiche non verranno salvate.</string>
     <!-- Label for the button that confirms discarding the in-progress group and navigating to an existing group -->
     <string name="AddGroupDetailsFragment__discard">Elimina</string>
-    <!-- Info message shown in the middle of the screen, displayed when adding group details to an MMS Group after SMS Phase 0 -->
-    <string name="AddGroupDetailsFragment__youve_selected_a_contact_that_doesnt_support_signal_groups_mms_removal">Hai selezionato un contatto che non supporta i gruppi di Signal, quindi le comunicazioni di questo gruppo avverranno via MMS. I nomi personalizzati e le foto dei gruppi che comunicano via MMS saranno visibili solo a te. Il supporto ai gruppi MMS verrà rimosso a breve per spostare il nostro focus su sistemi di messaggistica criptati.</string>
 
     <!-- ManageGroupActivity -->
     <string name="ManageGroupActivity_who_can_add_new_members">Chi può aggiungere nuovi membri?</string>
@@ -1397,34 +1384,7 @@
     <!-- RemoteRestoreActivity -->
 
     <!-- ManageProfileFragment -->
-    <!-- Explanation text about usernames etc displayed underneath buttons to view and edit username etc -->
-    <string name="ManageProfileFragment__your_username">Il tuo nome utente, codice QR e link non sono visibili sul tuo profilo. Condividi il tuo nome utente solo con le persone di cui ti fidi.</string>
-    <!-- Explanation text about usernames etc displayed underneath buttons to view and edit username etc, shown when you have no username -->
-    <string name="ManageProfileFragment__username_footer_no_username">Gli altri utenti possono inviarti messaggi scrivendo a un nome utente facoltativo, anziché a un numero di telefono. I nomi utente hanno un codice QR e un link univoci, che puoi condividere con chi vuoi.</string>
-    <string name="ManageProfileFragment_profile_name">Nome profilo</string>
-    <string name="ManageProfileFragment_username">Nome utente</string>
-    <string name="ManageProfileFragment_about">Info</string>
-    <string name="ManageProfileFragment_failed_to_set_avatar">Impossibile impostare avatar</string>
     <string name="ManageProfileFragment_badges">Badge</string>
-    <!-- Text for a button that will take the user to the screen to manage their username link and QR code -->
-    <string name="ManageProfileFragment_link_setting_text">Codice QR o link</string>
-    <string name="ManageProfileFragment__edit_photo">Modifica foto</string>
-    <!-- Title of a tooltip educating the user about a button on the screen that will take them to the username share screen -->
-    <string name="ManageProfileFragment__link_tooltip_title">Condividi il tuo nome utente</string>
-    <!-- Body of a tooltip educating the user about a button on the screen that will take them to the username share screen -->
-    <string name="ManageProfileFragment__link_tooltip_body">Consenti ad altre persone di iniziare una chat con te condividendo il tuo codice QR o link.</string>
-    <!-- Snackbar message after creating username -->
-    <string name="ManageProfileFragment__username_created">Nome utente creato</string>
-    <!-- Snackbar message after copying username -->
-    <string name="ManageProfileFragment__username_copied">Nome utente copiato</string>
-    <!-- Snackbar message after network failure while trying to delete username -->
-    <string name="ManageProfileFragment__couldnt_delete_username">Impossibile eliminare il nome utente. Riprova più tardi.</string>
-    <!-- Snackbar message after successful deletion of username -->
-    <string name="ManageProfileFragment__username_deleted">Nome utente eliminato</string>
-    <!-- The title of a pop-up dialog asking the user to confirm deleting their username -->
-    <string name="ManageProfileFragment__delete_username_dialog_title">Eliminare nome utente?</string>
-    <!-- The body of a pop-up dialog asking the user to confirm deleting their username -->
-    <string name="ManageProfileFragment__delete_username_dialog_body">"Quest\'azione porterà alla rimozione del tuo nome utente e disattiverà il tuo codice QR e link. \"%1$s\" sarà disponibile come nome utente per altre persone. Vuoi procedere comunque?"</string>
 
     <!-- UsernameOutOfSyncReminder -->
     <!-- Displayed above the conversation list when a user needs to address an issue with their username -->
@@ -1679,6 +1639,10 @@
     <string name="MessageRecord_s_terminated_the_group">%1$s ha chiuso il gruppo</string>
     <!-- Update message shown when a group is terminated by you -->
     <string name="MessageRecord_you_terminated_the_group">Hai chiuso il gruppo</string>
+    <!-- Update message shown when you ended a group and deleted the group messages for all members -->
+    <string name="MessageRecord_you_terminated_the_group_and_deleted_messages">You ended the group and deleted the group messages.</string>
+    <!-- Update message shown when a group is ended and its messages deleted for all members, placeholder is the name of the person that ended the group -->
+    <string name="MessageRecord_s_terminated_the_group_and_deleted_messages">%1$s ended the group and deleted the group messages.</string>
     <!-- Update message shown when placing an outgoing 1:1 voice/audio call -->
     <string name="MessageRecord_outgoing_voice_call">Chiamata in uscita</string>
     <!-- Update message shown when placing an outgoing 1:1 video call -->
@@ -1748,6 +1712,10 @@
     <string name="MessageRecord_you_removed_s">Hai rimosso %1$s.</string>
     <string name="MessageRecord_s_removed_s">%1$s ha rimosso %2$s.</string>
     <string name="MessageRecord_s_removed_you_from_the_group">%1$s ti ha rimosso dal gruppo.</string>
+    <!-- Update message shown when you removed a member and deleted the group messages on their device, placeholder is the removed member\'s name -->
+    <string name="MessageRecord_you_removed_s_and_deleted_their_messages">You removed %1$s and deleted the group messages on their device.</string>
+    <!-- Update message shown when you were removed and the group messages were deleted on your device, placeholder is the name of the admin that removed you -->
+    <string name="MessageRecord_s_removed_you_and_deleted_your_messages">%1$s removed you and deleted the group messages on your device.</string>
     <string name="MessageRecord_you_left_the_group">Hai abbandonato il gruppo.</string>
     <string name="MessageRecord_s_left_the_group">%1$s ha abbandonato il gruppo.</string>
     <string name="MessageRecord_you_are_no_longer_in_the_group">Non sei più nel gruppo.</string>
@@ -2782,7 +2750,7 @@
     <!-- Bottom sheet option that opens the pack the sticker belongs to -->
     <string name="StickerPreviewBottomSheet__view_pack">Vedi pacchetto</string>
     <!-- Bottom sheet label for sending a sticker. -->
-    <string name="StickerPreviewBottomSheet__send_sticker">Send sticker</string>
+    <string name="StickerPreviewBottomSheet__send_sticker">Invia sticker</string>
     <!-- Snackbar shown after a sticker was successfully added to the user\'s favorite stickers -->
     <string name="StickerFavorites__added_to_favorites">Sticker aggiunto ai Preferiti</string>
     <!-- Snackbar shown when the user tries to favorite a sticker but already has the maximum number of favorite stickers. Placeholder is 500. -->
@@ -2920,52 +2888,14 @@
     <string name="UnverifiedSendDialog_send">Invia</string>
 
     <!-- UsernameEditFragment -->
-    <!-- Placeholder text for custom discriminator -->
-    <string name="UsernameEditFragment__00">00</string>
-    <!-- Instructional text at the top of the username edit screen -->
-    <string name="UsernameEditFragment__choose_your_username">Scegli il tuo nome utente</string>
-    <string name="UsernameEditFragment_username">Nome utente</string>
-    <string name="UsernameEditFragment_delete">Elimina</string>
+    <!-- Toast shown after your username is deleted -->
     <string name="UsernameEditFragment_successfully_removed_username">Nome utente rimosso con successo.</string>
-    <string name="UsernameEditFragment_encountered_a_network_error">Si è verificato un errore di rete.</string>
-    <!-- Toast message shown if user exceeds the rate limit for reserving usernames -->
-    <string name="UsernameEditFragment_rate_limit_exceeded_error">Hai fatto troppi tentativi, riprova più tardi.</string>
-    <string name="UsernameEditFragment_this_username_is_taken">Questo nome utente è già in uso.</string>
-    <string name="UsernameEditFragment_usernames_can_only_include">I nomi utente possono includere solo a–Z, 0–9 e trattini bassi.</string>
-    <string name="UsernameEditFragment_usernames_cannot_begin_with_a_number">I nomi utente non possono iniziare con un numero.</string>
-    <string name="UsernameEditFragment_username_is_invalid">Il nome utente non è valido.</string>
-    <string name="UsernameEditFragment_usernames_must_be_between_a_and_b_characters">I nomi utente devono contenere da %1$d a %2$d caratteri.</string>
-    <!-- Explanation about what usernames provide -->
-    <string name="UsernameEditFragment__usernames_let_others_message">Gli altri utenti possono inviarti messaggi scrivendo al tuo nome utente facoltativo, anziché al tuo numero di telefono. I nomi utente vengono sempre associati a una serie di numeri.</string>
-    <!-- Button to allow user to skip -->
-    <string name="UsernameEditFragment__skip">Salta</string>
-    <!-- Content description for done button -->
-    <string name="UsernameEditFragment__done">Fatto</string>
-    <!-- Displayed when the chosen discriminator is not available for the given nickname -->
-    <string name="UsernameEditFragment__this_username_is_not_available_try_another_number">Questo nome utente non è disponibile, provane un altro.</string>
-    <!-- Displayed when the chosen discriminator is too short -->
-    <string name="UsernameEditFragment__invalid_username_enter_a_minimum_of_d_digits">Nome utente non valido, inserisci almeno %1$d caratteri.</string>
-    <!-- Displayed when the chosen discriminator is too long -->
-    <string name="UsernameEditFragment__invalid_username_enter_a_maximum_of_d_digits">Nome utente non valido, inserisci al massimo %1$d caratteri.</string>
-    <!-- Displayed when the chosen discriminator is 00 -->
-    <string name="UsernameEditFragment__this_number_cant_be_00">Questo numero non può essere 00. Inserisci una cifra tra 1-9</string>
-    <!-- Displayed when the chosen discriminator starts with 0 and has a length > 2 -->
-    <string name="UsernameEditFragment__this_number_cant_start_with_0">I numeri con più di due cifre non possono iniziare con 0</string>
-    <!-- The body of an alert dialog asking the user to confirm that they want to recover their username -->
-    <string name="UsernameEditFragment_recovery_dialog_confirmation">Se ripristini il tuo nome utente, il tuo codice QR e link attuali verranno modificati. Vuoi procedere comunque?</string>
-    <!-- The body of an alert dialog asking the user to confirm that they want to change their username, even if it resets their link -->
-    <string name="UsernameEditFragment_change_confirmation_message">Se cambi il nome utente, il codice QR e il link attuali non saranno più validi. Vuoi procedere?</string>
-    <!-- Text for a button in a dialog asking if the user would like to continue the operation of changing their username -->
-    <string name="UsernameEditFragment_continue">Continua</string>
 
     <plurals name="UserNotificationMigrationJob_d_contacts_are_on_signal">
         <item quantity="one">%1$d contatto è su Signal!</item>
         <item quantity="other">%1$d contatti sono su Signal!</item>
     </plurals>
 
-    <!-- UsernameShareBottomSheet -->
-    <!-- Explanation of what the sheet enables the user to do -->
-    <string name="UsernameShareBottomSheet__copy_or_share_a_username_link">Copia o condividi un link per il nome utente</string>
 
     <string name="VerifyIdentityActivity_the_scanned_qr_code_is_not_a_correctly_formatted_safety_number">Il codice QR scansionato non è valido per la verifica di sicurezza. Riprova a scansionarlo.</string>
     <string name="VerifyIdentityActivity_share_safety_number_via">Condividi codice di sicurezza tramite…</string>
@@ -3013,34 +2943,21 @@
     <string name="KeyCachingService_lock">Blocca Signal</string>
 
     <!-- MediaPreviewActivity -->
-    <string name="MediaPreviewActivity_you">Tu</string>
-    <string name="MediaPreviewActivity_unssuported_media_type">Tipo di media non supportato</string>
-    <string name="MediaPreviewActivity_draft">Bozza</string>
-    <string name="MediaPreviewActivity_media_delete_confirmation_title">Eliminare il messaggio?</string>
-    <string name="MediaPreviewActivity_media_delete_confirmation_message">Questo messaggio verrà eliminato definitivamente.</string>
-    <string name="MediaPreviewActivity_s_to_s">%1$s a %2$s</string>
-    <!-- All media preview title when viewing media send by you to another recipient (allows changing of \'You\' based on context) -->
-    <string name="MediaPreviewActivity_you_to_s">Tu a %1$s</string>
-    <!-- All media preview title when viewing media sent by another recipient to you (allows changing of \'You\' based on context) -->
-    <string name="MediaPreviewActivity_s_to_you">%1$s a te</string>
     <string name="MediaPreviewActivity_media_no_longer_available">Media non più disponibile.</string>
     <!-- Notifying the user that the device has encountered a technical issue and is unable to render a video. -->
     <string name="MediaPreviewActivity_unable_to_play_media">Impossibile riprodurre il video.</string>
     <!-- Toast shown when there is an error finding a media-based message -->
     <string name="MediaPreviewActivity_error_finding_message">Errore durante la ricerca del messaggio.</string>
     <string name="MediaPreviewActivity_cant_find_an_app_able_to_share_this_media">Impossibile trovare un\'app per condividere questo contenuto multimediale.</string>
-    <string name="MediaPreviewActivity_dismiss_due_to_error">Chiudi</string>
     <string name="MediaPreviewFragment_edit_media_error">Errore nel video o nell\'immagine</string>
     <!-- This is displayed as a toast notification when we encounter an error deleting a message, including potentially on other people\'s devices -->
     <string name="MediaPreviewFragment_media_delete_error">Errore durante l\'eliminazione del messaggio, il messaggio potrebbe ancora essere presente</string>
-    <!-- A suffix to be attached to truncated captions that the user may tap onto to view the entire text caption -->
-    <string name="MediaPreviewFragment_read_more_overflow_text">Continua a leggere</string>
     <string name="MediaPreviewFragment_share">Condividi</string>
 
     <!-- MessageNotifier -->
     <!-- Text shown in a system notification that is used to summarize your notification. The first placeholder is a pluralized string that describes how many messages (e.g. "3 messages"), and the second placeholder is a pluralized string that describes the number of unique chats those message appear in (e.g. "2 chats"). -->
     <string name="MessageNotifier_s_in_s">%1$s in %2$s</string>
-    <!-- Subtext shown in a group chat notification when the most recent message is a direct reply to a message you sent. -->
+    <!-- Subtext shown in a group chat notification when the most recent message is a reply to a message you sent. -->
     <string name="MessageNotifier_replied_to_you">Ti ha risposto: %1$s</string>
     <!-- Text shown in a system notification that is used to summary how many messages you received. -->
     <plurals name="MessageNotifier_d_messages">
@@ -3239,7 +3156,7 @@
 
     <!-- SetUpUsernameBanner -->
     <!-- Body of a banner on the new message screen prompting the user to create a username -->
-    <string name="SetUpUsernameBanner__choose_a_username">Choose a username</string>
+    <string name="SetUpUsernameBanner__choose_a_username">Scegli un nome utente</string>
     <!-- Button label that takes the user to the username creation screen -->
     <string name="SetUpUsernameBanner__set_up">Imposta</string>
     <!-- Accessibility label for the button that permanently dismisses the banner -->
@@ -3483,10 +3400,16 @@
     <string name="QuoteView_sticker">Adesivo</string>
     <string name="QuoteView_you">Tu</string>
     <string name="QuoteView_original_missing">Messaggio originale non trovato</string>
+    <!-- Shown under a quoted message that came from a group chat (direct reply), when neither the quoted message nor its group is found. -->
+    <string name="QuoteView_original_and_group_missing">Original message and group not found</string>
+    <!-- Shown after the author\'s name in a quote of a group message (a direct reply) when the group is not found. -->
+    <string name="QuoteView_unknown_group">Unknown group</string>
     <!-- Author formatting for group stories -->
     <string name="QuoteView_s_story">%1$s · Storia</string>
     <!-- Label indicating that a quote is for a reply to a story you created -->
     <string name="QuoteView_your_story">Tu · Storia</string>
+    <!-- Author line of a quoted message with extra context after the name. First placeholder is the author, second is the context, such as a group name. -->
+  <!-- Removed by excludeNonTranslatables <string name="QuoteView_author_with_suffix" translatable="false">%1$s · %2$s</string> -->
     <!-- Label indicating that the story being replied to no longer exists -->
     <string name="QuoteView_no_longer_available">Non più disponibile</string>
     <!-- Label for quoted gift -->
@@ -3598,42 +3521,14 @@
     <string name="CreateProfileActivity_custom_mms_group_names_and_photos_will_only_be_visible_to_you">I nomi personalizzati e le foto dei gruppi MMS saranno visibili solo a te.</string>
     <string name="CreateProfileActivity_group_descriptions_will_be_visible_to_members_of_this_group_and_people_who_have_been_invited">Le descrizioni del gruppo saranno visibili ai membri di questo gruppo e alle persone che sono state invitate.</string>
 
-    <!-- EditAboutFragment -->
-    <string name="EditAboutFragment_about">Info</string>
-    <string name="EditAboutFragment_write_a_few_words_about_yourself">Scrivi qualche parola su di te…</string>
-    <string name="EditAboutFragment_count">%1$d/%2$d</string>
-    <string name="EditAboutFragment_speak_freely">Parla liberamente</string>
-    <string name="EditAboutFragment_encrypted">Criptato</string>
-    <string name="EditAboutFragment_be_kind">Sii gentile</string>
-    <string name="EditAboutFragment_coffee_lover">Amante del caffè</string>
-    <string name="EditAboutFragment_free_to_chat">Disponibile per chiacchierare</string>
-    <string name="EditAboutFragment_taking_a_break">Mi sto prendendo una pausa</string>
-    <string name="EditAboutFragment_working_on_something_new">Al lavoro su qualcosa di nuovo</string>
-
     <!-- EditProfileFragment -->
     <string name="EditProfileFragment__edit_group">Modifica gruppo</string>
     <string name="EditProfileFragment__group_name">Nome del gruppo</string>
     <string name="EditProfileFragment__group_description">Descrizione gruppo</string>
   <!-- Removed by excludeNonTranslatables <string name="EditProfileFragment__support_link" translatable="false">https://support.signal.org/hc/articles/360007459591</string> -->
-    <!-- The title of a dialog prompting user to update to the latest version of Signal. -->
-    <string name="EditProfileFragment_deprecated_dialog_title">Aggiorna Signal</string>
-    <!-- The body of a dialog prompting user to update to the latest version of Signal. -->
-    <string name="EditProfileFragment_deprecated_dialog_body">Questa versione di Signal è scaduta. Aggiorna subito l\'app per continuare a usare Signal.</string>
-    <!-- The button on a dialog prompting user to update to the latest version of Signal. When clicked, the user will be taken to the store to update their app. -->
-    <string name="EditProfileFragment_deprecated_dialog_update_button">Aggiorna</string>
-    <!-- The title of a dialog informing the user that they cannot use this app feature when they are unregistered. -->
-    <string name="EditProfileFragment_unregistered_dialog_title">Dispositivo non registrato</string>
-    <!-- The body of a dialog informing the user that they cannot use this app feature when they are unregistered. -->
-    <string name="EditProfileFragment_unregistered_dialog_body">Questo dispositivo non è più registrato. Registralo di nuovo per poter modificare il tuo account.</string>
-    <!-- The button on a dialog informing the user that they cannot use this app feature when they are unregistered. When clicked, the user will be taken to a screen to help them re-register. -->
-    <string name="EditProfileFragment_unregistered_dialog_reregister_button">Registra di nuovo</string>
 
     <!-- EditProfileNameFragment -->
-    <string name="EditProfileNameFragment_your_name">Il tuo nome</string>
-    <string name="EditProfileNameFragment_first_name">Nome</string>
-    <string name="EditProfileNameFragment_last_name_optional">Cognome (facoltativo)</string>
     <string name="EditProfileNameFragment_save">Salva</string>
-    <string name="EditProfileNameFragment_failed_to_save_due_to_network_issues_try_again_later">Impossibile salvare a causa di problemi di rete. Riprova più tardi.</string>
 
     <!-- recipient_preferences_activity -->
     <string name="recipient_preference_activity__shared_media">Media condivisi</string>
@@ -3798,16 +3693,9 @@
     <string name="arrays__enabled">Attivato</string>
     <string name="arrays__disabled">Disattivato</string>
 
-    <string name="arrays__name_and_message">Nome e messaggio</string>
-    <string name="arrays__name_only">Solo nome</string>
-    <string name="arrays__no_name_or_message">Né nome, né messaggio</string>
 
 
 
-    <string name="arrays__default">Predefinito</string>
-    <string name="arrays__high">Alta</string>
-    <!-- Setting title that represent an abstract priority to assign to notifications as the max/highest priority a notification can be within the system. -->
-    <string name="arrays__max">Massima</string>
 
     <!-- plurals.xml -->
     <plurals name="hours_ago">
@@ -3815,14 +3703,8 @@
         <item quantity="other">%1$d h</item>
     </plurals>
 
-    <string name="preferences__change_passphrase">Cambia password</string>
-    <string name="preferences__change_your_passphrase">Cambia la tua password</string>
-    <!-- Legacy preference menu item to enable a passphrase screen lock that is only available to those who have previously had a passphrase -->
-    <string name="preferences__enable_passphrase">Abilita blocco schermo con password</string>
-    <string name="preferences__lock_signal_and_message_notifications_with_a_passphrase">Blocca schermo e notifiche con password</string>
-    <string name="preferences__screen_security">Sicurezza schermo</string>
     <!-- Bottom sheet message shown after an assistant app requested the contents of the screen, explaining that screenshots were automatically disabled -->
-  <!-- Removed by excludeNonTranslatables <string name="AssistantScreenSecurityBottomSheet__body" translatable="false">Screenshots have been disabled</string> -->
+    <string name="AssistantScreenSecurityBottomSheet__body">App di assistenti IA come Gemini possono scansionare i tuoi contenuti su Signal. Per impedirlo, la funzione Sicurezza schermo è stata attivata. Così facendo, verrà disattivata anche la possibilità di fare screenshot.</string>
     <!-- Bottom sheet title shown after an assistant app requested the contents of the screen and screen security was automatically turned on -->
     <string name="AssistantScreenSecurityBottomSheet__title">Schermo sicuro attivato</string>
     <!-- Bottom sheet button that turns screen security back off -->
@@ -3830,158 +3712,23 @@
     <!-- Title of the dialog confirming that the user wants to turn off screen security -->
     <string name="AssistantScreenSecurityTurnOffDialog__title">Disattivare la funzione Schermo sicuro?</string>
     <!-- Body of the dialog confirming that the user wants to turn off screen security -->
-  <!-- Removed by excludeNonTranslatables <string name="AssistantScreenSecurityTurnOffDialog__body" translatable="false">Enable screenshots?</string> -->
+    <string name="AssistantScreenSecurityTurnOffDialog__body">Se disattivi quest\'opzione, gli assistenti IA come Gemini di Google potrebbero scansionare i contenuti su Signal e usarli per funzioni che potrebbero non essere private.</string>
     <!-- Dialog button that confirms turning off screen security -->
     <string name="AssistantScreenSecurityTurnOffDialog__turn_off">Disattiva</string>
     <!-- Snackbar shown after the user turns off screen security -->
     <string name="AssistantScreenSecurityTurnOffDialog__screen_security_is_off">Schermo sicuro disattivato</string>
-    <string name="preferences__auto_lock_signal_after_a_specified_time_interval_of_inactivity">Blocca automaticamente Signal dopo uno specifico intervallo di inattività</string>
-    <!-- Legacy preference menu item to enable locking of app after inactivity -->
-    <string name="preferences__inactivity_timeout_passphrase">Password intervallo di inattività</string>
-    <!-- Legacy preference menu item to choose the interval of inactivity before lockout -->
-    <string name="preferences__inactivity_timeout_interval">Intervallo di timeout per inattività</string>
     <string name="preferences__notifications">Notifiche</string>
-    <!-- Preference item menu to enable notifications -->
-    <string name="preferences__enable_notifications">Abilita notifiche</string>
-    <!-- Preference header for call notifications -->
-    <string name="preferences__call_notifications">Notifiche di chiamata</string>
-    <string name="preferences__led_color">Colore del LED</string>
     <string name="preferences__led_color_unknown">Sconosciuto</string>
-    <string name="preferences__pref_led_blink_title">Impostazioni LED</string>
-    <string name="preferences__customize">Personalizza</string>
-    <string name="preferences__change_sound_and_vibration">Cambia suono e vibrazione</string>
-    <!-- Preference menu item to control the sound of notifications -->
-    <string name="preferences__sound">Suono</string>
     <string name="preferences__silent">Silenzioso</string>
-    <!-- Preference menu item to use the default sound for notifications -->
-    <string name="preferences__default">Predefinito</string>
-    <string name="preferences__repeat_alerts">Ripeti notifiche</string>
-    <string name="preferences__never">Mai</string>
-    <string name="preferences__one_time">Una volta</string>
-    <string name="preferences__two_times">Due volte</string>
-    <string name="preferences__three_times">Tre volte</string>
-    <string name="preferences__five_times">Cinque volte</string>
-    <string name="preferences__ten_times">Dieci volte</string>
-    <string name="preferences__vibrate">Vibrazione</string>
-    <string name="preferences__green">Verde</string>
-    <string name="preferences__red">Rosso</string>
-    <string name="preferences__blue">Blu</string>
-    <string name="preferences__orange">Arancione</string>
-    <string name="preferences__cyan">Azzurro</string>
-    <string name="preferences__magenta">Magenta</string>
-    <string name="preferences__white">Bianco</string>
-    <string name="preferences__fast">Veloce</string>
-    <string name="preferences__normal">Normale</string>
-    <string name="preferences__slow">Lento</string>
-    <string name="preferences__advanced">Avanzate</string>
     <string name="preferences__donate_to_signal">Dona a Signal</string>
-    <!-- Preference label for making one-time donations to Signal -->
-    <string name="preferences__privacy">Privacy</string>
     <!-- Preference label for stories -->
     <string name="preferences__stories">Storie</string>
-    <string name="preferences__storage">Memoria</string>
     <string name="preferences__payments">Pagamenti</string>
-    <!-- Privacy settings payments section description -->
-    <string name="preferences__payment_lock">Pagamento sicuro</string>
-    <string name="preferences__conversation_length_limit">Numero massimo di messaggi in chat</string>
-    <string name="preferences__keep_messages">Conserva i messaggi</string>
     <string name="preferences__linked_devices">Dispositivi collegati</string>
-    <string name="preferences__disable_pin">Disabilita PIN</string>
-    <string name="preferences__enable_pin">Abilita PIN</string>
-    <string name="preferences__if_you_disable_the_pin_you_will_lose_all_data">Se disabiliti il PIN, perderai tutti i dati quando ti registri nuovamente con Signal a meno che tu non esegua manualmente il backup e il ripristino. Non è possibile attivare il Blocco registrazione mentre il PIN è disabilitato.</string>
-    <string name="preferences__pins_keep_information_stored_with_signal_encrypted_so_only_you_can_access_it">I PIN mantengono le informazioni memorizzate con Signal crittografate in modo che solo tu possa accedervi. Il profilo, le impostazioni e i contatti verranno ripristinati quando reinstalli. Non avrai bisogno del tuo PIN per aprire l\'app.</string>
-    <!-- Title of toolbar for the advanced pin settings screen -->
-    <string name="preferences__advanced_pin_settings_title">Impostazioni PIN avanzate</string>
     <string name="preferences__submit_debug_log">Invia log di debug</string>
-    <string name="preferences__incognito_keyboard">Tastiera in incognito</string>
-    <string name="preferences__read_receipts">Conferme di lettura</string>
-    <string name="preferences__if_read_receipts_are_disabled_you_wont_be_able_to_see_read_receipts">Se le conferme di lettura sono disabilitate, non sarai in grado di vedere le conferme di lettura da altri.</string>
-    <string name="preferences__typing_indicators">Indicatori di scrittura</string>
-    <string name="preferences__if_typing_indicators_are_disabled_you_wont_be_able_to_see_typing_indicators">Se gli indicatori di scrittura sono disabilitati, non sarai in grado di vedere quando gli altri utenti stanno digitando.</string>
-    <string name="preferences__request_keyboard_to_disable">Richiedi alla tastiera di disattivare l\'apprendimento delle parole digitate.</string>
-    <string name="preferences__this_setting_is_not_a_guarantee">Questa impostazione non è una garanzia e la tua tastiera potrebbe ignorarla.</string>
-  <!-- Removed by excludeNonTranslatables <string name="preferences__incognito_keyboard_learn_more" translatable="false">https://support.signal.org/hc/articles/360055276112</string> -->
-    <string name="preferences_storage__storage_usage">Utilizzo memoria</string>
-    <string name="preferences_storage__photos">Foto</string>
-    <string name="preferences_storage__videos">Video</string>
-    <string name="preferences_storage__files">File</string>
-    <string name="preferences_storage__audio">Audio</string>
-    <!-- Storage usage legend label for the size of the main message database -->
-    <string name="preferences_storage__messages">Messaggi</string>
-    <!-- Storage usage legend label for the size of downloaded sticker packs -->
-    <string name="preferences_storage__stickers">Sticker</string>
-    <!-- Storage usage legend label for all remaining app storage, such as other databases, caches and temporary files -->
-    <string name="preferences_storage__other">Altro</string>
-    <!-- Shown in place of the total storage size while usage is still being computed -->
-    <string name="preferences_storage__calculating">Calcolo in corso…</string>
-    <string name="preferences_storage__review_storage">Esamina memoria</string>
-    <string name="preferences_storage__delete_older_messages">Eliminare i messaggi più vecchi?</string>
-    <!-- Dialog title shown when selecting delete message history from manage storage -->
-    <string name="preferences_storage__delete_message_history">Vuoi eliminare la cronologia messaggi?</string>
-    <string name="preferences_storage__this_will_permanently_delete_all_message_history_and_media">Questo eliminerà definitivamente tutta la cronologia dei messaggi e i contenuti multimediali più vecchi di %1$s dal tuo dispositivo.</string>
-    <!-- The body of an alert dialog that is shown when confirming a trim operation. Trimming will delete all but the most recent messages in a chat. The placeholder represents how many messages are kept in each chat. All older messages are deleted. -->
-    <plurals name="preferences_storage__this_will_permanently_trim_all_conversations_to_the_d_most_recent_messages">
-        <item quantity="one">Quest\'azione ridurrà per sempre tutte le chat al messaggio più recente.</item>
-        <item quantity="other">Quest\'azione ridurrà per sempre tutte le chat ai %1$s messaggi più recenti.</item>
-    </plurals>
-    <string name="preferences_storage__this_will_delete_all_message_history_and_media_from_your_device">Questo eliminerà definitivamente tutta la cronologia dei messaggi e i contenuti multimediali dal tuo dispositivo.</string>
-    <!-- Dialog message warning about delete chat message history will delete everything everywhere including linked devices -->
-    <string name="preferences_storage__this_will_delete_all_message_history_and_media_from_your_device_linked_device">Quest\'azione rimuoverà per sempre tutta la cronologia dei messaggi e media da questo dispositivo ed eventuali altri dispositivi collegati.</string>
-    <string name="preferences_storage__are_you_sure_you_want_to_delete_all_message_history">Confermi di voler eliminare tutta la cronologia dei messaggi?</string>
-    <string name="preferences_storage__all_message_history_will_be_permanently_removed_this_action_cannot_be_undone">Tutta la cronologia dei messaggi verrà rimossa definitivamente. Questa azione non può essere annullata.</string>
-    <!-- Secondary warning dialog message about deleting all chat message history from everything everywhere including linked devices -->
-    <string name="preferences_storage__all_message_history_will_be_permanently_removed_this_action_cannot_be_undone_linked_device">Tutta la cronologia messaggi verrà rimossa definitivamente da tutti i dispositivi. Quest\'azione non può essere annullata.</string>
-    <string name="preferences_storage__delete_all_now">Elimina tutto ora</string>
-    <!-- Option for keeping messages forever when managing storage -->
-    <string name="preferences_storage__forever">Per sempre</string>
-    <string name="preferences_storage__one_year">1 anno</string>
-    <string name="preferences_storage__six_months">6 mesi</string>
-    <string name="preferences_storage__thirty_days">30 giorni</string>
-    <!-- Option for setting no limit of the length of chat messages -->
-    <string name="preferences_storage__none">Nessuno</string>
-    <plurals name="preferences_storage__s_messages_plural">
-        <item quantity="one">%1$s messaggio</item>
-        <item quantity="other">%1$s messaggi</item>
-    </plurals>
 
-    <string name="preferences_storage__custom">Personalizzato</string>
-    <string name="preferences_advanced__relay_all_calls_through_the_signal_server_to_avoid_revealing_your_ip_address">Ritrasmetti le chiamate attraverso i server di Signal per non rivelare il tuo indirizzo IP ai tuoi contatti. Abilitandolo verrà ridotta la qualità della chiamata.</string>
-    <string name="preferences_advanced__always_relay_calls">Ritrasmetti sempre le chiamate</string>
-    <!-- Privacy settings payments section title -->
-    <string name="preferences_app_protection__payments">Pagamenti</string>
-    <string name="preferences_notifications__in_chat_sounds">Suoni in chat</string>
-    <string name="preferences_notifications__show">Mostra</string>
-    <!-- Preference item to set notification settings when chats are muted -->
-    <string name="preferences_notifications__while_muted">Modalità silenziosa</string>
-    <!-- Option in settings to turn on reaction notifications -->
-    <string name="preferences_notifications__reaction">Notifiche per le reazioni</string>
-    <!-- Body option in settings to turn on reaction notifications    -->
-    <string name="preferences_notifications__notify_reaction">Mostra le notifiche per le reazioni ai messaggi che invii</string>
     <!-- Option in settings to turn on unread reminders -->
     <string name="preferences_notifications__unread">Promemoria non letti</string>
-    <!-- Body option to turn on unread reminders -->
-    <string name="preferences_notifications__notify_unread">Invia notifiche occasionali per segnalare i messaggi non letti nelle chat silenziate</string>
-    <string name="preferences_notifications__ringtone">Suoneria</string>
-    <!-- Option in settings that will provide a shortcut to notification system settings to control the priority of Signal notifications -->
-    <string name="preferences_notifications__priority">Priorità</string>
-    <!-- Option in settings to trouble shoot delayed notifications -->
-    <string name="preferences_notifications__troubleshoot">Risoluzione dei problemi relativi alle notifiche</string>
-    <!-- Heading for the \'censorship circumvention\' section of privacy preferences -->
-    <string name="preferences_communication__category_censorship_circumvention">Raggiro della censura</string>
-    <!-- Title of the \'censorship circumvention\' toggle switch -->
-    <string name="preferences_communication__censorship_circumvention">Raggiro della censura</string>
-    <string name="preferences_communication__censorship_circumvention_if_enabled_signal_will_attempt_to_circumvent_censorship">Se attivo, Signal cercherà di raggirare la censura. Non attivare questa funzione se non ti trovi in un luogo dove Signal è soggetto a censura.</string>
-    <!-- Summary text for \'censorship circumvention\' toggle. Indicates that we automatically enabled it because we believe you\'re in a censored country -->
-    <string name="preferences_communication__censorship_circumvention_has_been_activated_based_on_your_accounts_phone_number">Il raggiro della censura è stato attivato sulla base del tuo numero di telefono.</string>
-    <!-- Summary text for \'censorship circumvention\' toggle. Indicates that you disabled it even though we believe you\'re in a censored country -->
-    <string name="preferences_communication__censorship_circumvention_you_have_manually_disabled">Hai disabilitato manualmente il raggiro della censura.</string>
-    <!-- Summary text for \'censorship circumvention\' toggle. Indicates that you cannot use it because you\'re already connected to the Signal service -->
-    <string name="preferences_communication__censorship_circumvention_is_not_necessary_you_are_already_connected">Il raggiro della censura non è necessario; sei già connesso al servizio Signal.</string>
-    <!-- Summary text for \'censorship circumvention\' toggle. Indicates that you cannot use it because you\'re not connected to the internet -->
-    <string name="preferences_communication__censorship_circumvention_can_only_be_activated_when_connected_to_the_internet">Il raggiro della censura può essere attivato solo se connessi a Internet.</string>
-    <string name="preferences_communication__category_sealed_sender">Mittente sigillato</string>
-    <string name="preferences_communication__sealed_sender_allow_from_anyone">Permetti da chiunque</string>
-    <string name="preferences_communication__sealed_sender_allow_from_anyone_description">Abilita il mittente sigillato per i messaggi in arrivo da non-contatti e persone con cui non hai condiviso il tuo profilo.</string>
     <string name="preferences_proxy_address">Indirizzo proxy</string>
     <string name="preferences_only_use_a_proxy_if">Usa un proxy solo se non sei in grado di connetterti a Signal su dati mobili o Wi-Fi.</string>
     <string name="preferences_share">Condividi</string>
@@ -3995,10 +3742,6 @@
     <string name="preferences_success">Successo</string>
     <string name="preferences_failed_to_connect">Connessione fallita</string>
     <string name="preferences_enter_proxy_address">Inserisci indirizzo proxy</string>
-    <!-- Preference title for automatic key verification -->
-    <string name="preferences_automatic_key_verification">Verifica automatica della chiave</string>
-    <!-- Preference summary for automatic key verification -->
-    <string name="preferences_automatic_key_verification_body">Quando attivi questa opzione, Signal proverà a verificare in automatico la crittografia delle tue chat individuali.</string>
 
 
     <!-- Internal only preferences -->
@@ -4250,6 +3993,10 @@
     <string name="conversation_selection__menu_forward">Inoltra</string>
     <!-- Button to reply to a message; Action item with hyphenation. Translation can use soft hyphen - Unicode U+00AD -->
     <string name="conversation_selection__menu_reply">Rispondi</string>
+    <!-- Menu item on a message in a group chat. Opens the 1:1 chat with the person who sent the message, with that message quoted and ready to reply to. -->
+    <string name="conversation_selection__menu_reply_directly">Reply directly</string>
+    <!-- Toast shown after tapping "Reply directly" on a group message whose author can\'t receive direct replies -->
+    <string name="ConversationFragment_reply_directly_not_supported">This person is on a version of Signal that does not support direct replies</string>
     <!-- Button to edit a message; Action item with hyphenation. Translation can use soft hyphen - Unicode U+00AD -->
     <string name="conversation_selection__menu_edit">Modifica</string>
     <!-- Button to save a message attachment (image, file etc.); Action item with hyphenation. Translation can use soft hyphen - Unicode U+00AD  -->
@@ -4379,11 +4126,6 @@
     <!-- Label for a button in a banner to learn more about why we cannot process the user\'s contacts -->
     <string name="reminder_cds_permanent_error_learn_more">Scopri di più</string>
 
-    <!-- media_preview -->
-    <string name="media_preview__save_title">Salva</string>
-    <string name="media_preview__edit_title">Modifica</string>
-
-
     <!-- media_preview_activity -->
     <!-- Content description of images or videos when viewing media -->
     <string name="media_preview_activity__media_content_description">Anteprima contenuto multimediale</string>
@@ -4512,6 +4254,12 @@
     <string name="CallNotificationBuilder__ongoing_signal_group_call">Chiamata di gruppo Signal in corso</string>
 
     <string name="CallNotificationBuilder_connecting">Connessione…</string>
+    <!-- Notification title shown when Signal needs to be opened to use the microphone during a call -->
+    <string name="CallNotificationBuilder__open_signal">Apri Signal</string>
+    <!-- Notification body shown when a call was answered from a watch or other device but Signal needs microphone permission before it can connect -->
+    <string name="CallNotificationBuilder__to_answer_this_call_allow_signal_access_to_your_microphone">Per rispondere a questa chiamata, autorizza Signal ad accedere al tuo microfono.</string>
+    <!-- Notification body shown during a call when Android blocked microphone access because Signal was in the background -->
+    <string name="CallNotificationBuilder__the_other_person_cant_hear_you_until_you_open_signal">L\'altra persona non può sentirti finché non apri Signal.</string>
     <string name="enter_backup_passphrase_dialog__backup_passphrase">Passphrase di backup</string>
     <string name="backup_enable_dialog__backups_will_be_saved_to_external_storage_and_encrypted_with_the_passphrase_below_you_must_have_this_passphrase_in_order_to_restore_a_backup">I backup verranno salvati nella memoria esterna e crittografati con la passphrase qui sotto. Sarà necessario avere questa passphrase per ripristinare il backup.</string>
     <string name="backup_enable_dialog__you_must_have_this_passphrase">È necessario avere questa passphrase per ripristinare un backup.</string>
@@ -4557,12 +4305,6 @@
     <string name="BackupUtil_never">Mai</string>
     <!-- Subtext below last backup time when we do not know when the last backup was -->
     <string name="BackupUtil_unknown">Sconosciuto</string>
-    <!-- Subtext below option to launch into phone number privacy settings screen -->
-    <string name="preferences_app_protection__choose_who_can_see">Scegli chi può vedere il tuo numero di telefono e chi può contattarti su Signal tramite il tuo numero.</string>
-    <!-- Snackbar text shown when trying to enable screen lock but the user does not have a password or biometrics enabled -->
-    <string name="preferences_app_protection__to_use_screen_lock">Per usare il blocco schermo, imposta un PIN, un pattern o una password su questo dispositivo.</string>
-    <string name="preferences_app_protection__failed_to_enable_registration_lock">Impossibile abilitare il blocco registrazione.</string>
-    <string name="preferences_app_protection__failed_to_disable_registration_lock">Impossibile disabilitare il blocco registrazione.</string>
     <string name="RegistrationActivity_you_must_enter_your_registration_lock_PIN">Devi inserire il tuo PIN di blocco registrazione</string>
     <string name="RegistrationActivity_your_pin_has_at_least_d_digits_or_characters">Il tuo PIN ha almeno %1$d cifre o caratteri</string>
     <string name="RegistrationActivity_too_many_attempts">Troppi tentativi</string>
@@ -4583,12 +4325,12 @@
     <string name="prompt_passphrase_activity__try_again">Riprova</string>
 
     <!-- ScreenLockSettingsFragment -->
-    <!-- Text shown when screen lock is not enabled -->
-    <string name="ScreenLockSettingsFragment__off">Off</string>
 
     <string name="Recipient_unknown">Sconosciuto</string>
     <!-- Name to use for a user across the UI when they are unregistered and have no other name available -->
     <string name="Recipient_deleted_account">Account eliminato</string>
+    <!-- Name shown across the UI for someone the user permanently deleted from their contacts, e.g. as the author of a quote or a mention -->
+    <string name="Recipient_deleted_contact">Deleted contact</string>
 
     <!-- Error message shown when we fail to delete the data for some unknown reason -->
     <string name="preferences_account_delete_all_data_failed">Impossibile eliminare i dati</string>
@@ -4747,10 +4489,28 @@
     <string name="RecipientBottomSheet_remove_s_as_group_admin_and_clear_member_label">Rimuovere %1$s come admin del gruppo? Quest\'azione rimuoverà anche il suo ruolo utente.</string>
     <string name="RecipientBottomSheet_s_will_be_able_to_edit_group">"\"%1$s\" potrà modificare questo gruppo e i suoi membri."</string>
 
-    <string name="RecipientBottomSheet_remove_s_from_the_group">Rimuovere %1$s dal gruppo?</string>
-    <!-- Dialog message shown when removing someone from a group with group link being active to indicate they will not be able to rejoin -->
-    <string name="RecipientBottomSheet_remove_s_from_the_group_they_will_not_be_able_to_rejoin">Rimuovere %1$s dal gruppo? Non potrà riunirsi tramite il link del gruppo.</string>
-    <string name="RecipientBottomSheet_remove">Rimuovi</string>
+
+    <!-- RemoveFromGroupDialog -->
+    <!-- Title of dialog confirming an admin wants to remove a member from a group. Placeholder is the member\'s name -->
+    <string name="RemoveFromGroupDialog__remove_s_from_the_group">Remove \"%1$s\" from the group?</string>
+    <!-- Body of dialog confirming an admin wants to remove a member from a group -->
+    <string name="RemoveFromGroupDialog__they_will_be_notified">They will be notified that you removed them from the group.</string>
+    <!-- Body of dialog confirming an admin wants to remove a member from a group that has an active group link -->
+    <string name="RemoveFromGroupDialog__they_will_be_notified_and_not_able_to_rejoin">They will be notified that you removed them from the group. They will not be able to rejoin via the group link.</string>
+    <!-- Dialog button to remove a member from a group -->
+    <string name="RemoveFromGroupDialog__remove">Remove</string>
+    <!-- Dialog button to remove a member from a group and delete the group\'s messages from their devices -->
+    <string name="RemoveFromGroupDialog__remove_and_delete_messages">Remove and delete messages</string>
+    <!-- Title of dialog confirming an admin wants to remove a member and delete the group\'s messages from the member\'s devices. Placeholder is the member\'s name -->
+    <string name="RemoveFromGroupDialog__remove_s_and_delete_group_messages">Remove \"%1$s\" and delete group messages from their device?</string>
+    <!-- Body of dialog confirming an admin wants to remove a member and delete the group\'s messages from the member\'s devices. Placeholder is the group name -->
+    <string name="RemoveFromGroupDialog__this_will_delete_all_messages">This will delete all messages, call logs, stories, and the member list from \"%1$s\" on their device. The group name and who removed them will remain.</string>
+    <!-- Dialog message shown when the member\'s Signal version does not support deleting group messages on removal -->
+    <string name="RemoveFromGroupDialog__delete_messages_is_not_available">Delete messages is not available for this user.</string>
+    <!-- Dialog button that opens the Signal support site from the dialog saying deleting messages is not available for a member -->
+    <string name="RemoveFromGroupDialog__learn_more">Learn more</string>
+    <!-- Dialog button to remove a member from a group without deleting messages, shown when the member\'s Signal version does not support deleting group messages on removal -->
+    <string name="RemoveFromGroupDialog__remove_anyway">Remove anyway</string>
 
     <string name="GroupRecipientListItem_admin">Admin</string>
     <!-- Button text to approve a user that has requested to join a group -->
@@ -5041,20 +4801,8 @@
     <string name="GroupDescriptionDialog__group_description">Descrizione gruppo</string>
 
     <!-- AppSettingsFragment -->
-    <!-- String alerting user that something is wrong with their backups subscription -->
-    <string name="AppSettingsFragment__renew_your_signal_backups_subscription">Rinnova il tuo abbonamento ai Backup sicuri di Signal</string>
-    <!-- String alerting user that backup failed -->
-    <string name="AppSettingsFragment__couldnt_complete_backup">Impossibile completare il backup</string>
     <!-- String alerting user that backup redemption -->
     <string name="AppSettingsFragment__couldnt_redeem_your_backups_subscription">Impossibile riscattare il tuo abbonamento ai backup</string>
-    <!-- String alerting user that backup storage limit has been reached -->
-    <string name="AppSettingsFragment__backup_storage_limit_reached">Limite dello spazio per il backup raggiunto</string>
-    <!-- String displayed telling user to invite their friends to Signal -->
-    <string name="AppSettingsFragment__invite_your_friends">Invita i tuoi amici</string>
-    <!-- String displayed in a toast when we successfully copy the donations subscriber id to the clipboard -->
-    <string name="AppSettingsFragment__copied_donor_subscriber_id_to_clipboard">ID della persona abbonata alle donazioni copiato negli appunti</string>
-    <!-- String displayed in a toast when we successfully copy the backups subscriber id to the clipboard -->
-    <string name="AppSettingsFragment__copied_backups_subscriber_id_to_clipboard">ID della persona abbonata ai backup copiato negli appunti</string>
 
     <!-- ChangeNumberFragment -->
     <string name="ChangeNumberFragment__use_this_to_change_your_current_phone_number_to_a_new_phone_number">Usa questa funzione per cambiare il tuo numero di telefono attuale con un nuovo numero di telefono. Non puoi annullare questo cambiamento.\n\nPrima di continuare, assicurati che il tuo nuovo numero possa ricevere SMS o chiamate.</string>
@@ -5252,45 +5000,15 @@
     <!-- Done button label to save selected chats to folder -->
     <string name="ChooseChatsFragment__done">Fatto</string>
 
-    <string name="NotificationsSettingsFragment__calls">Chiamate</string>
-    <!-- Notification header for sounds -->
-    <string name="NotificationsSettingsFragment__sounds">Suoni</string>
-    <string name="NotificationsSettingsFragment__contact_joins_signal">Un contatto si unisce a Signal</string>
-    <!-- Notification body to get notified when someone joins Signal -->
-    <string name="NotificationsSettingsFragment__notify_contact">Mostra una notifica quando un contatto salvato sul telefono apre un account su Signal</string>
-    <!-- Option to reset their notification settings -->
-    <string name="NotificationsSettingsFragment__reset">Resetta le impostazioni per le notifiche</string>
-    <!-- Option body to reset their notification settings -->
-    <string name="NotificationsSettingsFragment__reset_notifications">Resetta le impostazioni per le notifiche, incluse le impostazioni personalizzate per le tue chat</string>
-    <!-- Dialog to reset their notification settings -->
-    <string name="NotificationsSettingsFragment__reset_body">Resettare tutte le impostazioni per le notifiche di tutte le chat?</string>
-    <!-- Confirmation button to reset dialog -->
-    <string name="NotificationsSettingsFragment__reset_confirm">Resetta</string>
     <!-- Notification preference header -->
     <string name="NotificationsSettingsFragment__notification_profiles">Profili per le notifiche</string>
-    <!-- Notification preference summary text -->
-    <string name="NotificationsSettingsFragment__create_a_profile_to_receive_notifications_only_from_people_and_groups_you_choose">Crea un profilo per ricevere notifiche solo dalle persone e dai gruppi da te scelti.</string>
 
-    <!-- Header to describe screen that shows while muted settings -->
-    <string name="MutedNotificationsFragment__while">Modalità silenziosa</string>
     <!-- Title for toggle row to control call settings while muted -->
     <string name="MutedNotificationsFragment__calls">Chiamate</string>
-    <!-- Description for toggle row to control call settings while muted -->
-    <string name="MutedNotificationsFragment__calls_body_global">Squilla o invia una notifica quando viene avviata una chiamata nelle chat silenziate.</string>
     <!-- Title for toggle row to control mentions settings while muted -->
     <string name="MutedNotificationsFragment__mentions">Menzioni</string>
-    <!-- Description for toggle row to control mentions settings while muted -->
-    <string name="MutedNotificationsFragment__mentions_body_global">Ricevi una notifica quando ti menzionano nelle chat silenziate.</string>
     <!-- Title for toggle row to control replies settings while muted -->
     <string name="MutedNotificationsFragment__replies">Risposte</string>
-    <!-- Description for toggle row to control replies settings while muted -->
-    <string name="MutedNotificationsFragment__replies_body_global">Ricevi una notifica quando una persona risponde ai tuoi messaggi nelle chat silenziate.</string>
-    <!-- Description for toggle row to control call settings while muted -->
-    <string name="MutedNotificationsFragment__calls_body">Squilla o invia una notifica quando viene avviata una chiamata mentre questa chat è silenziata.</string>
-    <!-- Description for toggle row to control mentions settings while muted -->
-    <string name="MutedNotificationsFragment__mentions_body">Invia una notifica quando una persona ti menziona mentre questa chat è silenziata.</string>
-    <!-- Description for toggle row to control replies settings while muted -->
-    <string name="MutedNotificationsFragment__replies_body">Invia una notifica quando una persona risponde al tuo messaggio mentre questa chat è silenziata.</string>
     <!-- Description for toggle row to control unread reminders while muted -->
     <string name="MutedNotificationsFragment__unread_body">Invia notifiche occasionali per segnalare i messaggi non letti se questa chat è silenziata.</string>
 
@@ -5301,49 +5019,13 @@
     <string name="NotificationProfilesFragment__create_profile">Crea profilo</string>
 
     <!-- PrivacySettingsFragment -->
-    <string name="PrivacySettingsFragment__blocked">Bloccati</string>
-    <!-- Settings label that shows the number blocked contacts -->
-    <plurals name="PrivacySettingsFragment__d_contacts">
-        <item quantity="one">%1$d contatto o gruppo</item>
-        <item quantity="other">%1$d contatti o gruppi</item>
-    </plurals>
-    <string name="PrivacySettingsFragment__messaging">Messaggistica</string>
     <string name="PrivacySettingsFragment__disappearing_messages">Messaggi temporanei</string>
-    <string name="PrivacySettingsFragment__app_security">Sicurezza app</string>
-    <!-- This refers to the multi-tasking overview (recent apps) from the Android operating system.-->
-    <string name="PrivacySettingsFragment__block_screenshots_in_the_recents_list_and_inside_the_app">Blocca gli screenshot nell\'elenco delle chat recenti e all\'interno dell\'app</string>
-    <string name="PrivacySettingsFragment__signal_message_and_calls">Messaggi e chiamate Signal, ritrasmetti sempre le chiamate e mittente sigillato</string>
-    <string name="PrivacySettingsFragment__default_timer_for_new_changes">Timer predefinito per nuove chat</string>
-    <string name="PrivacySettingsFragment__set_a_default_disappearing_message_timer_for_all_new_chats_started_by_you">Imposta un timer predefinito per la scomparsa dei messaggi per tutte le nuove chat avviate da te.</string>
-    <!-- Summary for stories preference to launch into story privacy settings -->
-    <string name="PrivacySettingsFragment__payment_lock_require_lock">Richiedi lo sblocco dello schermo oppure l\'impronta digitale per effettuare i pagamenti dal tuo dispositivo Android.</string>
-    <!-- Alert dialog title when payment lock cannot be enabled -->
-    <string name="PrivacySettingsFragment__cant_enable_title">Impossibile attivare il Pagamento sicuro</string>
-    <!-- Alert dialog description to setup screen lock or fingerprint in phone settings -->
-    <string name="PrivacySettingsFragment__cant_enable_description">Per usare la funzione Pagamento sicuro, devi prima attivare lo sblocco dello schermo o l\'impronta digitale nelle Impostazioni del tuo telefono.</string>
-    <!-- Shown in a toast when we can\'t navigate to the user\'s system fingerprint settings -->
-    <string name="PrivacySettingsFragment__failed_to_navigate_to_system_settings">Impossibile accedere alle Impostazioni di sistema</string>
     <!-- Alert dialog button to go to phone settings -->
     <!-- Alert dialog button to cancel the dialog -->
 
     <!-- AdvancedPrivacySettingsFragment -->
   <!-- Removed by excludeNonTranslatables <string name="AdvancedPrivacySettingsFragment__sealed_sender_link" translatable="false">https://signal.org/blog/sealed-sender</string> -->
-    <string name="AdvancedPrivacySettingsFragment__show_status_icon">Mostra icona di stato</string>
-    <string name="AdvancedPrivacySettingsFragment__show_an_icon">Mostra un\'icona nei dettagli del messaggio quando sono stati consegnati utilizzando il mittente sigillato.</string>
 
-    <!-- ExpireTimerSettingsFragment -->
-    <string name="ExpireTimerSettingsFragment__when_enabled_new_messages_sent_and_received_in_new_chats_started_by_you_will_disappear_after_they_have_been_seen">Una volta abilitati, i nuovi messaggi inviati e ricevuti in nuove chat avviate da te scompariranno dopo essere stati visti.</string>
-    <string name="ExpireTimerSettingsFragment__when_enabled_new_messages_sent_and_received_in_this_chat_will_disappear_after_they_have_been_seen">Una volta abilitati, i nuovi messaggi inviati e ricevuti in questa chat scompariranno dopo essere stati visti.</string>
-    <string name="ExpireTimerSettingsFragment__off">Off</string>
-    <string name="ExpireTimerSettingsFragment__4_weeks">4 settimane</string>
-    <string name="ExpireTimerSettingsFragment__1_week">1 settimana</string>
-    <string name="ExpireTimerSettingsFragment__1_day">1 giorno</string>
-    <string name="ExpireTimerSettingsFragment__8_hours">8 ore</string>
-    <string name="ExpireTimerSettingsFragment__1_hour">1 ora</string>
-    <string name="ExpireTimerSettingsFragment__5_minutes">5 minuti</string>
-    <string name="ExpireTimerSettingsFragment__30_seconds">30 secondi</string>
-    <string name="ExpireTimerSettingsFragment__custom_time">Tempo personalizzato</string>
-    <string name="ExpireTimerSettingsFragment__save">Salva</string>
 
 
     <!-- ChatColorSelectionFragment -->
@@ -5395,12 +5077,8 @@
     <string name="BecomeASustainerMegaphone__become_a_sustainer">Diventa un sostenitore</string>
 
     <!-- KeyboardPagerFragment -->
-    <string name="KeyboardPagerFragment_search_emoji">Cerca emoji</string>
-    <string name="KeyboardPagerfragment_back_to_emoji">Torna alle emoji</string>
-    <string name="KeyboardPagerfragment_clear_search_entry">Cancella voce di ricerca</string>
     <string name="KeyboardPagerFragment_search_giphy">Cerca GIPHY</string>
 
-    <string name="NotificationsSettingsFragment__unknown_ringtone">Suoneria sconosciuta</string>
 
     <!-- ConversationSettingsFragment -->
     <!-- Dialog title displayed when non-admin tries to add a story to an audience group -->
@@ -5461,6 +5139,8 @@
     <string name="ConversationSettingsFragment__end_group">Chiudi gruppo</string>
     <!-- Banner shown at the top of group settings when the group has been ended -->
     <string name="ConversationSettingsFragment__this_group_was_ended">Questo gruppo è stato chiuso.</string>
+    <!-- Label under the group name in group settings after you were removed and the group\'s data was deleted from your device -->
+    <string name="ConversationSettingsFragment__youre_no_longer_a_member_of_this_group">You\'re no longer a member of this group</string>
     <!-- Subhead under a legacy group\'s name, joining the member count and the "Legacy Group" label. %1$s is the member count, %2$s is the label -->
     <string name="ConversationSettingsFragment__s_dot_s">%1$s · %2$s</string>
     <!-- Archive chat option in group conversation settings screen -->
@@ -5509,6 +5189,8 @@
     <string name="NewConversationActivity__video_call">Videochiamata</string>
     <!-- Context menu item remove -->
     <string name="NewConversationActivity__remove">Rimuovi</string>
+    <!-- Context menu item that hides a contact -->
+    <string name="NewConversationActivity__hide">Nascondi</string>
     <!-- Context menu item block -->
     <string name="NewConversationActivity__block">Blocca</string>
     <!-- Dialog title when removing a contact -->
@@ -5517,6 +5199,20 @@
     <string name="NewConversationActivity__you_wont_see_this_person">Questa persona non verrà mostrata nelle tue ricerche. Riceverai una richiesta di messaggio in caso di suoi messaggi in futuro.</string>
     <!-- Snackbar message after removing a contact -->
     <string name="NewConversationActivity__s_has_been_removed">Hai rimosso %1$s</string>
+    <!-- Dialog title when hiding a contact. Placeholder is the contact\'s name. -->
+    <string name="NewConversationActivity__hide_s">Nascondere %1$s?</string>
+    <!-- Dialog body when hiding a contact -->
+    <string name="NewConversationActivity__this_person_wont_appear">Questa persona non comparirà più nell\'elenco dei tuoi contatti e nelle tue ricerche. Se ti scrivono in futuro, riceverai una richiesta di messaggio. Puoi gestire le persone che hai nascosto nelle Impostazioni.</string>
+    <!-- Snackbar message after hiding a contact. Placeholder is the contact\'s name. -->
+    <string name="NewConversationActivity__s_has_been_hidden">Hai nascosto %1$s</string>
+    <!-- Context menu item that permanently deletes a contact and everything associated with them -->
+    <string name="NewConversationActivity__delete">Delete</string>
+    <!-- Dialog title shown when a contact can\'t be deleted because they are saved in the phone\'s address book. Placeholder is the contact\'s name. -->
+    <string name="NewConversationActivity__cant_delete_s">Can\'t delete %1$s</string>
+    <!-- Dialog message shown when a contact can\'t be deleted because they are saved in the phone\'s address book -->
+    <string name="NewConversationActivity__remove_from_system_contacts_first">This person is saved in your phone\'s contacts. Remove them from your phone\'s contacts first, then try again.</string>
+    <!-- Snackbar message after deleting a contact. Placeholder is the contact\'s name. -->
+    <string name="NewConversationActivity__s_was_deleted">%1$s was deleted</string>
     <!-- Snackbar message after blocking a contact -->
     <string name="NewConversationActivity__s_has_been_blocked">L\'utente %1$s è stato bloccato</string>
     <!-- Error message shown when looking up a person by phone number and that phone number is not associated with a signal account -->
@@ -5569,6 +5265,10 @@
 
     <!-- VectorAvatarCreationFragment -->
     <string name="VectorAvatarCreationFragment__select_a_color">Seleziona un colore</string>
+
+    <!-- AvatarColorGrid -->
+    <!-- Accessibility label for one of the colors an avatar can be drawn in. %1$d is the color\'s position in the list, %2$d is how many colors there are. -->
+    <string name="AvatarColorGrid__color_d_of_d">Colore %1$d di %2$d</string>
 
     <!-- Displayed in the toolbar when externally sharing text to multiple recipients -->
     <string name="ShareInterstitialActivity__share">Condividi</string>
@@ -5640,14 +5340,9 @@
     <string name="MediaReviewImagePageFragment__discard_changes">Eliminare le modifiche?</string>
     <string name="MediaReviewImagePageFragment__youll_lose_any_changes">Perderai tutte le modifiche che hai fatto a questa foto.</string>
 
-    <string name="BadgesOverviewFragment__my_badges">I miei badge</string>
     <string name="BadgesOverviewFragment__featured_badge">Badge in evidenza</string>
-    <string name="BadgesOverviewFragment__display_badges_on_profile">Mostra badge sul profilo</string>
-    <string name="BadgesOverviewFragment__failed_to_update_profile">Impossibile aggiornare il profilo</string>
 
 
-    <string name="SelectFeaturedBadgeFragment__select_a_badge">Seleziona un badge</string>
-    <string name="SelectFeaturedBadgeFragment__failed_to_update_profile">Impossibile aggiornare il profilo</string>
 
     <!-- Displayed on primary button in the bottom sheet as a call-to-action to launch into the donation flow -->
     <string name="ViewBadgeBottomSheetDialogFragment__donate_now">Dona</string>
@@ -5695,9 +5390,6 @@
     <string name="SubscribeThanksForYourSupportBottomSheetDialogFragment__make_featured_badge">Metti il badge in evidenza</string>
     <string name="SubscribeThanksForYourSupportBottomSheetDialogFragment__continue">Continua</string>
     <string name="ThanksForYourSupportBottomSheetFragment__when_you_have_more">Quando hai più di un badge, puoi sceglierne uno da mostrare agli altri sul tuo profilo.</string>
-
-    <string name="BecomeASustainerFragment__get_badges">Ottieni i badge per il tuo profilo supportando Signal.</string>
-    <string name="BecomeASustainerFragment__signal_is_a_non_profit">Signal è una non-profit senza inserzionisti o investitori, sostenuta solo da persone come te.</string>
 
     <!-- Button label for creating a donation -->
     <string name="ManageDonationsFragment__donate_to_signal">Dona a Signal</string>
@@ -5938,9 +5630,9 @@
     <!-- Error message shown when attempting to next/save without a profile name -->
     <string name="EditNotificationProfileFragment__profile_must_have_a_name">Deve avere un nome</string>
     <!-- Accessibility label for the button beside the profile name that opens the emoji picker to choose the profile\'s emoji -->
-    <string name="EditNotificationProfileFragment__choose_emoji">Choose emoji</string>
+    <string name="EditNotificationProfileFragment__choose_emoji">Scegli emoji</string>
     <!-- Accessibility label for the button that clears both the profile name and its emoji -->
-    <string name="EditNotificationProfileFragment__clear_name_and_emoji">Clear name and emoji</string>
+    <string name="EditNotificationProfileFragment__clear_name_and_emoji">Elimina nome ed emoji</string>
 
     <!-- Title for add recipients to notification profile screen in create flow -->
     <string name="AddAllowedMembers__allowed_notifications">Notifiche permesse</string>
@@ -5955,8 +5647,6 @@
     <!-- List preference to toggle that allows mentions through the notification profile during create flow -->
     <string name="AddAllowedMembers__notify_for_all_mentions">Notifica per tutte le menzioni</string>
 
-    <!-- Call to action button on contact picker for adding to profile -->
-    <string name="SelectRecipientsFragment__add">Aggiungi</string>
 
     <!-- Notification profiles home fragment, shown when no profiles have been created yet -->
     <string name="NotificationProfilesFragment__create_a_profile_to_receive_notifications_and_calls_only_from_the_people_and_groups_you_want_to_hear_from">Crea un profilo per ricevere notifiche e chiamate solo dalle persone e dai gruppi che vuoi sentire.</string>
@@ -6008,20 +5698,6 @@
     <string name="EditNotificationProfileSchedule__start">Inizia</string>
     <!-- Label for showing the end time for the schedule -->
     <string name="EditNotificationProfileSchedule__end">Finisce</string>
-    <!-- First letter of Sunday -->
-    <string name="EditNotificationProfileSchedule__sunday_first_letter">D</string>
-    <!-- First letter of Monday -->
-    <string name="EditNotificationProfileSchedule__monday_first_letter">L</string>
-    <!-- First letter of Tuesday -->
-    <string name="EditNotificationProfileSchedule__tuesday_first_letter">M</string>
-    <!-- First letter of Wednesday -->
-    <string name="EditNotificationProfileSchedule__wednesday_first_letter">M</string>
-    <!-- First letter of Thursday -->
-    <string name="EditNotificationProfileSchedule__thursday_first_letter">G</string>
-    <!-- First letter of Friday -->
-    <string name="EditNotificationProfileSchedule__friday_first_letter">V</string>
-    <!-- First letter of Saturday -->
-    <string name="EditNotificationProfileSchedule__saturday_first_letter">S</string>
     <!-- Title of select time dialog shown when setting start time for schedule -->
     <string name="EditNotificationProfileSchedule__set_start_time">Imposta l\'ora di inizio</string>
     <!-- Title of select time dialog shown when setting end time for schedule -->
@@ -6046,12 +5722,6 @@
     <!-- Descriptor text indicating how long a profile will be on when there is a time component associated with it -->
     <string name="NotificationProfileSelection__on_until_s">Attivo fino a %1$s</string>
 
-    <!-- Displayed in a toast when we fail to open the ringtone picker -->
-    <string name="NotificationSettingsFragment__failed_to_open_picker">Impossibile aprire il menu di selezione.</string>
-    <!-- Banner title when notification permission is disabled -->
-    <string name="NotificationSettingsFragment__to_enable_notifications">Per attivare le notifiche, Signal ha bisogno della tua autorizzazione per mostrarle.</string>
-    <!-- Banner action when notification permission is disabled -->
-    <string name="NotificationSettingsFragment__turn_on">Attiva</string>
 
     <!-- Text description in Signal Release channel details explaining that it is the only chat from Signal -->
     <string name="ReleaseNotes__this_is_official_chat">Questa è l\'unica chat ufficiale con Signal</string>
@@ -6137,6 +5807,40 @@
     <string name="StoriesLandingFragment__story_hidden">Storia nascosta</string>
     <!-- Section header for hidden stories -->
     <string name="StoriesLandingFragment__hidden_stories">Storie nascoste</string>
+    <!-- Title for the user\'s own story row on the Stories landing page -->
+    <string name="StoriesLandingScreen__my_stories">My Stories</string>
+    <!-- Status label on the Stories landing page when a story is pending sending -->
+    <string name="StoriesLandingScreen__sending">Sending…</string>
+    <!-- Status label on the Stories landing page when a story fails to send due to networking -->
+    <string name="StoriesLandingScreen__send_failed">Send failed</string>
+    <!-- Status label on the Stories landing page when a story fails to send due to identity mismatch -->
+    <string name="StoriesLandingScreen__partially_sent">Partially sent</string>
+    <!-- Context menu option on the Stories landing page to hide a story -->
+    <string name="StoriesLandingScreen__hide_story">Hide story</string>
+    <!-- Context menu option on the Stories landing page to unhide a story -->
+    <string name="StoriesLandingScreen__unhide_story">Unhide story</string>
+    <!-- Context menu option on the Stories landing page to forward a story -->
+    <string name="StoriesLandingScreen__forward">Forward</string>
+    <!-- Context menu option on the Stories landing page to share a story -->
+    <string name="StoriesLandingScreen__share">Share…</string>
+    <!-- Context menu option on the Stories landing page to delete a story -->
+    <string name="StoriesLandingScreen__delete">Delete</string>
+    <!-- Context menu option on the Stories landing page to save a story to the device -->
+    <string name="StoriesLandingScreen__save">Save</string>
+    <!-- Context menu option on the Stories landing page to go to the story\'s chat -->
+    <string name="StoriesLandingScreen__go_to_chat">Go to chat</string>
+    <!-- Context menu option on the Stories landing page to open a story\'s info -->
+    <string name="StoriesLandingScreen__info">Info</string>
+    <!-- Title of the dialog on the Stories landing page confirming the decision to hide a story -->
+    <string name="StoriesLandingScreen__hide_story_title">Hide story?</string>
+    <!-- Message of the dialog on the Stories landing page confirming the decision to hide a story. %1$s is the name of the person or group. -->
+    <string name="StoriesLandingScreen__hide_story_message">New story updates from %1$s won\'t appear at the top of the stories list anymore.</string>
+    <!-- Positive action of the dialog on the Stories landing page confirming the decision to hide a story -->
+    <string name="StoriesLandingScreen__hide">Hide</string>
+    <!-- Message of the dialog on the Stories landing page offering to resend a story that failed to send -->
+    <string name="StoriesLandingScreen__story_could_not_be_sent">Story could not be sent. Check your connection and try again.</string>
+    <!-- Positive action of the dialog on the Stories landing page offering to resend a story that failed to send -->
+    <string name="StoriesLandingScreen__send">Send</string>
     <!-- Displayed on each sent story under My Stories -->
     <plurals name="MyStories__d_views">
         <item quantity="one">%1$d visualizzazione</item>
@@ -6479,6 +6183,8 @@
     <string name="GiftFlowStartFragment__next">Avanti</string>
     <!-- Title text on choose recipient page for badge gifting -->
     <string name="GiftFlowRecipientSelectionFragment__choose_recipient">Scegli destinatario</string>
+    <!-- Hint text that shows in the recipient search bar on the choose recipient page for badge gifting -->
+    <string name="GiftFlowRecipientSelectionFragment__search">Cerca</string>
     <!-- Title text on confirm gift page -->
     <string name="GiftFlowConfirmationFragment__confirm_donation">Conferma la donazione</string>
     <!-- Heading text specifying who the gift will be sent to -->
@@ -6966,11 +6672,6 @@
     <!-- Popup menu label for clearing applied formatting -->
     <string name="TextFormatting_clear_formatting">Annulla formattazione</string>
 
-    <!-- Username edit dialog -->
-    <!-- Option to open username editor displayed as a list item in a dialog -->
-    <string name="UsernameEditDialog__edit_username">Modifica nome utente</string>
-    <!-- Option to delete username displayed as a list item in a dialog -->
-    <string name="UsernameEditDialog__delete_username">Elimina nome utente</string>
 
     <!-- Time duration picker -->
     <!-- Shown in a time duration picker for selecting duration in hours and minutes, label shown after the user input value for hour, e.g., 12h -->
@@ -7175,12 +6876,6 @@
     <string name="EditCallLinkNameDialogFragment__call_name">Nome chiamata</string>
 
     <!-- ChooseNavigationBarStyleFragment -->
-    <!-- Dialog title, displayed below the header image -->
-    <string name="ChooseNavigationBarStyleFragment__navigation_bar_size">Dimensioni barra di navigazione</string>
-    <!-- Toggle button label for normal size -->
-    <string name="ChooseNavigationBarStyleFragment__normal">Normale</string>
-    <!-- Toggle button label for compact size -->
-    <string name="ChooseNavigationBarStyleFragment__compact">Compatta</string>
 
     <!-- Title shown at top of bottom sheet dialog for displaying a message\'s edit history -->
     <string name="EditMessageHistoryDialog_title">Cronologia delle modifiche</string>
@@ -7209,63 +6904,11 @@
     <!-- Displayed as body in dialog when user attempts to delete the link -->
     <string name="CallLinkDetailsFragment__this_link_will_no_longer_work">Questo link non sarà più valido per chi l\'ha già ricevuto.</string>
 
-    <!-- Button label for the link button in the username link settings -->
-    <string name="UsernameLinkSettings_link_button_label">Link</string>
-    <!-- Button label for the share button in the username link settings -->
-    <string name="UsernameLinkSettings_share_button_label">Condividi</string>
-    <!-- Button label for the color selector button in the username link settings -->
-    <string name="UsernameLinkSettings_color_button_label">Colore</string>
-    <!-- Description text for QR code and links in the username link settings -->
-    <string name="UsernameLinkSettings_qr_description">Condividi il tuo codice QR e link solo con persone di cui ti fidi. Se condivisi, le altre persone potranno vedere il tuo nome utente e iniziare una chat con te.</string>
-    <!-- Content of a toast that will show after the username is copied to the clipboard -->
-    <string name="UsernameLinkSettings_username_copied_toast">Nome utente copiato</string>
-    <!-- Content of a toast that will show after the username link is copied to the clipboard -->
-    <string name="UsernameLinkSettings_link_copied_toast">Link copiato</string>
-    <!-- Content of a text field that is shown when the user is actively resetting the username link and waiting for the operation to finish -->
-    <string name="UsernameLinkSettings_resetting_link_label">Reset del link in corso…</string>
-    <!-- Title of a dialog prompting the user to confirm whether they would like to reset their username link and QR code -->
-    <string name="UsernameLinkSettings_reset_link_dialog_title">Vuoi resettare il tuo codice QR?</string>
-    <!-- Body of a dialog prompting the user to confirm whether they would like to reset their username link and QR code -->
-    <string name="UsernameLinkSettings_reset_link_dialog_body">Se fai il reset del tuo codice QR, il codice QR e il link attuali smetteranno di funzionare.</string>
-    <!-- Label for the confirmation button on a dialog prompting the user to confirm whether they would like to reset their username link and QR code -->
-    <string name="UsernameLinkSettings_reset_link_dialog_confirm_button">Resetta</string>
-    <!-- Button label for a button that will reset your username and give you a new link -->
-    <string name="UsernameLinkSettings_reset_button_label">Resetta</string>
-    <!-- Label for a tab that shows a screen to view your username QR code -->
-    <string name="UsernameLinkSettings_code_tab_name">Codice</string>
-    <!-- Label for a tab that shows a screen to scan a QR code -->
-    <string name="UsernameLinkSettings_scan_tab_name">Scansiona</string>
-    <!-- Description text shown underneath the username QR code scanner -->
-    <string name="UsernameLinkSettings_qr_scan_description">Scansiona il codice QR presente sul dispositivo del tuo contatto.</string>
-    <!-- Body of a dialog that is displayed when we failed to read a username QR code. -->
-    <string name="UsernameLinkSettings_qr_result_invalid">Il codice QR non era valido.</string>
-    <!-- Body of a dialog that is displayed when the username we looked up could not be found. -->
-    <string name="UsernameLinkSettings_qr_result_not_found">Non è stato possibile trovare un utente con il nome utente %1$s.</string>
     <!-- Body of a dialog that is displayed when the username we looked up could not be found and we also could not parse the username. -->
     <string name="UsernameLinkSettings_qr_result_not_found_no_username">Non è stato possibile trovare questo utente.</string>
-    <!-- Body of a dialog that is displayed when we experienced a network error when looking up a username. -->
-    <string name="UsernameLinkSettings_qr_result_network_error">Si è verificato un errore di rete. Riprova.</string>
-    <!-- Body of a dialog that is displayed when we failed to reset your username link because you had no internet. -->
-    <string name="UsernameLinkSettings_reset_link_result_network_unavailable">Non hai accesso a Internet. Il tuo link non è stato resettato. Riprova più tardi.</string>
-    <!-- Body of a dialog that is displayed when we failed to reset your username link because of a transient network issue. -->
-    <string name="UsernameLinkSettings_reset_link_result_network_error">Si è verificato un errore con la connessione durante il reset del tuo link. Riprova più tardi.</string>
-    <!-- Body of a dialog that is displayed when we failed to reset your username link because of an unknown error. -->
-    <string name="UsernameLinkSettings_reset_link_result_unknown_error">Si è verificato un errore inaspettato durante il reset del tuo link. Riprova più tardi.</string>
-    <!-- Body of a dialog that is displayed when we successfully reset you username link. -->
-    <string name="UsernameLinkSettings_reset_link_result_success">Il tuo codice QR e link sono stati resettati e ne abbiamo creati di nuovi.</string>
     <!-- Shown on the generated username qr code image to explain how to use it. -->
     <string name="UsernameLinkSettings_scan_this_qr_code">Scansiona questo codice QR con il tuo telefono per chattare con me su Signal.</string>
-    <!-- Dialog title shown when scanning an image from the gallery for a username QR code and there is no qr code in the image. -->
-    <string name="UsernameLinkSettings_qr_code_not_found">Codice QR non trovato</string>
-    <!-- Dialog message shown when scanning an image from the gallery for a username QR code and there is no qr code in the image. -->
-    <string name="UsernameLinkSettings_try_scanning_another_image_containing_a_signal_qr_code">Prova a scansionare un\'altra immagine contenente un codice QR di Signal.</string>
 
-    <!-- Explanatory text at the top of a bottom sheet describing how username links work -->
-    <string name="UsernameLinkShareBottomSheet_title">Chiunque abbia questo link può vedere il tuo nome utente e iniziare una chat con te. Condividilo solo con persone di cui ti fidi.</string>
-    <!-- A button label for a button that, when pressed, will copy your username link to the clipboard -->
-    <string name="UsernameLinkShareBottomSheet_copy_link">Copia link</string>
-    <!-- A button label for a button that, when pressed, will open a share sheet for sharing your username link -->
-    <string name="UsernameLinkShareBottomSheet_share">Condividi</string>
 
     <!-- PendingParticipantsView -->
     <!-- Displayed in the popup card when a remote user attempts to join a call link -->
@@ -7395,6 +7038,30 @@
     <string name="VerifyBackupKey__backup_key_correct">Chiave di ripristino corretta. Tieni la tua chiave al sicuro.</string>
     <!-- Snackbar text shown when the user chooses to snooze the recovery key reminder. -->
     <string name="VerifyBackupKey__we_will_ask_again">Te lo chiederemo di nuovo fra una settimana.</string>
+
+    <!-- Title of a megaphone shown to prompt the user to verify one of their two-factor authentication methods -->
+    <string name="TwoFactorReminderMegaphone__verify_your_two_factor_method">Verifica il tuo metodo a due fattori</string>
+    <!-- Body of a megaphone shown to prompt the user to verify one of their two-factor authentication methods -->
+    <string name="TwoFactorReminderMegaphone__well_occasionally_ask_you_to_verify">Ogni tanto ti chiederemo di verificare il tuo metodo di autenticazione a due fattori per assicurarci che sia ancora impostato correttamente.</string>
+    <!-- Button of a megaphone that will take users to the screen where they verify a two-factor method -->
+    <string name="TwoFactorReminderMegaphone__verify">Verifica</string>
+    <!-- Button of a megaphone that will snooze the reminder to verify a two-factor method -->
+    <string name="TwoFactorReminderMegaphone__not_now">Non ora</string>
+    <!-- Snackbar text shown after the user verified their authenticator app from the reminder -->
+    <string name="TwoFactorReminderMegaphone__thanks_for_confirming_your_authenticator_app">Grazie per aver confermato la tua app di autenticazione.</string>
+    <!-- Snackbar text shown after the user verified their passkey from the reminder -->
+    <string name="TwoFactorReminderMegaphone__thanks_for_confirming_your_passkey">Grazie per aver confermato la tua Passkey.</string>
+
+    <!-- Title of a megaphone shown to prompt a user without a phone number to verify they still know their Signal Login (their account ID and recovery key) -->
+    <string name="SignalLoginReminderMegaphone__verify_your_signal_login">Verifica il tuo Signal Login</string>
+    <!-- Body of a megaphone shown to prompt a user without a phone number to verify they still know their Signal Login -->
+    <string name="SignalLoginReminderMegaphone__well_occasionally_ask_you_to_verify">Ogni tanto ti chiederemo di verificare i tuoi dettagli per il login per verificare se li ricordi ancora.</string>
+    <!-- Button of a megaphone that will take users to the screen where they enter their Signal Login to verify it -->
+    <string name="SignalLoginReminderMegaphone__verify">Verifica</string>
+    <!-- Button of a megaphone that will snooze the reminder to verify the Signal Login -->
+    <string name="SignalLoginReminderMegaphone__not_now">Non ora</string>
+    <!-- Snackbar text shown after the user verified their Signal Login from the reminder -->
+    <string name="SignalLoginReminderMegaphone__thanks_for_confirming_your_signal_login">Grazie per aver confermato il tuo Signal Login.</string>
 
     <!-- Title of a megaphone shown at the bottom of the chat list when a user has disable the system setting for showing full screen notifications used showing incoming calls -->
     <string name="GrantFullScreenIntentPermission_megaphone_title">Attivare le notifiche a schermo intero?</string>
@@ -7716,34 +7383,6 @@
     <!-- Dialog message shown when Google Play services is invalid and subscriptions are not available -->
     <string name="GooglePlayServicesAvailability__service_invalid_message">Non puoi abbonarti ai Backup sicuri di Signal perché il tuo telefono non supporta i servizi di Google Play. Contatta l\'azienda produttrice del telefono per avere maggiore assistenza.</string>
 
-    <!-- ManageStorageSettingsFragment -->
-    <!-- Settings section title header show above manage settings options for automatic chat history management (deleting) -->
-    <string name="ManageStorageSettingsFragment_chat_limit">Limiti messaggi chat</string>
-    <!-- Settings row title text that can be clicked to delete all messages and associated data from the device -->
-    <string name="ManageStorageSettingsFragment_delete_message_history">Elimina cronologia messaggi</string>
-    <!-- Warning message at the bottom of a settings screen indicating how messages will be deleted based on user\'s selection (time is a range like 30 days or 1 year etc) -->
-    <string name="ManageStorageSettingsFragment_keep_messages_duration_warning">I messaggi precedenti al periodo di tempo selezionato verranno eliminati definitivamente.</string>
-    <!-- Warning message at the bottom of a settings screen indicating how messages will be deleted based on user\'s selection (limit is a number like 500 or 5,000) -->
-    <string name="ManageStorageSettingsFragment_chat_length_limit_warning">I messaggi che superano la lunghezza selezionata verranno eliminati definitivamente.</string>
-    <!-- Setting title for syncing automated chat limit trimming (deleting messages automatically by length or date) to linked devices -->
-    <string name="ManageStorageSettingsFragment_apply_limits_title">Applica i limiti ai dispositivi collegati</string>
-    <!-- Setting description for syncing automated chat limit trimming (deleting messages automatically by length or date) to linked devices -->
-    <string name="ManageStorageSettingsFragment_apply_limits_description">Se attivi questa opzione, i limiti per le chat elimineranno i messaggi anche dai tuoi dispositivi collegati.</string>
-    <!-- Setting section title header for storage optimization -->
-    <string name="ManageStorageSettingsFragment__on_device_storage">Spazio di archiviazione di Signal</string>
-    <!-- Setting row title for storage optimization -->
-    <string name="ManageStorageSettingsFragment__optimize_on_device_storage">Ottimizza lo spazio di archiviazione di Signal</string>
-    <!-- Setting row explanation for storage optimization -->
-    <string name="ManageStorageSettingsFragment__unused_media_will_be_offloaded">I media inutilizzati verranno trasferiti su un backup remoto, ma potrai scaricarli in qualsiasi momento dal tuo backup.</string>
-    <!-- Dialog message for paid tier pending dialog -->
-    <string name="ManageStorageSettingsFragment__storage_optimization_can_only_be_used">L\'ottimizzazione dello spazio di archiviazione è una funzione disponibile solo con i Backup sicuri di Signal a pagamento. Il tuo abbonamento per il backup è in fase di elaborazione e per questo non è ancora attivo. Riprova più tardi.</string>
-    <!-- Title of a dialog shown when turning on "Optimize Signal storage" while on-device backups are enabled -->
-    <string name="ManageStorageSettingsFragment__media_will_be_removed_from_your_on_device_backup">I contenuti multimediali verranno rimossi dal tuo backup su dispositivo</string>
-    <!-- Body of a dialog shown when turning on "Optimize Signal storage" while on-device backups are enabled -->
-    <string name="ManageStorageSettingsFragment__turning_on_optimize_signal_storage_will_offload">Se attivi l\'opzione \"Ottimizza lo spazio di archiviazione di Signal\", i tuoi contenuti multimediali su dispositivo verranno trasferiti su backup remoto. Potrai scaricarli di nuovo in qualsiasi momento. Verranno anche rimossi i vecchi contenuti multimediali dal tuo backup su dispositivo.</string>
-    <!-- Dialog action to confirm turning on "Optimize Signal storage" -->
-    <string name="ManageStorageSettingsFragment__turn_on">Attiva</string>
-
     <!-- UpgradeToEnableOptimizedStorageSheet -->
     <!-- Title on a bottom sheet, detailing that the user must upgrade to enable storage optimization -->
     <string name="UpgradeToEnableOptimizedStorageSheet__upgrade_to_enable_this_feature">Scegli un piano di backup per usare questa funzione</string>
@@ -7777,8 +7416,20 @@
     <string name="EndGroupDialog__end_group">Chiudi gruppo</string>
     <!-- Title of first end group confirmation dialog. %1$s is the group name -->
     <string name="EndGroupDialog__end_s">Chiudere il gruppo \"%1$s\"?</string>
-    <!-- Body of first end group confirmation dialog -->
-    <string name="EndGroupDialog__members_will_no_longer_be_able_to_send">Gli utenti che fanno parte del gruppo non potranno più inviare messaggi o avviare delle chiamate all\'interno del gruppo. Verranno avvisati quando sceglierai di chiudere il gruppo. Tuttavia, potranno continuare ad accedere alla cronologia dei messaggi in chat.</string>
+    <!-- Body of the dialog asking an admin whether to end a group, with options to end it or end it and delete messages -->
+    <string name="EndGroupDialog__members_will_no_longer_be_able_to_send_or_call">Members will no longer be able to send messages or start calls in the group. They will be notified that you ended the group.</string>
+    <!-- Dialog button to end a group and delete the group\'s messages for every member -->
+    <string name="EndGroupDialog__end_group_and_delete_messages">End group and delete messages</string>
+    <!-- Title of dialog confirming an admin wants to end a group and delete its messages for every member. Placeholder is the group name -->
+    <string name="EndGroupDialog__end_s_and_delete_messages_for_everybody">End \"%1$s\" and delete the group messages for everybody?</string>
+    <!-- Title of dialog shown when some group members\' Signal versions cannot delete group messages when the group is ended -->
+    <string name="EndGroupDialog__some_members_cannot_delete_messages">Some members cannot delete messages</string>
+    <!-- Body of dialog listing group members whose Signal versions cannot delete group messages when the group is ended -->
+    <string name="EndGroupDialog__delete_messages_is_not_available_for_some_members">Delete messages is not available for some group members. Delete messages for everybody else?</string>
+    <!-- Dialog button to continue ending a group and deleting messages even though some members cannot delete them -->
+    <string name="EndGroupDialog__delete_messages_anyway">Delete messages anyway</string>
+    <!-- Body of dialog confirming an admin wants to end a group and delete its messages for every member -->
+    <string name="EndGroupDialog__this_will_delete_the_groups_messages">This will delete the group\'s messages, call logs, stories, and member list for all members. The group name and who ended the group will remain.</string>
     <!-- Body of second/final end group confirmation dialog -->
     <string name="EndGroupDialog__this_will_end_the_group_permanently">Quest\'azione chiuderà il gruppo in modo definitivo. Confermi di voler procedere?</string>
     <!-- Progress message shown while ending a group -->
@@ -7788,11 +7439,11 @@
     <!-- Retry button shown when ending a group fails -->
     <string name="EndGroupDialog__try_again">Riprova</string>
 
-    <!-- Title of bottom sheet shown when opening a terminated group for the first time, with admin name. %1$s is the admin\'s display name -->
+    <!-- Title of bottom sheet shown when a group is ended while the user has the conversation open, with admin name. %1$s is the admin\'s display name -->
     <string name="TerminatedGroupBottomSheet__s_ended_the_group">%1$s ha chiuso il gruppo</string>
-    <!-- Title of bottom sheet shown when opening a terminated group for the first time, without admin name -->
+    <!-- Title of bottom sheet shown when a group is ended while the user has the conversation open, without admin name -->
     <string name="TerminatedGroupBottomSheet__the_group_has_been_ended">Il gruppo è stato chiuso.</string>
-    <!-- Body of bottom sheet shown when opening a terminated group -->
+    <!-- Body of bottom sheet shown when a group is ended while the user has the conversation open -->
     <string name="TerminatedGroupBottomSheet__you_can_no_longer_send_and_receive">Non puoi più inviare e ricevere messaggi o fare chiamate in questo gruppo.</string>
 
     <!-- NoManualBackupBottomSheet -->
@@ -8092,9 +7743,9 @@
     <!-- Toast message if this fragment encounters an in progress deletion -->
     <string name="MessageBackupsFlowFragment__a_backup_deletion_is_in_progress">È in corso l\'eliminazione di un backup.</string>
     <!-- Title of the device screen lock prompt shown before a user without a phone number can start setting up backups -->
-    <string name="MessageBackupsFlowFragment__unlock_to_set_up_secure_backups">Unlock to set up Secure Backups</string>
+    <string name="MessageBackupsFlowFragment__unlock_to_set_up_secure_backups">Sblocca per configurare i Backup sicuri</string>
     <!-- Title of the sheet explaining that the device screen lock is needed before a user without a phone number can start setting up backups -->
-    <string name="MessageBackupsFlowFragment__to_set_up_secure_backups_confirm_its_you">To set up Secure Backups, confirm it\'s you</string>
+    <string name="MessageBackupsFlowFragment__to_set_up_secure_backups_confirm_its_you">Per configurare i Backup sicuri, conferma la tua identità</string>
     <!-- Toast shown when the device screen lock wasn\'t confirmed, so backup setup didn\'t continue -->
     <string name="MessageBackupsFlowFragment__authentication_required">Autenticazione richiesta</string>
 
@@ -8389,6 +8040,8 @@
     <string name="MainToolbar__notification_profile_content_description">Profilo per le notifiche</string>
     <!-- Accessibility label for more options button in MainToolbar -->
     <string name="MainToolbar__proxy_content_description">Proxy</string>
+    <!-- Overflow menu item in MainToolbar that opens donation settings -->
+    <string name="MainToolbar__donate">Dona</string>
     <!-- Accessibility label for search filter button in MainToolbar -->
   <!-- Removed by excludeNonTranslatables <string name="MainToolbar__search_filter_content_description" translatable="false">Search filter</string> -->
 
@@ -8807,6 +8460,8 @@
     <string name="SelectContactScreen__select_contact">Scegli contatto</string>
     <!-- Placeholder in the search field on the contact picker -->
     <string name="SelectContactScreen__search">Cerca</string>
+    <!-- Section header in the contact list for names in a writing system that has no letter sections, such as Japanese kanji names with no phonetic reading -->
+    <string name="SelectContactScreen__section_other">Other</string>
     <!-- Content description for the button that clears the contact search field -->
     <string name="SelectContactScreen__clear_search">Cancella ricerca</string>
     <!-- Content description for the badge shown next to a contact that is in the phone\'s address book -->

@@ -6,6 +6,9 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.mockkStatic
+import io.mockk.unmockkObject
+import io.mockk.unmockkStatic
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -62,6 +65,12 @@ class GroupsV2UpdateMessageProducerTest {
     val bobRecipient = recipientWithName(bobId, "Bob")
     every { resolved(aliceId) } returns aliceRecipient
     every { resolved(bobId) } returns bobRecipient
+  }
+
+  @After
+  fun tearDown() {
+    unmockkObject(Recipient.Companion)
+    unmockkStatic(RecipientIds::class)
   }
 
   @Test
@@ -271,6 +280,77 @@ class GroupsV2UpdateMessageProducerTest {
       .build()
 
     assertEquals(listOf("You are no longer in the group."), describeChange(change))
+  }
+
+  @Test
+  fun `you removed member and deleted their messages`() {
+    val change = ChangeBuilder.changeBy(you)
+      .deleteMember(bob)
+      .build()
+      .newBuilder()
+      .deleteMembersDeleteData(listOf(bob.toByteString()))
+      .build()
+
+    assertEquals(listOf("You removed Bob and deleted the group messages on their device."), describeChange(change))
+  }
+
+  @Test
+  fun `member removed you and deleted your messages`() {
+    val change = ChangeBuilder.changeBy(alice)
+      .deleteMember(you)
+      .build()
+      .newBuilder()
+      .deleteMembersDeleteData(listOf(you.toByteString()))
+      .build()
+
+    assertEquals(listOf("Alice removed you and deleted the group messages on your device."), describeChange(change))
+  }
+
+  @Test
+  fun `member removed member and deleted their messages shows the plain removal to others`() {
+    val change = ChangeBuilder.changeBy(alice)
+      .deleteMember(bob)
+      .build()
+      .newBuilder()
+      .deleteMembersDeleteData(listOf(bob.toByteString()))
+      .build()
+
+    assertEquals(listOf("Alice removed Bob."), describeChange(change))
+  }
+
+  @Test
+  fun `you ended the group and deleted messages`() {
+    val change = ChangeBuilder.changeBy(you)
+      .build()
+      .newBuilder()
+      .terminateGroup(true)
+      .terminateGroupDeleteData(true)
+      .build()
+
+    assertEquals(listOf("You ended the group and deleted the group messages."), describeConvertedChange(null, change))
+  }
+
+  @Test
+  fun `member ended the group and deleted messages`() {
+    val change = ChangeBuilder.changeBy(alice)
+      .build()
+      .newBuilder()
+      .terminateGroup(true)
+      .terminateGroupDeleteData(true)
+      .build()
+
+    assertEquals(listOf("Alice ended the group and deleted the group messages."), describeConvertedChange(null, change))
+  }
+
+  @Test
+  fun `member ended the group without deleting messages`() {
+    val change = ChangeBuilder.changeBy(alice)
+      .build()
+      .newBuilder()
+      .terminateGroup(true)
+      .build()
+
+    assertEquals(listOf("Alice ended the group"), describeConvertedChange(null, change))
   }
 
   // Member role modifications

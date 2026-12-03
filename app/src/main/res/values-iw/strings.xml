@@ -37,23 +37,7 @@
     <string name="ApplicationMigrationActivity__signal_is_updating">Signal מתעדכן…</string>
 
     <!-- ApplicationPreferencesActivity -->
-    <string name="ApplicationPreferenceActivity_you_havent_set_a_passphrase_yet">עדין לא הגדרת משפט־סיסמה!</string>
-    <string name="ApplicationPreferencesActivity_disable_passphrase">להשבית משפט־סיסמה?</string>
-    <string name="ApplicationPreferencesActivity_this_will_permanently_unlock_signal_and_message_notifications">זה ישחרר נעילה של Signal והתראות הודעה באופן קבוע.</string>
-    <string name="ApplicationPreferencesActivity_disable">השבת</string>
     <string name="ApplicationPreferencesActivity_error_connecting_to_server">שגיאה בהתחברות לשרת!</string>
-    <string name="ApplicationPreferencesActivity_pins_are_required_for_registration_lock">קודי PIN נדרשים עבור נעילת הרשמה. כדי להשבית קודי PIN, אנא השבת תחילה נעילת הרשמה.</string>
-    <string name="ApplicationPreferencesActivity_pin_created">PIN נוצר.</string>
-    <string name="ApplicationPreferencesActivity_pin_disabled">PIN הושבת.</string>
-    <string name="ApplicationPreferencesActivity_record_payments_recovery_phrase">תעד משפט השבה של תשלומים</string>
-    <string name="ApplicationPreferencesActivity_record_phrase">תעד משפט</string>
-    <string name="ApplicationPreferencesActivity_before_you_can_disable_your_pin">לפני שתוכל להשבית את ה־PIN שלך, אתה חייב לתעד את משפט ההשבה של התשלומים שלך כדי להבטיח שתוכל להשיב את חשבון התשלומים שלך.</string>
-    <!-- The title of a dialog letting the user know they have to rotate their recovery key if they want to disable PINs -->
-    <string name="AdvancedPinSettingsFragment_rotate_aep_dialog_title">יצירת מפתח שחזור חדש</string>
-    <!-- The body of a dialog letting the user know they have to rotate their recovery key if they want to disable PINs -->
-    <string name="AdvancedPinSettingsFragment_rotate_aep_dialog_body">יש ליצור ולתעד מפתח שחזור חדש לפני שתהיה לך אפשרות להשבית את קוד ה–PIN שלך.</string>
-    <!-- The confirmation button for a dialog letting the user know they have to rotate their recovery key if they want to disable PINs. If they click the button, they will be taken to a flow to rotate their key. -->
-    <string name="AdvancedPinSettingsFragment_rotate_aep_dialog_positive_button">יצירת מפתח</string>
 
     <!-- NumericKeyboardView -->
   <!-- Removed by excludeNonTranslatables <string name="NumericKeyboardView__1" translatable="false">1</string> -->
@@ -381,8 +365,6 @@
     <!-- Conversation message shown when someone deletes their own message. Placeholder is the name of the person. -->
     <string name="ConversationItem_s_deleted_this_message">ההודעה הזו נמחקה על ידי %1$s</string>
     <string name="ConversationItem_you_deleted_this_message">ההודעה הזו נמחקה על ידך</string>
-    <!-- Tappable text shown on a locally-deleted message tombstone, prompting the user to promote it to a delete-for-everyone -->
-    <string name="ConversationItem_delete_for_everyone_question">למחוק עבור כולם?</string>
     <!-- Conversation message when a message has been deleted by an admin. The placeholder is the admin\'s name. -->
     <string name="ConversationItem_admin_s_deleted_this_message">ההודעה הזו נמחקה על ידי מנהל/ת הקבוצה %1$s</string>
     <!-- Dialog error message shown when user can\'t download a message from someone else due to a permanent failure (e.g., unable to decrypt), placeholder is other\'s name -->
@@ -547,6 +529,8 @@
     <string name="ConversationFragment_deleting_messages">מוחק הודעות…</string>
     <string name="ConversationFragment_delete_for_me">מחיקה עבורי</string>
     <string name="ConversationFragment_delete_for_everyone">מחיקה עבור כולם</string>
+    <!-- Snackbar text shown after the user deletes one or more messages only for themselves -->
+    <string name="ConversationFragment__deleted_for_me">מחיקה עבורי</string>
     <!-- Title of dialog confirming whether to delete the message -->
     <plurals name="ConversationFragment_delete_selected_title">
         <item quantity="one">למחוק הודעה נבחרת?</item>
@@ -574,6 +558,8 @@
     <string name="ConversationFragment_delete">מחיקה</string>
     <string name="ConversationFragment_this_message_will_be_deleted_for_everyone_in_the_conversation">הודעה זו תימחק עבור כל מי שנמצא בצ׳אט. הם יוכלו לראות שמחקת הודעה.</string>
     <string name="ConversationFragment_quoted_message_not_found">הודעה מקורית לא נמצאה</string>
+    <!-- Toast shown after tapping a quoted message that came from a group chat (direct reply), when neither the quoted message nor its group is found -->
+    <string name="ConversationFragment_quoted_message_and_group_not_found">Original message and group not found</string>
     <string name="ConversationFragment_quoted_message_no_longer_available">ההודעה המקורית אינה זמינה יותר</string>
     <string name="ConversationFragment_failed_to_open_message">נכשל בפתיחת הודעה</string>
     <string name="ConversationFragment_you_can_swipe_to_the_right_reply">אתה יכול להחליק ימינה על הודעה כלשהי כדי להשיב בזריזות</string>
@@ -887,7 +873,6 @@
     <string name="CreateProfileActivity_error_setting_profile_photo">שגיאה בהגדרת תמונת פרופיל</string>
     <string name="CreateProfileActivity_problem_setting_profile">בעיה בהגדרת פרופיל</string>
     <string name="CreateProfileActivity_set_up_your_profile">הגדר את הפרופיל שלך</string>
-    <string name="CreateProfileActivity_signal_profiles_are_end_to_end_encrypted">הפרופיל שלך והשינויים בו יהיו גלויים לאנשים שיקבלו ממך הודעות, ולאנשי הקשר והקבוצות שלך.</string>
     <string name="CreateProfileActivity_set_avatar_description">הגדר יצגן</string>
 
     <!-- ProfileCreateFragment -->
@@ -1313,6 +1298,14 @@
         <item quantity="other">לא ניתן להוסיף חברי קבוצה.</item>
     </plurals>
 
+    <!-- LanguagePackReadyBanner -->
+    <!-- Banner shown after a language finished downloading in the background. %1$s is the language\'s name written in that language, for example "Deutsch". -->
+    <string name="LanguagePackReadyBanner__body">"שפת האפליקציה %1$s מוכנה לשימוש. יש להפעיל מחדש את Signal כדי לבצע החלפת שפה."</string>
+    <!-- Button on the banner shown after a language finished downloading. Restarts the app so the language takes effect. -->
+    <string name="LanguagePackReadyBanner__restart">הפעלה מחדש</string>
+    <!-- Button on the banner shown after a language finished downloading. Hides the banner without restarting and applying the new language. -->
+    <string name="LanguagePackReadyBanner__not_now">לא עכשיו</string>
+
     <!-- LeaveGroupDialog -->
     <string name="LeaveGroupDialog_leave_group">לעזוב קבוצה?</string>
     <string name="LeaveGroupDialog_you_will_no_longer_be_able_to_send_or_receive_messages_in_this_group">לא תוכל יותר לשלוח או לקבל הודעות בקבוצה זו.</string>
@@ -1429,17 +1422,13 @@
 
     <!-- AddGroupDetailsFragment -->
     <string name="AddGroupDetailsFragment__name_this_group">תן שם לקבוצה זו</string>
-    <string name="AddGroupDetailsFragment__create_group">צור קבוצה</string>
     <string name="AddGroupDetailsFragment__create">צור</string>
     <string name="AddGroupDetailsFragment__members">חברי קבוצה</string>
     <string name="AddGroupDetailsFragment__you_can_add_or_invite_friends_after_creating_this_group">אתה יכול להוסיף או להזמין חברים לאחר היצירה של הקבוצה הזאת.</string>
     <string name="AddGroupDetailsFragment__group_name_required">שם קבוצה (דרוש)</string>
-    <string name="AddGroupDetailsFragment__group_name_optional">שם קבוצה (רשותי)</string>
-    <string name="AddGroupDetailsFragment__this_field_is_required">שדה זה דרוש.</string>
     <string name="AddGroupDetailsFragment__group_creation_failed">יצירת הקבוצה נכשלה.</string>
     <string name="AddGroupDetailsFragment__try_again_later">נסה שוב מאוחר יותר.</string>
     <string name="AddGroupDetailsFragment__remove">הסרה</string>
-    <string name="AddGroupDetailsFragment__sms_contact">שלח מסרון אל איש קשר</string>
     <string name="AddGroupDetailsFragment__remove_s_from_this_group">להסיר את %1$s מקבוצה זו?</string>
     <!-- Title of the dialog shown when tapping an existing group while creating a new group, confirming the user wants to leave and discard their in-progress group -->
     <string name="AddGroupDetailsFragment__discard_group">לצאת מתהליך יצירת הקבוצה?</string>
@@ -1447,8 +1436,6 @@
     <string name="AddGroupDetailsFragment__if_you_continue_to_the_group_s_your_changes_wont_be_saved">המשך אל הקבוצה ״%1$s״ יגרום לכך שהשינויים שלך לא יישמרו.</string>
     <!-- Label for the button that confirms discarding the in-progress group and navigating to an existing group -->
     <string name="AddGroupDetailsFragment__discard">השמט</string>
-    <!-- Info message shown in the middle of the screen, displayed when adding group details to an MMS Group after SMS Phase 0 -->
-    <string name="AddGroupDetailsFragment__youve_selected_a_contact_that_doesnt_support_signal_groups_mms_removal">בחרת איש קשר שאין לו תמיכה בקבוצות Signal, אז קבוצה זו תהיה MMS. שמות ותמונות של קבוצת MMS מותאמת אישית יהיו גלויים רק לך. התמיכה בקבוצות MMS תוסר בקרוב כדי להתמקד בהודעות מוצפנות.</string>
 
     <!-- ManageGroupActivity -->
     <string name="ManageGroupActivity_who_can_add_new_members">מי יכול להוסיף חברי קבוצה חדשים?</string>
@@ -1483,34 +1470,7 @@
     <!-- RemoteRestoreActivity -->
 
     <!-- ManageProfileFragment -->
-    <!-- Explanation text about usernames etc displayed underneath buttons to view and edit username etc -->
-    <string name="ManageProfileFragment__your_username">שם המשתמש, קוד ה–QR והלינק שלך לא גלויים בפרופיל שלך. כדאי לשתף את שם המשתמש שלך רק עם אנשים שבוטחים בהם.</string>
-    <!-- Explanation text about usernames etc displayed underneath buttons to view and edit username etc, shown when you have no username -->
-    <string name="ManageProfileFragment__username_footer_no_username">אנשים יכולים לשלוח לך הודעה באמצעות שם משתמש אופציונלי במקום מספר טלפון. לכל שם משתמש יש קוד QR ולינק ייחודיים שאפשר לשתף עם חברים.</string>
-    <string name="ManageProfileFragment_profile_name">שם פרופיל</string>
-    <string name="ManageProfileFragment_username">שם משתמש</string>
-    <string name="ManageProfileFragment_about">אודות</string>
-    <string name="ManageProfileFragment_failed_to_set_avatar">נכשל בהגדרת יצגן</string>
     <string name="ManageProfileFragment_badges">תגים</string>
-    <!-- Text for a button that will take the user to the screen to manage their username link and QR code -->
-    <string name="ManageProfileFragment_link_setting_text">קוד QR או לינק</string>
-    <string name="ManageProfileFragment__edit_photo">ערוך תמונה</string>
-    <!-- Title of a tooltip educating the user about a button on the screen that will take them to the username share screen -->
-    <string name="ManageProfileFragment__link_tooltip_title">שיתוף שם המשתמש שלך</string>
-    <!-- Body of a tooltip educating the user about a button on the screen that will take them to the username share screen -->
-    <string name="ManageProfileFragment__link_tooltip_body">מאפשרים לאחרים להתחיל איתך צ׳אט באמצעות שיתוף קוד ה–QR או הלינק הייחודיים שלך.</string>
-    <!-- Snackbar message after creating username -->
-    <string name="ManageProfileFragment__username_created">שם משתמש נוצר</string>
-    <!-- Snackbar message after copying username -->
-    <string name="ManageProfileFragment__username_copied">שם משתמש הועתק</string>
-    <!-- Snackbar message after network failure while trying to delete username -->
-    <string name="ManageProfileFragment__couldnt_delete_username">לא הצלחנו למחוק שם משתמש. יש לנסות שוב מאוחר יותר.</string>
-    <!-- Snackbar message after successful deletion of username -->
-    <string name="ManageProfileFragment__username_deleted">שם המשתמש נמחק</string>
-    <!-- The title of a pop-up dialog asking the user to confirm deleting their username -->
-    <string name="ManageProfileFragment__delete_username_dialog_title">למחוק שם משתמש?</string>
-    <!-- The body of a pop-up dialog asking the user to confirm deleting their username -->
-    <string name="ManageProfileFragment__delete_username_dialog_body">"זה יסיר את שם המשתמש שלך ויבטל את קוד ה–QR והלינק שלך. ״%1$s״ יהיה זמין לאחרים. להמשיך?"</string>
 
     <!-- UsernameOutOfSyncReminder -->
     <!-- Displayed above the conversation list when a user needs to address an issue with their username -->
@@ -1783,6 +1743,10 @@
     <string name="MessageRecord_s_terminated_the_group">הקבוצה נסגרה על ידי %1$s</string>
     <!-- Update message shown when a group is terminated by you -->
     <string name="MessageRecord_you_terminated_the_group">הקבוצה נסגרה על ידך</string>
+    <!-- Update message shown when you ended a group and deleted the group messages for all members -->
+    <string name="MessageRecord_you_terminated_the_group_and_deleted_messages">You ended the group and deleted the group messages.</string>
+    <!-- Update message shown when a group is ended and its messages deleted for all members, placeholder is the name of the person that ended the group -->
+    <string name="MessageRecord_s_terminated_the_group_and_deleted_messages">%1$s ended the group and deleted the group messages.</string>
     <!-- Update message shown when placing an outgoing 1:1 voice/audio call -->
     <string name="MessageRecord_outgoing_voice_call">שיחה קולית יוצאת</string>
     <!-- Update message shown when placing an outgoing 1:1 video call -->
@@ -1856,6 +1820,10 @@
     <string name="MessageRecord_you_removed_s">הסרת את %1$s.</string>
     <string name="MessageRecord_s_removed_s">%1$s הסיר/ה את %2$s.</string>
     <string name="MessageRecord_s_removed_you_from_the_group">%1$s הסיר/ה אותך מהקבוצה.</string>
+    <!-- Update message shown when you removed a member and deleted the group messages on their device, placeholder is the removed member\'s name -->
+    <string name="MessageRecord_you_removed_s_and_deleted_their_messages">You removed %1$s and deleted the group messages on their device.</string>
+    <!-- Update message shown when you were removed and the group messages were deleted on your device, placeholder is the name of the admin that removed you -->
+    <string name="MessageRecord_s_removed_you_and_deleted_your_messages">%1$s removed you and deleted the group messages on your device.</string>
     <string name="MessageRecord_you_left_the_group">עזבת את הקבוצה.</string>
     <string name="MessageRecord_s_left_the_group">%1$s עזב את הקבוצה.</string>
     <string name="MessageRecord_you_are_no_longer_in_the_group">אינך בקבוצה יותר.</string>
@@ -3112,43 +3080,8 @@
     <string name="UnverifiedSendDialog_send">שלח</string>
 
     <!-- UsernameEditFragment -->
-    <!-- Placeholder text for custom discriminator -->
-    <string name="UsernameEditFragment__00">00</string>
-    <!-- Instructional text at the top of the username edit screen -->
-    <string name="UsernameEditFragment__choose_your_username">בחירת שם המשתמש שלך</string>
-    <string name="UsernameEditFragment_username">שם משתמש</string>
-    <string name="UsernameEditFragment_delete">מחיקה</string>
+    <!-- Toast shown after your username is deleted -->
     <string name="UsernameEditFragment_successfully_removed_username">שם משתמש הוסר בהצלחה.</string>
-    <string name="UsernameEditFragment_encountered_a_network_error">היישום נתקל בשגיאת רשת.</string>
-    <!-- Toast message shown if user exceeds the rate limit for reserving usernames -->
-    <string name="UsernameEditFragment_rate_limit_exceeded_error">נעשו יותר מדי ניסיונות, יש לנסות שוב מאוחר יותר.</string>
-    <string name="UsernameEditFragment_this_username_is_taken">שם משתמש זה תפוס.</string>
-    <string name="UsernameEditFragment_usernames_can_only_include">שמות משתמש יכולים להכיל רק a–Z, 0–9, וקווים תחתונים.</string>
-    <string name="UsernameEditFragment_usernames_cannot_begin_with_a_number">שמות משתמש אינם יכולים להתחיל במספר.</string>
-    <string name="UsernameEditFragment_username_is_invalid">שם משתמש לא חוקי.</string>
-    <string name="UsernameEditFragment_usernames_must_be_between_a_and_b_characters">שמות משתמש חייבים להיות בין %1$d לבין %2$d תווים.</string>
-    <!-- Explanation about what usernames provide -->
-    <string name="UsernameEditFragment__usernames_let_others_message">אנשים יכולים לשלוח לך הודעה באמצעות שם המשתמש האופציונלי שלך במקום מספר טלפון. שמות משתמש תמיד מוצמדים לסט של מספרים.</string>
-    <!-- Button to allow user to skip -->
-    <string name="UsernameEditFragment__skip">דלג</string>
-    <!-- Content description for done button -->
-    <string name="UsernameEditFragment__done">סיים</string>
-    <!-- Displayed when the chosen discriminator is not available for the given nickname -->
-    <string name="UsernameEditFragment__this_username_is_not_available_try_another_number">שם המשתמש הזה לא זמין, כדאי לנסות מספר אחר.</string>
-    <!-- Displayed when the chosen discriminator is too short -->
-    <string name="UsernameEditFragment__invalid_username_enter_a_minimum_of_d_digits">שם משתמש לא חוקי, יש להזין לפחות %1$d ספרות.</string>
-    <!-- Displayed when the chosen discriminator is too long -->
-    <string name="UsernameEditFragment__invalid_username_enter_a_maximum_of_d_digits">שם משתמש לא חוקי, יש להזין עד %1$d ספרות.</string>
-    <!-- Displayed when the chosen discriminator is 00 -->
-    <string name="UsernameEditFragment__this_number_cant_be_00">המספר הזה לא יכול להיות 00. יש להזין ספרה בין 9–1</string>
-    <!-- Displayed when the chosen discriminator starts with 0 and has a length > 2 -->
-    <string name="UsernameEditFragment__this_number_cant_start_with_0">מספרים עם יותר מ–2 ספרות לא יכולים להתחיל ב–0</string>
-    <!-- The body of an alert dialog asking the user to confirm that they want to recover their username -->
-    <string name="UsernameEditFragment_recovery_dialog_confirmation">שחזור שם המשתמש שלך יאפס את קוד ה–QR והלינק הקיימים שלך. להמשיך?</string>
-    <!-- The body of an alert dialog asking the user to confirm that they want to change their username, even if it resets their link -->
-    <string name="UsernameEditFragment_change_confirmation_message">שינוי שם המשתמש שלך יאפס את קוד ה–QR והלינק הקיימים שלך. להמשיך?</string>
-    <!-- Text for a button in a dialog asking if the user would like to continue the operation of changing their username -->
-    <string name="UsernameEditFragment_continue">המשך</string>
 
     <plurals name="UserNotificationMigrationJob_d_contacts_are_on_signal">
         <item quantity="one">איש קשר %1$d ב־Signal!</item>
@@ -3157,9 +3090,6 @@
         <item quantity="other">%1$d אנשי קשר ב־Signal!</item>
     </plurals>
 
-    <!-- UsernameShareBottomSheet -->
-    <!-- Explanation of what the sheet enables the user to do -->
-    <string name="UsernameShareBottomSheet__copy_or_share_a_username_link">העתקה או שיתוף של לינק שם משתמש</string>
 
     <string name="VerifyIdentityActivity_the_scanned_qr_code_is_not_a_correctly_formatted_safety_number">קוד ה־QR הסרוק הוא אינו קוד וידוא המתוסדר כראוי של מספר ביטחון. אנא נסה לסרוק שוב.</string>
     <string name="VerifyIdentityActivity_share_safety_number_via">שתף מספר ביטחון באמצעות…</string>
@@ -3207,34 +3137,21 @@
     <string name="KeyCachingService_lock">נעל את Signal</string>
 
     <!-- MediaPreviewActivity -->
-    <string name="MediaPreviewActivity_you">אתה</string>
-    <string name="MediaPreviewActivity_unssuported_media_type">סוג מדיה בלתי נתמך</string>
-    <string name="MediaPreviewActivity_draft">טיוטה</string>
-    <string name="MediaPreviewActivity_media_delete_confirmation_title">למחוק הודעה?</string>
-    <string name="MediaPreviewActivity_media_delete_confirmation_message">זה ימחק לצמיתות הודעה זו.</string>
-    <string name="MediaPreviewActivity_s_to_s">%1$s אל %2$s</string>
-    <!-- All media preview title when viewing media send by you to another recipient (allows changing of \'You\' based on context) -->
-    <string name="MediaPreviewActivity_you_to_s">את/ה אל %1$s</string>
-    <!-- All media preview title when viewing media sent by another recipient to you (allows changing of \'You\' based on context) -->
-    <string name="MediaPreviewActivity_s_to_you">%1$s אליך</string>
     <string name="MediaPreviewActivity_media_no_longer_available">מדיה אינה זמינה יותר.</string>
     <!-- Notifying the user that the device has encountered a technical issue and is unable to render a video. -->
     <string name="MediaPreviewActivity_unable_to_play_media">לא ניתן לנגן מדיה.</string>
     <!-- Toast shown when there is an error finding a media-based message -->
     <string name="MediaPreviewActivity_error_finding_message">שגיאה במציאת הודעה.</string>
     <string name="MediaPreviewActivity_cant_find_an_app_able_to_share_this_media">לא ניתן למצוא יישום שמסוגל לשתף מדיה זו.</string>
-    <string name="MediaPreviewActivity_dismiss_due_to_error">סגור</string>
     <string name="MediaPreviewFragment_edit_media_error">שגיאת מדיה</string>
     <!-- This is displayed as a toast notification when we encounter an error deleting a message, including potentially on other people\'s devices -->
     <string name="MediaPreviewFragment_media_delete_error">שגיאה במחיקת הודעה, יתכן שההודעה עדיין קיימת</string>
-    <!-- A suffix to be attached to truncated captions that the user may tap onto to view the entire text caption -->
-    <string name="MediaPreviewFragment_read_more_overflow_text">קרא עוד</string>
     <string name="MediaPreviewFragment_share">שתף</string>
 
     <!-- MessageNotifier -->
     <!-- Text shown in a system notification that is used to summarize your notification. The first placeholder is a pluralized string that describes how many messages (e.g. "3 messages"), and the second placeholder is a pluralized string that describes the number of unique chats those message appear in (e.g. "2 chats"). -->
     <string name="MessageNotifier_s_in_s">%1$s בקבוצה %2$s</string>
-    <!-- Subtext shown in a group chat notification when the most recent message is a direct reply to a message you sent. -->
+    <!-- Subtext shown in a group chat notification when the most recent message is a reply to a message you sent. -->
     <string name="MessageNotifier_replied_to_you">תשובה להודעה שלך: %1$s</string>
     <!-- Text shown in a system notification that is used to summary how many messages you received. -->
     <plurals name="MessageNotifier_d_messages">
@@ -3701,10 +3618,16 @@
     <string name="QuoteView_sticker">מדבקה</string>
     <string name="QuoteView_you">את/ה</string>
     <string name="QuoteView_original_missing">הודעה מקורית לא נמצאה</string>
+    <!-- Shown under a quoted message that came from a group chat (direct reply), when neither the quoted message nor its group is found. -->
+    <string name="QuoteView_original_and_group_missing">Original message and group not found</string>
+    <!-- Shown after the author\'s name in a quote of a group message (a direct reply) when the group is not found. -->
+    <string name="QuoteView_unknown_group">Unknown group</string>
     <!-- Author formatting for group stories -->
     <string name="QuoteView_s_story">%1$s · סטורי</string>
     <!-- Label indicating that a quote is for a reply to a story you created -->
     <string name="QuoteView_your_story">את/ה · סטורי</string>
+    <!-- Author line of a quoted message with extra context after the name. First placeholder is the author, second is the context, such as a group name. -->
+  <!-- Removed by excludeNonTranslatables <string name="QuoteView_author_with_suffix" translatable="false">%1$s · %2$s</string> -->
     <!-- Label indicating that the story being replied to no longer exists -->
     <string name="QuoteView_no_longer_available">לא זמין יותר</string>
     <!-- Label for quoted gift -->
@@ -3820,42 +3743,14 @@
     <string name="CreateProfileActivity_custom_mms_group_names_and_photos_will_only_be_visible_to_you">שמות ותמונות של קבוצת MMS מותאמת אישית יהיו גלויים רק לך.</string>
     <string name="CreateProfileActivity_group_descriptions_will_be_visible_to_members_of_this_group_and_people_who_have_been_invited">תיאורי קבוצה יהיו גלויים אל חברי הקבוצה הזאת ואל אנשים שהוזמנו.</string>
 
-    <!-- EditAboutFragment -->
-    <string name="EditAboutFragment_about">אודות</string>
-    <string name="EditAboutFragment_write_a_few_words_about_yourself">כתוב כמה מילים על עצמך…</string>
-    <string name="EditAboutFragment_count">%1$d/%2$d</string>
-    <string name="EditAboutFragment_speak_freely">דבר בחופשיות</string>
-    <string name="EditAboutFragment_encrypted">מוצפן</string>
-    <string name="EditAboutFragment_be_kind">תהיו אדיבים</string>
-    <string name="EditAboutFragment_coffee_lover">אוהב קפה</string>
-    <string name="EditAboutFragment_free_to_chat">פנוי/ה לצ\'אט</string>
-    <string name="EditAboutFragment_taking_a_break">לוקח הפסקה</string>
-    <string name="EditAboutFragment_working_on_something_new">עובד על משהו חדש</string>
-
     <!-- EditProfileFragment -->
     <string name="EditProfileFragment__edit_group">ערוך קבוצה</string>
     <string name="EditProfileFragment__group_name">שם קבוצה</string>
     <string name="EditProfileFragment__group_description">תיאור קבוצה</string>
   <!-- Removed by excludeNonTranslatables <string name="EditProfileFragment__support_link" translatable="false">https://support.signal.org/hc/articles/360007459591</string> -->
-    <!-- The title of a dialog prompting user to update to the latest version of Signal. -->
-    <string name="EditProfileFragment_deprecated_dialog_title">עדכן את Signal</string>
-    <!-- The body of a dialog prompting user to update to the latest version of Signal. -->
-    <string name="EditProfileFragment_deprecated_dialog_body">גרסה זו של Signal כבר לא בתוקף. אפשר לעדכן עכשיו כדי להמשיך להשתמש ב–Signal.</string>
-    <!-- The button on a dialog prompting user to update to the latest version of Signal. When clicked, the user will be taken to the store to update their app. -->
-    <string name="EditProfileFragment_deprecated_dialog_update_button">עדכן</string>
-    <!-- The title of a dialog informing the user that they cannot use this app feature when they are unregistered. -->
-    <string name="EditProfileFragment_unregistered_dialog_title">המכשיר לא רשום</string>
-    <!-- The body of a dialog informing the user that they cannot use this app feature when they are unregistered. -->
-    <string name="EditProfileFragment_unregistered_dialog_body">המכשיר הזה כבר לא רשום. צריך לרשום אותו מחדש כדי לבצע שינויים בחשבון שלך.</string>
-    <!-- The button on a dialog informing the user that they cannot use this app feature when they are unregistered. When clicked, the user will be taken to a screen to help them re-register. -->
-    <string name="EditProfileFragment_unregistered_dialog_reregister_button">רשום מחדש</string>
 
     <!-- EditProfileNameFragment -->
-    <string name="EditProfileNameFragment_your_name">שמך</string>
-    <string name="EditProfileNameFragment_first_name">שם פרטי</string>
-    <string name="EditProfileNameFragment_last_name_optional">שם משפחה (רשותי)</string>
     <string name="EditProfileNameFragment_save">שמור</string>
-    <string name="EditProfileNameFragment_failed_to_save_due_to_network_issues_try_again_later">נכשל בשמירה עקב סוגיות רשת. נסה שוב מאוחר יותר.</string>
 
     <!-- recipient_preferences_activity -->
     <string name="recipient_preference_activity__shared_media">מדיה משותפת</string>
@@ -4022,16 +3917,9 @@
     <string name="arrays__enabled">מאופשר</string>
     <string name="arrays__disabled">מושבת</string>
 
-    <string name="arrays__name_and_message">שם והודעה</string>
-    <string name="arrays__name_only">שם בלבד</string>
-    <string name="arrays__no_name_or_message">ללא שם או הודעה</string>
 
 
 
-    <string name="arrays__default">ברירת מחדל</string>
-    <string name="arrays__high">גבוה</string>
-    <!-- Setting title that represent an abstract priority to assign to notifications as the max/highest priority a notification can be within the system. -->
-    <string name="arrays__max">מרבי</string>
 
     <!-- plurals.xml -->
     <plurals name="hours_ago">
@@ -4041,14 +3929,8 @@
         <item quantity="other">%1$d שע\'</item>
     </plurals>
 
-    <string name="preferences__change_passphrase">שנה משפט־סיסמה</string>
-    <string name="preferences__change_your_passphrase">שנה את משפט־הסיסמה שלך</string>
-    <!-- Legacy preference menu item to enable a passphrase screen lock that is only available to those who have previously had a passphrase -->
-    <string name="preferences__enable_passphrase">אפשר נעילת מסך עם משפט־סיסמה</string>
-    <string name="preferences__lock_signal_and_message_notifications_with_a_passphrase">נעל מסך והתראות באמצעות משפט־סיסמה</string>
-    <string name="preferences__screen_security">אבטחת מסך</string>
     <!-- Bottom sheet message shown after an assistant app requested the contents of the screen, explaining that screenshots were automatically disabled -->
-  <!-- Removed by excludeNonTranslatables <string name="AssistantScreenSecurityBottomSheet__body" translatable="false">Screenshots have been disabled</string> -->
+    <string name="AssistantScreenSecurityBottomSheet__body">אפליקציות עוזרי AI כמו Gemini יכולות לסרוק את התוכן שלך ב–Signal. כדי למנוע זאת, אבטחת מסך הופעלה. זה ישבית גם את צילומי המסך.</string>
     <!-- Bottom sheet title shown after an assistant app requested the contents of the screen and screen security was automatically turned on -->
     <string name="AssistantScreenSecurityBottomSheet__title">אבטחת מסך מופעלת</string>
     <!-- Bottom sheet button that turns screen security back off -->
@@ -4056,162 +3938,23 @@
     <!-- Title of the dialog confirming that the user wants to turn off screen security -->
     <string name="AssistantScreenSecurityTurnOffDialog__title">לכבות אבטחת מסך?</string>
     <!-- Body of the dialog confirming that the user wants to turn off screen security -->
-  <!-- Removed by excludeNonTranslatables <string name="AssistantScreenSecurityTurnOffDialog__body" translatable="false">Enable screenshots?</string> -->
+    <string name="AssistantScreenSecurityTurnOffDialog__body">אם האפשרות תכובה, עוזרי AI כמו Google Gemini עשויים לסרוק תוכן ב-Signal ולהשתמש בו לתכונות שייתכן שאינן פרטיות.</string>
     <!-- Dialog button that confirms turning off screen security -->
     <string name="AssistantScreenSecurityTurnOffDialog__turn_off">כבה</string>
     <!-- Snackbar shown after the user turns off screen security -->
     <string name="AssistantScreenSecurityTurnOffDialog__screen_security_is_off">אבטחת מסך כבויה</string>
-    <string name="preferences__auto_lock_signal_after_a_specified_time_interval_of_inactivity">נעל באופן אוטומטי את Signal לאחר מרווח זמן מסוים של אי־פעילות</string>
-    <!-- Legacy preference menu item to enable locking of app after inactivity -->
-    <string name="preferences__inactivity_timeout_passphrase">משפט־סיסמה לאחר פסק זמן של אי־פעילות</string>
-    <!-- Legacy preference menu item to choose the interval of inactivity before lockout -->
-    <string name="preferences__inactivity_timeout_interval">מרווח פסק זמן אי־פעילות</string>
     <string name="preferences__notifications">התראות</string>
-    <!-- Preference item menu to enable notifications -->
-    <string name="preferences__enable_notifications">אפשר התראות</string>
-    <!-- Preference header for call notifications -->
-    <string name="preferences__call_notifications">התראות שיחה</string>
-    <string name="preferences__led_color">צבע LED</string>
     <string name="preferences__led_color_unknown">בלתי ידוע</string>
-    <string name="preferences__pref_led_blink_title">תבנית הבהוב LED</string>
-    <string name="preferences__customize">התאם אישית</string>
-    <string name="preferences__change_sound_and_vibration">שנה צליל ורטט</string>
-    <!-- Preference menu item to control the sound of notifications -->
-    <string name="preferences__sound">קול</string>
     <string name="preferences__silent">שקט</string>
-    <!-- Preference menu item to use the default sound for notifications -->
-    <string name="preferences__default">ברירת מחדל</string>
-    <string name="preferences__repeat_alerts">חזור על התרעות</string>
-    <string name="preferences__never">אף פעם</string>
-    <string name="preferences__one_time">פעם אחת</string>
-    <string name="preferences__two_times">פעמיים</string>
-    <string name="preferences__three_times">שלוש פעמים</string>
-    <string name="preferences__five_times">חמש פעמים</string>
-    <string name="preferences__ten_times">עשר פעמים</string>
-    <string name="preferences__vibrate">הרטט</string>
-    <string name="preferences__green">ירוק</string>
-    <string name="preferences__red">אדום</string>
-    <string name="preferences__blue">כחול</string>
-    <string name="preferences__orange">כתום</string>
-    <string name="preferences__cyan">ציאן</string>
-    <string name="preferences__magenta">מג\'נטה</string>
-    <string name="preferences__white">לבן</string>
-    <string name="preferences__fast">מהיר</string>
-    <string name="preferences__normal">רגיל</string>
-    <string name="preferences__slow">איטי</string>
-    <string name="preferences__advanced">מתקדם</string>
     <string name="preferences__donate_to_signal">ביצוע תרומה ל–Signal</string>
-    <!-- Preference label for making one-time donations to Signal -->
-    <string name="preferences__privacy">פרטיות</string>
     <!-- Preference label for stories -->
     <string name="preferences__stories">סטוריז</string>
-    <string name="preferences__storage">אחסון</string>
     <string name="preferences__payments">תשלומים</string>
-    <!-- Privacy settings payments section description -->
-    <string name="preferences__payment_lock">נעילת אבטחה לתשלום</string>
-    <string name="preferences__conversation_length_limit">מגבלת אורך צ׳אט</string>
-    <string name="preferences__keep_messages">שמור הודעות</string>
     <string name="preferences__linked_devices">מכשירים מקושרים</string>
-    <string name="preferences__disable_pin">השבת PIN</string>
-    <string name="preferences__enable_pin">אפשר PIN</string>
-    <string name="preferences__if_you_disable_the_pin_you_will_lose_all_data">אם תשבית את ה־PIN, תאבד את כל הנתונים כאשר תירשם מחדש אל Signal אלא אם תגבה ותשחזר באופן ידני. אינך יכול להפעיל נעילת הרשמה בזמן שה־PIN מושבת.</string>
-    <string name="preferences__pins_keep_information_stored_with_signal_encrypted_so_only_you_can_access_it">קודי PIN שומרים על מידע מאוחסן עם Signal מוצפן כך שרק אתה יכול להשיג גישה אליו. הפרופיל, ההגדרות ואנשי הקשר שלך ישוחזרו כשתתקין מחדש את Signal. לא תצטרך את ה־PIN שלך כדי לפתוח את היישום.</string>
-    <!-- Title of toolbar for the advanced pin settings screen -->
-    <string name="preferences__advanced_pin_settings_title">הגדרות PIN מתקדמות</string>
     <string name="preferences__submit_debug_log">הגש יומן ניפוי תקלים</string>
-    <string name="preferences__incognito_keyboard">מקלדת סמויה</string>
-    <string name="preferences__read_receipts">אישורי קריאה</string>
-    <string name="preferences__if_read_receipts_are_disabled_you_wont_be_able_to_see_read_receipts">אם אישורי קריאה מושבתים, לא תוכל לראות אישורי קריאה מאחרים.</string>
-    <string name="preferences__typing_indicators">מחווני הקלדה</string>
-    <string name="preferences__if_typing_indicators_are_disabled_you_wont_be_able_to_see_typing_indicators">אם מחווני הקלדה מושבתים, לא תוכל לראות מחווני הקלדה מאחרים.</string>
-    <string name="preferences__request_keyboard_to_disable">בקש מהמקלדת להשבית למידה מותאמת אישית.</string>
-    <string name="preferences__this_setting_is_not_a_guarantee">הגדרה זו אינה מובטחת, והמקלדת שלך עשויה להתעלם ממנה.</string>
-  <!-- Removed by excludeNonTranslatables <string name="preferences__incognito_keyboard_learn_more" translatable="false">https://support.signal.org/hc/articles/360055276112</string> -->
-    <string name="preferences_storage__storage_usage">שימוש באחסון</string>
-    <string name="preferences_storage__photos">תמונות</string>
-    <string name="preferences_storage__videos">סרטונים</string>
-    <string name="preferences_storage__files">קבצים</string>
-    <string name="preferences_storage__audio">שמע</string>
-    <!-- Storage usage legend label for the size of the main message database -->
-    <string name="preferences_storage__messages">הודעות</string>
-    <!-- Storage usage legend label for the size of downloaded sticker packs -->
-    <string name="preferences_storage__stickers">מדבקות</string>
-    <!-- Storage usage legend label for all remaining app storage, such as other databases, caches and temporary files -->
-    <string name="preferences_storage__other">אחר</string>
-    <!-- Shown in place of the total storage size while usage is still being computed -->
-    <string name="preferences_storage__calculating">מתבצע חישוב…</string>
-    <string name="preferences_storage__review_storage">סקור אחסון</string>
-    <string name="preferences_storage__delete_older_messages">למחוק הודעות ישנות יותר?</string>
-    <!-- Dialog title shown when selecting delete message history from manage storage -->
-    <string name="preferences_storage__delete_message_history">למחוק היסטוריית הודעות?</string>
-    <string name="preferences_storage__this_will_permanently_delete_all_message_history_and_media">זה ימחק לצמיתות את כל היסטוריית ההודעות והמדיה מהמכשיר שלך שישנים יותר מ%1$s.</string>
-    <!-- The body of an alert dialog that is shown when confirming a trim operation. Trimming will delete all but the most recent messages in a chat. The placeholder represents how many messages are kept in each chat. All older messages are deleted. -->
-    <plurals name="preferences_storage__this_will_permanently_trim_all_conversations_to_the_d_most_recent_messages">
-        <item quantity="one">זה יקצץ לצמיתות את כל הצ׳אטים שלך להודעה האחרונה בלבד.</item>
-        <item quantity="two">זה יקצץ לצמיתות את כל הצ׳אטים שלך ל–%1$s ההודעות האחרונות.</item>
-        <item quantity="many">זה יקצץ לצמיתות את כל הצ׳אטים שלך ל–%1$s ההודעות האחרונות.</item>
-        <item quantity="other">זה יקצץ לצמיתות את כל הצ׳אטים שלך ל–%1$s ההודעות האחרונות.</item>
-    </plurals>
-    <string name="preferences_storage__this_will_delete_all_message_history_and_media_from_your_device">זה ימחק לצמיתות את כל היסטוריית ההודעות והמדיה מהמכשיר שלך.</string>
-    <!-- Dialog message warning about delete chat message history will delete everything everywhere including linked devices -->
-    <string name="preferences_storage__this_will_delete_all_message_history_and_media_from_your_device_linked_device">זה ימחק לצמיתות את כל היסטוריית ההודעות והמדיה מהמכשיר הזה ומכל מכשיר מקושר.</string>
-    <string name="preferences_storage__are_you_sure_you_want_to_delete_all_message_history">בטוח שבא לך למחוק את כל היסטוריית ההודעות?</string>
-    <string name="preferences_storage__all_message_history_will_be_permanently_removed_this_action_cannot_be_undone">כל היסטוריית ההודעות תימחק לצמיתות. פעולה זו אינה ניתנת לביטול.</string>
-    <!-- Secondary warning dialog message about deleting all chat message history from everything everywhere including linked devices -->
-    <string name="preferences_storage__all_message_history_will_be_permanently_removed_this_action_cannot_be_undone_linked_device">כל היסטוריית ההודעות תוסר לצמיתות מכל המכשירים. פעולה זו לא ניתנת לביטול.</string>
-    <string name="preferences_storage__delete_all_now">למחוק הכל עכשיו</string>
-    <!-- Option for keeping messages forever when managing storage -->
-    <string name="preferences_storage__forever">לנצח</string>
-    <string name="preferences_storage__one_year">שנה 1</string>
-    <string name="preferences_storage__six_months">6 חודשים</string>
-    <string name="preferences_storage__thirty_days">30 ימים</string>
-    <!-- Option for setting no limit of the length of chat messages -->
-    <string name="preferences_storage__none">אין</string>
-    <plurals name="preferences_storage__s_messages_plural">
-        <item quantity="one">הודעה %1$s</item>
-        <item quantity="two">%1$s הודעות</item>
-        <item quantity="many">%1$s הודעות</item>
-        <item quantity="other">%1$s הודעות</item>
-    </plurals>
 
-    <string name="preferences_storage__custom">מותאם אישית</string>
-    <string name="preferences_advanced__relay_all_calls_through_the_signal_server_to_avoid_revealing_your_ip_address">שדר את כל השיחות דרך שרת Signal כדי להימנע מחשיפת כתובת ה־IP שלך לאיש הקשר שלך. אפשור יפחית איכות שיחה.</string>
-    <string name="preferences_advanced__always_relay_calls">שדר מחדש שיחות תמיד</string>
-    <!-- Privacy settings payments section title -->
-    <string name="preferences_app_protection__payments">תשלומים</string>
-    <string name="preferences_notifications__in_chat_sounds">צלילים בתוך צ׳אט</string>
-    <string name="preferences_notifications__show">הראה</string>
-    <!-- Preference item to set notification settings when chats are muted -->
-    <string name="preferences_notifications__while_muted">כאשר הצליל מושתק</string>
-    <!-- Option in settings to turn on reaction notifications -->
-    <string name="preferences_notifications__reaction">התראות על תגובות</string>
-    <!-- Body option in settings to turn on reaction notifications    -->
-    <string name="preferences_notifications__notify_reaction">הצגת התראות על תגובות להודעות ששלחת</string>
     <!-- Option in settings to turn on unread reminders -->
     <string name="preferences_notifications__unread">תזכורות על הודעות שלא נקראו</string>
-    <!-- Body option to turn on unread reminders -->
-    <string name="preferences_notifications__notify_unread">התראות מזדמנות על הודעות שלא נקראו בצ׳אטים מושתקים</string>
-    <string name="preferences_notifications__ringtone">צלצול</string>
-    <!-- Option in settings that will provide a shortcut to notification system settings to control the priority of Signal notifications -->
-    <string name="preferences_notifications__priority">עדיפות</string>
-    <!-- Option in settings to trouble shoot delayed notifications -->
-    <string name="preferences_notifications__troubleshoot">פתרון תקלות של התראות</string>
-    <!-- Heading for the \'censorship circumvention\' section of privacy preferences -->
-    <string name="preferences_communication__category_censorship_circumvention">עקיפת צנזורה</string>
-    <!-- Title of the \'censorship circumvention\' toggle switch -->
-    <string name="preferences_communication__censorship_circumvention">עקיפת צנזורה</string>
-    <string name="preferences_communication__censorship_circumvention_if_enabled_signal_will_attempt_to_circumvent_censorship">אם מאופשר, Signal ינסה לעקוף צנזורה. אל תאפשר מאפיין זה אלא אם אתה במיקום שבו Signal מצונזר.</string>
-    <!-- Summary text for \'censorship circumvention\' toggle. Indicates that we automatically enabled it because we believe you\'re in a censored country -->
-    <string name="preferences_communication__censorship_circumvention_has_been_activated_based_on_your_accounts_phone_number">עקיפת צנזורה הופעלה על סמך מספר הטלפון של החשבון שלך.</string>
-    <!-- Summary text for \'censorship circumvention\' toggle. Indicates that you disabled it even though we believe you\'re in a censored country -->
-    <string name="preferences_communication__censorship_circumvention_you_have_manually_disabled">הִשְׁבַּתָּ באופן ידני עקיפת צנזורה.</string>
-    <!-- Summary text for \'censorship circumvention\' toggle. Indicates that you cannot use it because you\'re already connected to the Signal service -->
-    <string name="preferences_communication__censorship_circumvention_is_not_necessary_you_are_already_connected">עקיפת צנזורה אינה הכרחית; אתה מחובר כבר אל שירות Signal.</string>
-    <!-- Summary text for \'censorship circumvention\' toggle. Indicates that you cannot use it because you\'re not connected to the internet -->
-    <string name="preferences_communication__censorship_circumvention_can_only_be_activated_when_connected_to_the_internet">עקיפת צנזורה יכולה להיפעל בעת התחברות אל האינטרנט.</string>
-    <string name="preferences_communication__category_sealed_sender">שולח אטום</string>
-    <string name="preferences_communication__sealed_sender_allow_from_anyone">התר מכל אחד</string>
-    <string name="preferences_communication__sealed_sender_allow_from_anyone_description">אפשר שולח אטום עבור הודעות נכנסות מאת אי־אנשי קשר ומאת אנשים איתם לא שיתפת את הפרופיל שלך.</string>
     <string name="preferences_proxy_address">כתובת יפוי כוח</string>
     <string name="preferences_only_use_a_proxy_if">השתמש בייפוי כוח רק אם אינך מסוגל להתחבר אל Signal על נתונים סלולריים או Wi-Fi.</string>
     <string name="preferences_share">שתף</string>
@@ -4225,10 +3968,6 @@
     <string name="preferences_success">הצלחה</string>
     <string name="preferences_failed_to_connect">נכשל בהתחברות</string>
     <string name="preferences_enter_proxy_address">הכנס כתובת יפוי כוח</string>
-    <!-- Preference title for automatic key verification -->
-    <string name="preferences_automatic_key_verification">אימות מפתח אוטומטי</string>
-    <!-- Preference summary for automatic key verification -->
-    <string name="preferences_automatic_key_verification_body">כשהאפשרות הזו מופעלת, Signal תנסה לאמת אוטומטית את ההצפנה של צ׳אטים אישיים.</string>
 
 
     <!-- Internal only preferences -->
@@ -4482,6 +4221,10 @@
     <string name="conversation_selection__menu_forward">העבר הלאה</string>
     <!-- Button to reply to a message; Action item with hyphenation. Translation can use soft hyphen - Unicode U+00AD -->
     <string name="conversation_selection__menu_reply">השב</string>
+    <!-- Menu item on a message in a group chat. Opens the 1:1 chat with the person who sent the message, with that message quoted and ready to reply to. -->
+    <string name="conversation_selection__menu_reply_directly">Reply directly</string>
+    <!-- Toast shown after tapping "Reply directly" on a group message whose author can\'t receive direct replies -->
+    <string name="ConversationFragment_reply_directly_not_supported">This person is on a version of Signal that does not support direct replies</string>
     <!-- Button to edit a message; Action item with hyphenation. Translation can use soft hyphen - Unicode U+00AD -->
     <string name="conversation_selection__menu_edit">עריכה</string>
     <!-- Button to save a message attachment (image, file etc.); Action item with hyphenation. Translation can use soft hyphen - Unicode U+00AD  -->
@@ -4612,11 +4355,6 @@
     <string name="reminder_cds_permanent_error_body">גילוי אנשי הקשר הפרטי של Signal לא יכול לעבד את אנשי הקשר של הטלפון שלך.</string>
     <!-- Label for a button in a banner to learn more about why we cannot process the user\'s contacts -->
     <string name="reminder_cds_permanent_error_learn_more">למידע נוסף</string>
-
-    <!-- media_preview -->
-    <string name="media_preview__save_title">שמור</string>
-    <string name="media_preview__edit_title">ערוך</string>
-
 
     <!-- media_preview_activity -->
     <!-- Content description of images or videos when viewing media -->
@@ -4760,6 +4498,12 @@
     <string name="CallNotificationBuilder__ongoing_signal_group_call">שיחה קבוצתית של Signal מתקיימת עכשיו</string>
 
     <string name="CallNotificationBuilder_connecting">מתחבר…</string>
+    <!-- Notification title shown when Signal needs to be opened to use the microphone during a call -->
+    <string name="CallNotificationBuilder__open_signal">פתיחת Signal</string>
+    <!-- Notification body shown when a call was answered from a watch or other device but Signal needs microphone permission before it can connect -->
+    <string name="CallNotificationBuilder__to_answer_this_call_allow_signal_access_to_your_microphone">כדי לענות לשיחה זו, צריך לתת ל–Signal גישה למיקרופון שלך.</string>
+    <!-- Notification body shown during a call when Android blocked microphone access because Signal was in the background -->
+    <string name="CallNotificationBuilder__the_other_person_cant_hear_you_until_you_open_signal">הצד השני לא יוכל לשמוע אותך עד שתפתח/י את Signal.</string>
     <string name="enter_backup_passphrase_dialog__backup_passphrase">גבה משפט־סיסמה</string>
     <string name="backup_enable_dialog__backups_will_be_saved_to_external_storage_and_encrypted_with_the_passphrase_below_you_must_have_this_passphrase_in_order_to_restore_a_backup">גיבויים יישמרו בהתקן חיצוני ויוצפנו עם משפט־הסיסמה למטה. חייב להיות לך משפט־סיסמה זה על מנת לשחזר גיבוי.</string>
     <string name="backup_enable_dialog__you_must_have_this_passphrase">אתה חייב את משפט־הסיסמה הזה על מנת לשחזר גיבוי.</string>
@@ -4805,12 +4549,6 @@
     <string name="BackupUtil_never">אף פעם</string>
     <!-- Subtext below last backup time when we do not know when the last backup was -->
     <string name="BackupUtil_unknown">בלתי ידוע</string>
-    <!-- Subtext below option to launch into phone number privacy settings screen -->
-    <string name="preferences_app_protection__choose_who_can_see">אפשר לבחור מי יוכל לראות את מספר הטלפון שלך ומי יוכל ליצור איתך קשר באמצעותו ב–Signal.</string>
-    <!-- Snackbar text shown when trying to enable screen lock but the user does not have a password or biometrics enabled -->
-    <string name="preferences_app_protection__to_use_screen_lock">כדי להשתמש בנעילת מסך יש להגדיר PIN, קו ביטול נעילה, או סיסמה במכשיר זה.</string>
-    <string name="preferences_app_protection__failed_to_enable_registration_lock">נכשל באיפשור נעילת הרשמה.</string>
-    <string name="preferences_app_protection__failed_to_disable_registration_lock">נכשל בהשבתת נעילת הרשמה.</string>
     <string name="RegistrationActivity_you_must_enter_your_registration_lock_PIN">אתה חייב להכניס את PIN נעילת ההרשמה שלך</string>
     <string name="RegistrationActivity_your_pin_has_at_least_d_digits_or_characters">לקוד ה־PIN שלך צריכים להיות לפחות %1$d ספרות או תווים</string>
     <string name="RegistrationActivity_too_many_attempts">יותר מדי ניסיונות</string>
@@ -4831,12 +4569,12 @@
     <string name="prompt_passphrase_activity__try_again">ניסיון חוזר</string>
 
     <!-- ScreenLockSettingsFragment -->
-    <!-- Text shown when screen lock is not enabled -->
-    <string name="ScreenLockSettingsFragment__off">כבויה</string>
 
     <string name="Recipient_unknown">בלתי ידוע</string>
     <!-- Name to use for a user across the UI when they are unregistered and have no other name available -->
     <string name="Recipient_deleted_account">חשבון שנמחק</string>
+    <!-- Name shown across the UI for someone the user permanently deleted from their contacts, e.g. as the author of a quote or a mention -->
+    <string name="Recipient_deleted_contact">Deleted contact</string>
 
     <!-- Error message shown when we fail to delete the data for some unknown reason -->
     <string name="preferences_account_delete_all_data_failed">מחיקת נתונים נכשלה</string>
@@ -4995,10 +4733,28 @@
     <string name="RecipientBottomSheet_remove_s_as_group_admin_and_clear_member_label">להסיר את %1$s מתפקיד מנהל/ת קבוצה? זה יסיר גם את תווית החבר/ה.</string>
     <string name="RecipientBottomSheet_s_will_be_able_to_edit_group">"\"%1$s\" יוכל/תוכל לערוך קבוצה זו ואת חבריה."</string>
 
-    <string name="RecipientBottomSheet_remove_s_from_the_group">להסיר את %1$s מהקבוצה?</string>
-    <!-- Dialog message shown when removing someone from a group with group link being active to indicate they will not be able to rejoin -->
-    <string name="RecipientBottomSheet_remove_s_from_the_group_they_will_not_be_able_to_rejoin">להסיר את %1$s מהקבוצה? הוא/היא לא יוכלו להצטרף מחדש באמצעות קישור הקבוצה.</string>
-    <string name="RecipientBottomSheet_remove">הסרה</string>
+
+    <!-- RemoveFromGroupDialog -->
+    <!-- Title of dialog confirming an admin wants to remove a member from a group. Placeholder is the member\'s name -->
+    <string name="RemoveFromGroupDialog__remove_s_from_the_group">Remove \"%1$s\" from the group?</string>
+    <!-- Body of dialog confirming an admin wants to remove a member from a group -->
+    <string name="RemoveFromGroupDialog__they_will_be_notified">They will be notified that you removed them from the group.</string>
+    <!-- Body of dialog confirming an admin wants to remove a member from a group that has an active group link -->
+    <string name="RemoveFromGroupDialog__they_will_be_notified_and_not_able_to_rejoin">They will be notified that you removed them from the group. They will not be able to rejoin via the group link.</string>
+    <!-- Dialog button to remove a member from a group -->
+    <string name="RemoveFromGroupDialog__remove">Remove</string>
+    <!-- Dialog button to remove a member from a group and delete the group\'s messages from their devices -->
+    <string name="RemoveFromGroupDialog__remove_and_delete_messages">Remove and delete messages</string>
+    <!-- Title of dialog confirming an admin wants to remove a member and delete the group\'s messages from the member\'s devices. Placeholder is the member\'s name -->
+    <string name="RemoveFromGroupDialog__remove_s_and_delete_group_messages">Remove \"%1$s\" and delete group messages from their device?</string>
+    <!-- Body of dialog confirming an admin wants to remove a member and delete the group\'s messages from the member\'s devices. Placeholder is the group name -->
+    <string name="RemoveFromGroupDialog__this_will_delete_all_messages">This will delete all messages, call logs, stories, and the member list from \"%1$s\" on their device. The group name and who removed them will remain.</string>
+    <!-- Dialog message shown when the member\'s Signal version does not support deleting group messages on removal -->
+    <string name="RemoveFromGroupDialog__delete_messages_is_not_available">Delete messages is not available for this user.</string>
+    <!-- Dialog button that opens the Signal support site from the dialog saying deleting messages is not available for a member -->
+    <string name="RemoveFromGroupDialog__learn_more">Learn more</string>
+    <!-- Dialog button to remove a member from a group without deleting messages, shown when the member\'s Signal version does not support deleting group messages on removal -->
+    <string name="RemoveFromGroupDialog__remove_anyway">Remove anyway</string>
 
     <string name="GroupRecipientListItem_admin">מנהלן</string>
     <!-- Button text to approve a user that has requested to join a group -->
@@ -5305,20 +5061,8 @@
     <string name="GroupDescriptionDialog__group_description">תיאור קבוצה</string>
 
     <!-- AppSettingsFragment -->
-    <!-- String alerting user that something is wrong with their backups subscription -->
-    <string name="AppSettingsFragment__renew_your_signal_backups_subscription">חידוש מנוי הגיבויים המאובטחים שלך ב–Signal</string>
-    <!-- String alerting user that backup failed -->
-    <string name="AppSettingsFragment__couldnt_complete_backup">לא היה ניתן להשלים את הגיבוי</string>
     <!-- String alerting user that backup redemption -->
     <string name="AppSettingsFragment__couldnt_redeem_your_backups_subscription">לא ניתן היה לממש את מנוי הגיבויים שלך</string>
-    <!-- String alerting user that backup storage limit has been reached -->
-    <string name="AppSettingsFragment__backup_storage_limit_reached">הגעת למגבלת אחסון הגיבוי</string>
-    <!-- String displayed telling user to invite their friends to Signal -->
-    <string name="AppSettingsFragment__invite_your_friends">הזמן את חבריך</string>
-    <!-- String displayed in a toast when we successfully copy the donations subscriber id to the clipboard -->
-    <string name="AppSettingsFragment__copied_donor_subscriber_id_to_clipboard">מזהה המנוי של התורמ/ת הועתק ללוח</string>
-    <!-- String displayed in a toast when we successfully copy the backups subscriber id to the clipboard -->
-    <string name="AppSettingsFragment__copied_backups_subscriber_id_to_clipboard">מזהה המנוי של הגיבויים הועתק ללוח</string>
 
     <!-- ChangeNumberFragment -->
     <string name="ChangeNumberFragment__use_this_to_change_your_current_phone_number_to_a_new_phone_number">השתמש בזה כדי לשנות את מספר הטלפון הנוכחי שלך אל מספר טלפון חדש. אתה לא יכול לבטל את השינוי הזה.\n\nלפני המשכה, וודא שהמספר החדש שלך יכול לקבל מסרונים או שיחות.</string>
@@ -5530,45 +5274,15 @@
     <!-- Done button label to save selected chats to folder -->
     <string name="ChooseChatsFragment__done">סיום</string>
 
-    <string name="NotificationsSettingsFragment__calls">שיחות</string>
-    <!-- Notification header for sounds -->
-    <string name="NotificationsSettingsFragment__sounds">צלילים</string>
-    <string name="NotificationsSettingsFragment__contact_joins_signal">איש קשר מצטרף אל Signal</string>
-    <!-- Notification body to get notified when someone joins Signal -->
-    <string name="NotificationsSettingsFragment__notify_contact">הצגת התראה בעת הצטרפות אנשי קשר מהטלפון אל Signal</string>
-    <!-- Option to reset their notification settings -->
-    <string name="NotificationsSettingsFragment__reset">איפוס הגדרות ההתראות</string>
-    <!-- Option body to reset their notification settings -->
-    <string name="NotificationsSettingsFragment__reset_notifications">איפוס הגדרות ההתראות לברירת המחדל, כולל הגדרות מותאמות אישית עבור הצ׳אטים שלך</string>
-    <!-- Dialog to reset their notification settings -->
-    <string name="NotificationsSettingsFragment__reset_body">לאפס את כל הגדרות ההתראות לברירת המחדל עבור כל הצ׳אטים?</string>
-    <!-- Confirmation button to reset dialog -->
-    <string name="NotificationsSettingsFragment__reset_confirm">איפוס</string>
     <!-- Notification preference header -->
     <string name="NotificationsSettingsFragment__notification_profiles">פרופילי התראות</string>
-    <!-- Notification preference summary text -->
-    <string name="NotificationsSettingsFragment__create_a_profile_to_receive_notifications_only_from_people_and_groups_you_choose">צור פרופיל כדי לקבל התראות רק מהאנשים ומהקבוצות שאתה בוחר.</string>
 
-    <!-- Header to describe screen that shows while muted settings -->
-    <string name="MutedNotificationsFragment__while">כאשר הצליל מושתק</string>
     <!-- Title for toggle row to control call settings while muted -->
     <string name="MutedNotificationsFragment__calls">שיחות</string>
-    <!-- Description for toggle row to control call settings while muted -->
-    <string name="MutedNotificationsFragment__calls_body_global">צלצול או התראה כשמתחילה שיחה בצ׳אטים מושתקים.</string>
     <!-- Title for toggle row to control mentions settings while muted -->
     <string name="MutedNotificationsFragment__mentions">אזכורים</string>
-    <!-- Description for toggle row to control mentions settings while muted -->
-    <string name="MutedNotificationsFragment__mentions_body_global">התראה כשהוזכרת בצ׳אטים מושתקים.</string>
     <!-- Title for toggle row to control replies settings while muted -->
     <string name="MutedNotificationsFragment__replies">תשובות</string>
-    <!-- Description for toggle row to control replies settings while muted -->
-    <string name="MutedNotificationsFragment__replies_body_global">התראה כשמשיבים להודעות שלך בצ׳אטים מושתקים.</string>
-    <!-- Description for toggle row to control call settings while muted -->
-    <string name="MutedNotificationsFragment__calls_body">צלצול או התראה כשמתחילה שיחה בזמן שהצ׳אט הזה מושתק.</string>
-    <!-- Description for toggle row to control mentions settings while muted -->
-    <string name="MutedNotificationsFragment__mentions_body">התראה כשהוזכרת בזמן שהצ׳אט הזה מושתק.</string>
-    <!-- Description for toggle row to control replies settings while muted -->
-    <string name="MutedNotificationsFragment__replies_body">התראה כשמשיבים להודעות שלך בזמן שהצ׳אט הזה מושתק.</string>
     <!-- Description for toggle row to control unread reminders while muted -->
     <string name="MutedNotificationsFragment__unread_body">התראות מזדמנות על הודעות שלא נקראו בזמן שהצ׳אט הזה מושתק.</string>
 
@@ -5579,51 +5293,13 @@
     <string name="NotificationProfilesFragment__create_profile">צור פרופיל</string>
 
     <!-- PrivacySettingsFragment -->
-    <string name="PrivacySettingsFragment__blocked">חסום/ה</string>
-    <!-- Settings label that shows the number blocked contacts -->
-    <plurals name="PrivacySettingsFragment__d_contacts">
-        <item quantity="one">איש קשר או קבוצה %1$d</item>
-        <item quantity="two">%1$d אנשי קשר או קבוצות</item>
-        <item quantity="many">%1$d אנשי קשר או קבוצות</item>
-        <item quantity="other">%1$d אנשי קשר או קבוצות</item>
-    </plurals>
-    <string name="PrivacySettingsFragment__messaging">תכתובת</string>
     <string name="PrivacySettingsFragment__disappearing_messages">הודעות נעלמות</string>
-    <string name="PrivacySettingsFragment__app_security">אבטחת יישום</string>
-    <!-- This refers to the multi-tasking overview (recent apps) from the Android operating system.-->
-    <string name="PrivacySettingsFragment__block_screenshots_in_the_recents_list_and_inside_the_app">חסימת צילומי מסך ברשימת השיחות האחרונות ובתוך האפליקציה</string>
-    <string name="PrivacySettingsFragment__signal_message_and_calls">הודעות ושיחות של Signal, ממסר שיחות תמיד, ושולח אטום</string>
-    <string name="PrivacySettingsFragment__default_timer_for_new_changes">קוצב זמן ברירת מחדל עבור צ׳אטים חדשים</string>
-    <string name="PrivacySettingsFragment__set_a_default_disappearing_message_timer_for_all_new_chats_started_by_you">אפשר להגדיר קוצב זמן ברירת מחדל של הודעות נעלמות עבור כל הצ\'אטים החדשים שהותחלו על ידך.</string>
-    <!-- Summary for stories preference to launch into story privacy settings -->
-    <string name="PrivacySettingsFragment__payment_lock_require_lock">אפשר לדרוש נעילת מסך או טביעת אצבע ב-Android כדי להעביר כספים</string>
-    <!-- Alert dialog title when payment lock cannot be enabled -->
-    <string name="PrivacySettingsFragment__cant_enable_title">לא ניתן לאפשר נעילת אבטחה לתשלום</string>
-    <!-- Alert dialog description to setup screen lock or fingerprint in phone settings -->
-    <string name="PrivacySettingsFragment__cant_enable_description">כדי להשתמש בנעילת אבטחה לתשלום, צריך קודם לאפשר נעילת מסך או זיהוי באמצעות טביעת אצבע בהגדרות הטלפון שלך.</string>
-    <!-- Shown in a toast when we can\'t navigate to the user\'s system fingerprint settings -->
-    <string name="PrivacySettingsFragment__failed_to_navigate_to_system_settings">הניווט להגדרות המערכת נכשל.</string>
     <!-- Alert dialog button to go to phone settings -->
     <!-- Alert dialog button to cancel the dialog -->
 
     <!-- AdvancedPrivacySettingsFragment -->
   <!-- Removed by excludeNonTranslatables <string name="AdvancedPrivacySettingsFragment__sealed_sender_link" translatable="false">https://signal.org/blog/sealed-sender</string> -->
-    <string name="AdvancedPrivacySettingsFragment__show_status_icon">הראה איקון מעמד</string>
-    <string name="AdvancedPrivacySettingsFragment__show_an_icon">הראה איקון בפרטי הודעה כאשר היא נשלחה ע״י שימוש בשולח אטום.</string>
 
-    <!-- ExpireTimerSettingsFragment -->
-    <string name="ExpireTimerSettingsFragment__when_enabled_new_messages_sent_and_received_in_new_chats_started_by_you_will_disappear_after_they_have_been_seen">כאשר אפשרות זו מופעלת, הודעות חדשות שנשלחות ומתקבלות בצ׳אטים חדשים שהותחלו על ידך ייעלמו לאחר שייראו.</string>
-    <string name="ExpireTimerSettingsFragment__when_enabled_new_messages_sent_and_received_in_this_chat_will_disappear_after_they_have_been_seen">כאשר אפשרות זו מופעלת, הודעות חדשות שנשלחות ומתקבלות בצ׳אט זה ייעלמו לאחר שייראו.</string>
-    <string name="ExpireTimerSettingsFragment__off">כבוי</string>
-    <string name="ExpireTimerSettingsFragment__4_weeks">4 שבועות</string>
-    <string name="ExpireTimerSettingsFragment__1_week">שבוע</string>
-    <string name="ExpireTimerSettingsFragment__1_day">יום</string>
-    <string name="ExpireTimerSettingsFragment__8_hours">8 שעות</string>
-    <string name="ExpireTimerSettingsFragment__1_hour">שעה</string>
-    <string name="ExpireTimerSettingsFragment__5_minutes">5 דקות</string>
-    <string name="ExpireTimerSettingsFragment__30_seconds">30 שניות</string>
-    <string name="ExpireTimerSettingsFragment__custom_time">זמן מותאם אישית</string>
-    <string name="ExpireTimerSettingsFragment__save">שמור</string>
 
 
     <!-- ChatColorSelectionFragment -->
@@ -5679,12 +5355,8 @@
     <string name="BecomeASustainerMegaphone__become_a_sustainer">הפוך אל מחזיק</string>
 
     <!-- KeyboardPagerFragment -->
-    <string name="KeyboardPagerFragment_search_emoji">חפש אימוג’י</string>
-    <string name="KeyboardPagerfragment_back_to_emoji">חזור אל אימוג’י</string>
-    <string name="KeyboardPagerfragment_clear_search_entry">נקה רשומת חיפוש</string>
     <string name="KeyboardPagerFragment_search_giphy">חפש GIPHY</string>
 
-    <string name="NotificationsSettingsFragment__unknown_ringtone">צלצול בלתי ידוע</string>
 
     <!-- ConversationSettingsFragment -->
     <!-- Dialog title displayed when non-admin tries to add a story to an audience group -->
@@ -5745,6 +5417,8 @@
     <string name="ConversationSettingsFragment__end_group">סגירת קבוצה</string>
     <!-- Banner shown at the top of group settings when the group has been ended -->
     <string name="ConversationSettingsFragment__this_group_was_ended">הקבוצה הזו נסגרה.</string>
+    <!-- Label under the group name in group settings after you were removed and the group\'s data was deleted from your device -->
+    <string name="ConversationSettingsFragment__youre_no_longer_a_member_of_this_group">You\'re no longer a member of this group</string>
     <!-- Subhead under a legacy group\'s name, joining the member count and the "Legacy Group" label. %1$s is the member count, %2$s is the label -->
     <string name="ConversationSettingsFragment__s_dot_s">%1$s · %2$s</string>
     <!-- Archive chat option in group conversation settings screen -->
@@ -5795,6 +5469,8 @@
     <string name="NewConversationActivity__video_call">שיחת וידאו</string>
     <!-- Context menu item remove -->
     <string name="NewConversationActivity__remove">הסרה</string>
+    <!-- Context menu item that hides a contact -->
+    <string name="NewConversationActivity__hide">הסתר</string>
     <!-- Context menu item block -->
     <string name="NewConversationActivity__block">חסימה</string>
     <!-- Dialog title when removing a contact -->
@@ -5803,6 +5479,20 @@
     <string name="NewConversationActivity__you_wont_see_this_person">לא נציג לך את האדם הזה בזמן החיפוש. אם היא או הוא ישלחו לך הודעה בעתיד, תופיע אצלך בקשת הודעה.</string>
     <!-- Snackbar message after removing a contact -->
     <string name="NewConversationActivity__s_has_been_removed">%1$s הוסר/ה</string>
+    <!-- Dialog title when hiding a contact. Placeholder is the contact\'s name. -->
+    <string name="NewConversationActivity__hide_s">להסתיר את %1$s?</string>
+    <!-- Dialog body when hiding a contact -->
+    <string name="NewConversationActivity__this_person_wont_appear">האדם הזה לא יופיע ברשימת אנשי הקשר ובחיפוש שלך. אם הוא או היא ישלחו לך הודעה בעתיד, תוצג לך בקשת הודעה. אפשר לנהל אנשים שהסתרת בהגדרות.</string>
+    <!-- Snackbar message after hiding a contact. Placeholder is the contact\'s name. -->
+    <string name="NewConversationActivity__s_has_been_hidden">הסתרת את %1$s</string>
+    <!-- Context menu item that permanently deletes a contact and everything associated with them -->
+    <string name="NewConversationActivity__delete">Delete</string>
+    <!-- Dialog title shown when a contact can\'t be deleted because they are saved in the phone\'s address book. Placeholder is the contact\'s name. -->
+    <string name="NewConversationActivity__cant_delete_s">Can\'t delete %1$s</string>
+    <!-- Dialog message shown when a contact can\'t be deleted because they are saved in the phone\'s address book -->
+    <string name="NewConversationActivity__remove_from_system_contacts_first">This person is saved in your phone\'s contacts. Remove them from your phone\'s contacts first, then try again.</string>
+    <!-- Snackbar message after deleting a contact. Placeholder is the contact\'s name. -->
+    <string name="NewConversationActivity__s_was_deleted">%1$s was deleted</string>
     <!-- Snackbar message after blocking a contact -->
     <string name="NewConversationActivity__s_has_been_blocked">חסמת את %1$s</string>
     <!-- Error message shown when looking up a person by phone number and that phone number is not associated with a signal account -->
@@ -5857,6 +5547,10 @@
 
     <!-- VectorAvatarCreationFragment -->
     <string name="VectorAvatarCreationFragment__select_a_color">בחר צבע</string>
+
+    <!-- AvatarColorGrid -->
+    <!-- Accessibility label for one of the colors an avatar can be drawn in. %1$d is the color\'s position in the list, %2$d is how many colors there are. -->
+    <string name="AvatarColorGrid__color_d_of_d">צבע %1$d מתוך %2$d</string>
 
     <!-- Displayed in the toolbar when externally sharing text to multiple recipients -->
     <string name="ShareInterstitialActivity__share">שתף</string>
@@ -5936,14 +5630,9 @@
     <string name="MediaReviewImagePageFragment__discard_changes">להשמיט שינויים?</string>
     <string name="MediaReviewImagePageFragment__youll_lose_any_changes">תאבד שינויים כלשהם שעשית אל התמונה הזאת.</string>
 
-    <string name="BadgesOverviewFragment__my_badges">התגים שלי</string>
     <string name="BadgesOverviewFragment__featured_badge">תג פרופיל</string>
-    <string name="BadgesOverviewFragment__display_badges_on_profile">הצגת תגים בפרופיל שלי</string>
-    <string name="BadgesOverviewFragment__failed_to_update_profile">נכשל בעדכון פרופיל</string>
 
 
-    <string name="SelectFeaturedBadgeFragment__select_a_badge">בחירת תג</string>
-    <string name="SelectFeaturedBadgeFragment__failed_to_update_profile">נכשל בעדכון פרופיל</string>
 
     <!-- Displayed on primary button in the bottom sheet as a call-to-action to launch into the donation flow -->
     <string name="ViewBadgeBottomSheetDialogFragment__donate_now">ביצוע תרומה</string>
@@ -5991,9 +5680,6 @@
     <string name="SubscribeThanksForYourSupportBottomSheetDialogFragment__make_featured_badge">הצג תג בפרופיל</string>
     <string name="SubscribeThanksForYourSupportBottomSheetDialogFragment__continue">המשך</string>
     <string name="ThanksForYourSupportBottomSheetFragment__when_you_have_more">כשיהיה לך יותר מתג אחד, תהיה לך אפשרות לבחור אחד להציג בפרופיל כדי שאחרים יראו אותו.</string>
-
-    <string name="BecomeASustainerFragment__get_badges">משיגים תגים עבור הפרופיל שלך באמצעות תמיכה ב–Signal.</string>
-    <string name="BecomeASustainerFragment__signal_is_a_non_profit">Signal הוא ארגון ללא מטרות רווח בלי מפרסמים או משקיעים, שנתמך רק ע״י אנשים כמוך.</string>
 
     <!-- Button label for creating a donation -->
     <string name="ManageDonationsFragment__donate_to_signal">ביצוע תרומה ל–Signal</string>
@@ -6251,8 +5937,6 @@
     <!-- List preference to toggle that allows mentions through the notification profile during create flow -->
     <string name="AddAllowedMembers__notify_for_all_mentions">להתריע על כל האזכורים</string>
 
-    <!-- Call to action button on contact picker for adding to profile -->
-    <string name="SelectRecipientsFragment__add">הוסף</string>
 
     <!-- Notification profiles home fragment, shown when no profiles have been created yet -->
     <string name="NotificationProfilesFragment__create_a_profile_to_receive_notifications_and_calls_only_from_the_people_and_groups_you_want_to_hear_from">צור פרופיל כדי לקבל התראות ושיחות רק מהאנשים ומהקבוצות שאתה רוצה לשמוע מהם.</string>
@@ -6304,20 +5988,6 @@
     <string name="EditNotificationProfileSchedule__start">התחלה</string>
     <!-- Label for showing the end time for the schedule -->
     <string name="EditNotificationProfileSchedule__end">סוף</string>
-    <!-- First letter of Sunday -->
-    <string name="EditNotificationProfileSchedule__sunday_first_letter">א</string>
-    <!-- First letter of Monday -->
-    <string name="EditNotificationProfileSchedule__monday_first_letter">ב</string>
-    <!-- First letter of Tuesday -->
-    <string name="EditNotificationProfileSchedule__tuesday_first_letter">ג</string>
-    <!-- First letter of Wednesday -->
-    <string name="EditNotificationProfileSchedule__wednesday_first_letter">ד</string>
-    <!-- First letter of Thursday -->
-    <string name="EditNotificationProfileSchedule__thursday_first_letter">ה</string>
-    <!-- First letter of Friday -->
-    <string name="EditNotificationProfileSchedule__friday_first_letter">ו</string>
-    <!-- First letter of Saturday -->
-    <string name="EditNotificationProfileSchedule__saturday_first_letter">ש</string>
     <!-- Title of select time dialog shown when setting start time for schedule -->
     <string name="EditNotificationProfileSchedule__set_start_time">הגדרת זמן התחלה</string>
     <!-- Title of select time dialog shown when setting end time for schedule -->
@@ -6342,12 +6012,6 @@
     <!-- Descriptor text indicating how long a profile will be on when there is a time component associated with it -->
     <string name="NotificationProfileSelection__on_until_s">מופעל עד %1$s</string>
 
-    <!-- Displayed in a toast when we fail to open the ringtone picker -->
-    <string name="NotificationSettingsFragment__failed_to_open_picker">נכשל בפתיחת בורר.</string>
-    <!-- Banner title when notification permission is disabled -->
-    <string name="NotificationSettingsFragment__to_enable_notifications">כדי לאפשר התראות, Signal צריכה הרשאה להציג אותן.</string>
-    <!-- Banner action when notification permission is disabled -->
-    <string name="NotificationSettingsFragment__turn_on">הפעלה</string>
 
     <!-- Text description in Signal Release channel details explaining that it is the only chat from Signal -->
     <string name="ReleaseNotes__this_is_official_chat">זה הצ׳אט הרשמי והיחיד של Signal</string>
@@ -6433,6 +6097,40 @@
     <string name="StoriesLandingFragment__story_hidden">סטורי הוסתר</string>
     <!-- Section header for hidden stories -->
     <string name="StoriesLandingFragment__hidden_stories">סטוריז מוסתרים</string>
+    <!-- Title for the user\'s own story row on the Stories landing page -->
+    <string name="StoriesLandingScreen__my_stories">My Stories</string>
+    <!-- Status label on the Stories landing page when a story is pending sending -->
+    <string name="StoriesLandingScreen__sending">Sending…</string>
+    <!-- Status label on the Stories landing page when a story fails to send due to networking -->
+    <string name="StoriesLandingScreen__send_failed">Send failed</string>
+    <!-- Status label on the Stories landing page when a story fails to send due to identity mismatch -->
+    <string name="StoriesLandingScreen__partially_sent">Partially sent</string>
+    <!-- Context menu option on the Stories landing page to hide a story -->
+    <string name="StoriesLandingScreen__hide_story">Hide story</string>
+    <!-- Context menu option on the Stories landing page to unhide a story -->
+    <string name="StoriesLandingScreen__unhide_story">Unhide story</string>
+    <!-- Context menu option on the Stories landing page to forward a story -->
+    <string name="StoriesLandingScreen__forward">Forward</string>
+    <!-- Context menu option on the Stories landing page to share a story -->
+    <string name="StoriesLandingScreen__share">Share…</string>
+    <!-- Context menu option on the Stories landing page to delete a story -->
+    <string name="StoriesLandingScreen__delete">Delete</string>
+    <!-- Context menu option on the Stories landing page to save a story to the device -->
+    <string name="StoriesLandingScreen__save">Save</string>
+    <!-- Context menu option on the Stories landing page to go to the story\'s chat -->
+    <string name="StoriesLandingScreen__go_to_chat">Go to chat</string>
+    <!-- Context menu option on the Stories landing page to open a story\'s info -->
+    <string name="StoriesLandingScreen__info">Info</string>
+    <!-- Title of the dialog on the Stories landing page confirming the decision to hide a story -->
+    <string name="StoriesLandingScreen__hide_story_title">Hide story?</string>
+    <!-- Message of the dialog on the Stories landing page confirming the decision to hide a story. %1$s is the name of the person or group. -->
+    <string name="StoriesLandingScreen__hide_story_message">New story updates from %1$s won\'t appear at the top of the stories list anymore.</string>
+    <!-- Positive action of the dialog on the Stories landing page confirming the decision to hide a story -->
+    <string name="StoriesLandingScreen__hide">Hide</string>
+    <!-- Message of the dialog on the Stories landing page offering to resend a story that failed to send -->
+    <string name="StoriesLandingScreen__story_could_not_be_sent">Story could not be sent. Check your connection and try again.</string>
+    <!-- Positive action of the dialog on the Stories landing page offering to resend a story that failed to send -->
+    <string name="StoriesLandingScreen__send">Send</string>
     <!-- Displayed on each sent story under My Stories -->
     <plurals name="MyStories__d_views">
         <item quantity="one">צפייה %1$d</item>
@@ -6797,6 +6495,8 @@
     <string name="GiftFlowStartFragment__next">הבא</string>
     <!-- Title text on choose recipient page for badge gifting -->
     <string name="GiftFlowRecipientSelectionFragment__choose_recipient">בחר מקבל</string>
+    <!-- Hint text that shows in the recipient search bar on the choose recipient page for badge gifting -->
+    <string name="GiftFlowRecipientSelectionFragment__search">חיפוש</string>
     <!-- Title text on confirm gift page -->
     <string name="GiftFlowConfirmationFragment__confirm_donation">אישור תרומה</string>
     <!-- Heading text specifying who the gift will be sent to -->
@@ -7308,11 +7008,6 @@
     <!-- Popup menu label for clearing applied formatting -->
     <string name="TextFormatting_clear_formatting">ניקוי עיצוב</string>
 
-    <!-- Username edit dialog -->
-    <!-- Option to open username editor displayed as a list item in a dialog -->
-    <string name="UsernameEditDialog__edit_username">עריכת שם משתמש</string>
-    <!-- Option to delete username displayed as a list item in a dialog -->
-    <string name="UsernameEditDialog__delete_username">מחיקת שם משתמש</string>
 
     <!-- Time duration picker -->
     <!-- Shown in a time duration picker for selecting duration in hours and minutes, label shown after the user input value for hour, e.g., 12h -->
@@ -7523,12 +7218,6 @@
     <string name="EditCallLinkNameDialogFragment__call_name">שם שיחה</string>
 
     <!-- ChooseNavigationBarStyleFragment -->
-    <!-- Dialog title, displayed below the header image -->
-    <string name="ChooseNavigationBarStyleFragment__navigation_bar_size">גודל סרגל ניווט</string>
-    <!-- Toggle button label for normal size -->
-    <string name="ChooseNavigationBarStyleFragment__normal">רגיל</string>
-    <!-- Toggle button label for compact size -->
-    <string name="ChooseNavigationBarStyleFragment__compact">קטן</string>
 
     <!-- Title shown at top of bottom sheet dialog for displaying a message\'s edit history -->
     <string name="EditMessageHistoryDialog_title">היסטוריית עריכות</string>
@@ -7557,63 +7246,11 @@
     <!-- Displayed as body in dialog when user attempts to delete the link -->
     <string name="CallLinkDetailsFragment__this_link_will_no_longer_work">הלינק הזה לא יעבוד יותר לאף אחד.</string>
 
-    <!-- Button label for the link button in the username link settings -->
-    <string name="UsernameLinkSettings_link_button_label">לינק</string>
-    <!-- Button label for the share button in the username link settings -->
-    <string name="UsernameLinkSettings_share_button_label">שתף</string>
-    <!-- Button label for the color selector button in the username link settings -->
-    <string name="UsernameLinkSettings_color_button_label">צבע</string>
-    <!-- Description text for QR code and links in the username link settings -->
-    <string name="UsernameLinkSettings_qr_description">כדאי לשתף את קוד ה–QR שלך רק עם אנשים שבוטחים בהם. כשמשתפים, אחרים יכולים לראות את שם המשתמש שלך ולהתחיל איתך צ׳אט.</string>
-    <!-- Content of a toast that will show after the username is copied to the clipboard -->
-    <string name="UsernameLinkSettings_username_copied_toast">שם משתמש הועתק</string>
-    <!-- Content of a toast that will show after the username link is copied to the clipboard -->
-    <string name="UsernameLinkSettings_link_copied_toast">לינק הועתק</string>
-    <!-- Content of a text field that is shown when the user is actively resetting the username link and waiting for the operation to finish -->
-    <string name="UsernameLinkSettings_resetting_link_label">מאפסים לינק…</string>
-    <!-- Title of a dialog prompting the user to confirm whether they would like to reset their username link and QR code -->
-    <string name="UsernameLinkSettings_reset_link_dialog_title">לאפס קוד QR?</string>
-    <!-- Body of a dialog prompting the user to confirm whether they would like to reset their username link and QR code -->
-    <string name="UsernameLinkSettings_reset_link_dialog_body">איפוס קוד ה–QR שלך יגרום לכך שקוד ה–QR והלינק הקיימים שלך לא יפעלו יותר.</string>
-    <!-- Label for the confirmation button on a dialog prompting the user to confirm whether they would like to reset their username link and QR code -->
-    <string name="UsernameLinkSettings_reset_link_dialog_confirm_button">איפוס</string>
-    <!-- Button label for a button that will reset your username and give you a new link -->
-    <string name="UsernameLinkSettings_reset_button_label">אפס</string>
-    <!-- Label for a tab that shows a screen to view your username QR code -->
-    <string name="UsernameLinkSettings_code_tab_name">קוד</string>
-    <!-- Label for a tab that shows a screen to scan a QR code -->
-    <string name="UsernameLinkSettings_scan_tab_name">סריקה</string>
-    <!-- Description text shown underneath the username QR code scanner -->
-    <string name="UsernameLinkSettings_qr_scan_description">אפשר לסרוק את קוד ה–QR במכשיר של איש הקשר שלך.</string>
-    <!-- Body of a dialog that is displayed when we failed to read a username QR code. -->
-    <string name="UsernameLinkSettings_qr_result_invalid">קוד QR לא תקף.</string>
-    <!-- Body of a dialog that is displayed when the username we looked up could not be found. -->
-    <string name="UsernameLinkSettings_qr_result_not_found">לא נמצא.ה משתמש.ת עם שם המשתמש %1$s.</string>
     <!-- Body of a dialog that is displayed when the username we looked up could not be found and we also could not parse the username. -->
     <string name="UsernameLinkSettings_qr_result_not_found_no_username">לא הצלחנו למצוא את המשתמש.ת.</string>
-    <!-- Body of a dialog that is displayed when we experienced a network error when looking up a username. -->
-    <string name="UsernameLinkSettings_qr_result_network_error">הייתה שגיאת רשת. יש לנסות שוב.</string>
-    <!-- Body of a dialog that is displayed when we failed to reset your username link because you had no internet. -->
-    <string name="UsernameLinkSettings_reset_link_result_network_unavailable">אין לך גישה לרשת. הלינק שלך לא אופס. יש לנסות שוב מאוחר יותר.</string>
-    <!-- Body of a dialog that is displayed when we failed to reset your username link because of a transient network issue. -->
-    <string name="UsernameLinkSettings_reset_link_result_network_error">שגיאת רשת התרחשה בעת הניסיון לאפס את הלינק שלך. יש לנסות שוב מאוחר יותר.</string>
-    <!-- Body of a dialog that is displayed when we failed to reset your username link because of an unknown error. -->
-    <string name="UsernameLinkSettings_reset_link_result_unknown_error">שגיאה בלתי צפויה התרחשה בעת הניסיון לאפס את הלינק שלך. יש לנסות שוב מאוחר יותר.</string>
-    <!-- Body of a dialog that is displayed when we successfully reset you username link. -->
-    <string name="UsernameLinkSettings_reset_link_result_success">קוד ה–QR והלינק שלך אופסו ונוצרו קוד QR ולינק חדשים.</string>
     <!-- Shown on the generated username qr code image to explain how to use it. -->
     <string name="UsernameLinkSettings_scan_this_qr_code">אפשר לסרוק את קוד ה–QR הזה עם הטלפון שלך כדי לשוחח איתי ב–Signal.</string>
-    <!-- Dialog title shown when scanning an image from the gallery for a username QR code and there is no qr code in the image. -->
-    <string name="UsernameLinkSettings_qr_code_not_found">קוד QR לא נמצא</string>
-    <!-- Dialog message shown when scanning an image from the gallery for a username QR code and there is no qr code in the image. -->
-    <string name="UsernameLinkSettings_try_scanning_another_image_containing_a_signal_qr_code">יש לנסות לסרוק תמונה אחרת שמכילה קוד QR של Signal.</string>
 
-    <!-- Explanatory text at the top of a bottom sheet describing how username links work -->
-    <string name="UsernameLinkShareBottomSheet_title">כל מי שיש לו את הלינק הזה יוכל לראות את שם המשתמש שלך ולהתחיל איתך צ׳אט. חשוב לשתף רק עם אנשים שבוטחים בהם.</string>
-    <!-- A button label for a button that, when pressed, will copy your username link to the clipboard -->
-    <string name="UsernameLinkShareBottomSheet_copy_link">העתקת קישור</string>
-    <!-- A button label for a button that, when pressed, will open a share sheet for sharing your username link -->
-    <string name="UsernameLinkShareBottomSheet_share">שתף</string>
 
     <!-- PendingParticipantsView -->
     <!-- Displayed in the popup card when a remote user attempts to join a call link -->
@@ -7747,6 +7384,30 @@
     <string name="VerifyBackupKey__backup_key_correct">מפתח השחזור נכון. יש לשמור על בטיחות המפתח שלך.</string>
     <!-- Snackbar text shown when the user chooses to snooze the recovery key reminder. -->
     <string name="VerifyBackupKey__we_will_ask_again">נשאל אותך שוב בעוד שבוע.</string>
+
+    <!-- Title of a megaphone shown to prompt the user to verify one of their two-factor authentication methods -->
+    <string name="TwoFactorReminderMegaphone__verify_your_two_factor_method">יש לאמת את אמצעי האימות הדו–שלבי שלך</string>
+    <!-- Body of a megaphone shown to prompt the user to verify one of their two-factor authentication methods -->
+    <string name="TwoFactorReminderMegaphone__well_occasionally_ask_you_to_verify">מדי פעם נבקש ממך לאמת את אמצעי האימות הדו–שלבי שלך כדי לוודא שהוא עדיין מוגדר כראוי.</string>
+    <!-- Button of a megaphone that will take users to the screen where they verify a two-factor method -->
+    <string name="TwoFactorReminderMegaphone__verify">אימות</string>
+    <!-- Button of a megaphone that will snooze the reminder to verify a two-factor method -->
+    <string name="TwoFactorReminderMegaphone__not_now">לא עכשיו</string>
+    <!-- Snackbar text shown after the user verified their authenticator app from the reminder -->
+    <string name="TwoFactorReminderMegaphone__thanks_for_confirming_your_authenticator_app">תודה שאישרת את אפליקציית האימות שלך.</string>
+    <!-- Snackbar text shown after the user verified their passkey from the reminder -->
+    <string name="TwoFactorReminderMegaphone__thanks_for_confirming_your_passkey">תודה על אישור מפתח הגישה שלך.</string>
+
+    <!-- Title of a megaphone shown to prompt a user without a phone number to verify they still know their Signal Login (their account ID and recovery key) -->
+    <string name="SignalLoginReminderMegaphone__verify_your_signal_login">יש לאמת את Signal Login שלך</string>
+    <!-- Body of a megaphone shown to prompt a user without a phone number to verify they still know their Signal Login -->
+    <string name="SignalLoginReminderMegaphone__well_occasionally_ask_you_to_verify">מדי פעם נבקש ממך לאמת את פרטי Signal Login שלך כדי לוודא שהם עדיין זכורים לך.</string>
+    <!-- Button of a megaphone that will take users to the screen where they enter their Signal Login to verify it -->
+    <string name="SignalLoginReminderMegaphone__verify">אימות</string>
+    <!-- Button of a megaphone that will snooze the reminder to verify the Signal Login -->
+    <string name="SignalLoginReminderMegaphone__not_now">לא עכשיו</string>
+    <!-- Snackbar text shown after the user verified their Signal Login from the reminder -->
+    <string name="SignalLoginReminderMegaphone__thanks_for_confirming_your_signal_login">תודה על אישור Signal Login שלך.</string>
 
     <!-- Title of a megaphone shown at the bottom of the chat list when a user has disable the system setting for showing full screen notifications used showing incoming calls -->
     <string name="GrantFullScreenIntentPermission_megaphone_title">להפעיל התראות במסך מלא?</string>
@@ -8074,34 +7735,6 @@
     <!-- Dialog message shown when Google Play services is invalid and subscriptions are not available -->
     <string name="GooglePlayServicesAvailability__service_invalid_message">לא ניתן להירשם לגיבויי Signal מאובטחים מכיוון שהטלפון שלך אינו תומך בשירותי Google Play. יש ליצור קשר עם יצרן הטלפון לקבלת עזרה.</string>
 
-    <!-- ManageStorageSettingsFragment -->
-    <!-- Settings section title header show above manage settings options for automatic chat history management (deleting) -->
-    <string name="ManageStorageSettingsFragment_chat_limit">מגבלות אורך צ׳אט</string>
-    <!-- Settings row title text that can be clicked to delete all messages and associated data from the device -->
-    <string name="ManageStorageSettingsFragment_delete_message_history">מחיקת היסטוריית הודעות</string>
-    <!-- Warning message at the bottom of a settings screen indicating how messages will be deleted based on user\'s selection (time is a range like 30 days or 1 year etc) -->
-    <string name="ManageStorageSettingsFragment_keep_messages_duration_warning">הודעות ישנות יותר מטווח הזמן שנבחר יימחקו לצמיתות.</string>
-    <!-- Warning message at the bottom of a settings screen indicating how messages will be deleted based on user\'s selection (limit is a number like 500 or 5,000) -->
-    <string name="ManageStorageSettingsFragment_chat_length_limit_warning">הודעות החורגות מהאורך שנבחר יימחקו לצמיתות.</string>
-    <!-- Setting title for syncing automated chat limit trimming (deleting messages automatically by length or date) to linked devices -->
-    <string name="ManageStorageSettingsFragment_apply_limits_title">החלת מגבלות על מכשירים מקושרים</string>
-    <!-- Setting description for syncing automated chat limit trimming (deleting messages automatically by length or date) to linked devices -->
-    <string name="ManageStorageSettingsFragment_apply_limits_description">כשאפשרות זו מופעלת, מגבלות הצ׳אט ימחקו הודעות גם מהמכשירים המקושרים שלך.</string>
-    <!-- Setting section title header for storage optimization -->
-    <string name="ManageStorageSettingsFragment__on_device_storage">אחסון Signal</string>
-    <!-- Setting row title for storage optimization -->
-    <string name="ManageStorageSettingsFragment__optimize_on_device_storage">אופטימיזציה של אחסון Signal</string>
-    <!-- Setting row explanation for storage optimization -->
-    <string name="ManageStorageSettingsFragment__unused_media_will_be_offloaded">מדיה שאינה בשימוש תוסר, אך ניתן להוריד אותה מהגיבוי שלך בכל עת.</string>
-    <!-- Dialog message for paid tier pending dialog -->
-    <string name="ManageStorageSettingsFragment__storage_optimization_can_only_be_used">ניתן להשתמש באופטימיזציה של אחסון רק עם התכנית בתשלום של הגיבויים המאובטחים של Signal. מנוי הגיבויים שלך נמצא בעיבוד ואינו פעיל עדיין. נא לנסות שוב מאוחר יותר.</string>
-    <!-- Title of a dialog shown when turning on "Optimize Signal storage" while on-device backups are enabled -->
-    <string name="ManageStorageSettingsFragment__media_will_be_removed_from_your_on_device_backup">מדיה תוסר מהגיבוי שבמכשיר שלך</string>
-    <!-- Body of a dialog shown when turning on "Optimize Signal storage" while on-device backups are enabled -->
-    <string name="ManageStorageSettingsFragment__turning_on_optimize_signal_storage_will_offload">הפעלת ״אופטימיזציה של אחסון Signal״ תנקה מדיה ישנה מהמכשיר שלך. אפשר להוריד אותה שוב בכל עת. זה גם יסיר מדיה ישנה מהגיבוי שבמכשיר שלך.</string>
-    <!-- Dialog action to confirm turning on "Optimize Signal storage" -->
-    <string name="ManageStorageSettingsFragment__turn_on">הפעלה</string>
-
     <!-- UpgradeToEnableOptimizedStorageSheet -->
     <!-- Title on a bottom sheet, detailing that the user must upgrade to enable storage optimization -->
     <string name="UpgradeToEnableOptimizedStorageSheet__upgrade_to_enable_this_feature">יש לשדרג כדי לאפשר את הפיצ׳ר הזה</string>
@@ -8137,8 +7770,20 @@
     <string name="EndGroupDialog__end_group">סגירת קבוצה</string>
     <!-- Title of first end group confirmation dialog. %1$s is the group name -->
     <string name="EndGroupDialog__end_s">לסגור את ״%1$s״?</string>
-    <!-- Body of first end group confirmation dialog -->
-    <string name="EndGroupDialog__members_will_no_longer_be_able_to_send">חברי הקבוצה לא יוכלו יותר לשלוח הודעות או להתחיל שיחות בקבוצה זו. הם יעודכנו שסגרת את הקבוצה, ועדיין תהיה להם גישה להיסטוריית ההודעות.</string>
+    <!-- Body of the dialog asking an admin whether to end a group, with options to end it or end it and delete messages -->
+    <string name="EndGroupDialog__members_will_no_longer_be_able_to_send_or_call">Members will no longer be able to send messages or start calls in the group. They will be notified that you ended the group.</string>
+    <!-- Dialog button to end a group and delete the group\'s messages for every member -->
+    <string name="EndGroupDialog__end_group_and_delete_messages">End group and delete messages</string>
+    <!-- Title of dialog confirming an admin wants to end a group and delete its messages for every member. Placeholder is the group name -->
+    <string name="EndGroupDialog__end_s_and_delete_messages_for_everybody">End \"%1$s\" and delete the group messages for everybody?</string>
+    <!-- Title of dialog shown when some group members\' Signal versions cannot delete group messages when the group is ended -->
+    <string name="EndGroupDialog__some_members_cannot_delete_messages">Some members cannot delete messages</string>
+    <!-- Body of dialog listing group members whose Signal versions cannot delete group messages when the group is ended -->
+    <string name="EndGroupDialog__delete_messages_is_not_available_for_some_members">Delete messages is not available for some group members. Delete messages for everybody else?</string>
+    <!-- Dialog button to continue ending a group and deleting messages even though some members cannot delete them -->
+    <string name="EndGroupDialog__delete_messages_anyway">Delete messages anyway</string>
+    <!-- Body of dialog confirming an admin wants to end a group and delete its messages for every member -->
+    <string name="EndGroupDialog__this_will_delete_the_groups_messages">This will delete the group\'s messages, call logs, stories, and member list for all members. The group name and who ended the group will remain.</string>
     <!-- Body of second/final end group confirmation dialog -->
     <string name="EndGroupDialog__this_will_end_the_group_permanently">זה יסגור את הקבוצה לצמיתות. בטוח שבא לך להמשיך?</string>
     <!-- Progress message shown while ending a group -->
@@ -8148,11 +7793,11 @@
     <!-- Retry button shown when ending a group fails -->
     <string name="EndGroupDialog__try_again">ניסיון חוזר</string>
 
-    <!-- Title of bottom sheet shown when opening a terminated group for the first time, with admin name. %1$s is the admin\'s display name -->
+    <!-- Title of bottom sheet shown when a group is ended while the user has the conversation open, with admin name. %1$s is the admin\'s display name -->
     <string name="TerminatedGroupBottomSheet__s_ended_the_group">הקבוצה נסגרה על ידי %1$s</string>
-    <!-- Title of bottom sheet shown when opening a terminated group for the first time, without admin name -->
+    <!-- Title of bottom sheet shown when a group is ended while the user has the conversation open, without admin name -->
     <string name="TerminatedGroupBottomSheet__the_group_has_been_ended">הקבוצה הזו נסגרה.</string>
-    <!-- Body of bottom sheet shown when opening a terminated group -->
+    <!-- Body of bottom sheet shown when a group is ended while the user has the conversation open -->
     <string name="TerminatedGroupBottomSheet__you_can_no_longer_send_and_receive">אי אפשר יותר לשלוח ולקבל הודעות או שיחות בקבוצה זו.</string>
 
     <!-- NoManualBackupBottomSheet -->
@@ -8765,6 +8410,8 @@
     <string name="MainToolbar__notification_profile_content_description">פרופיל התראות</string>
     <!-- Accessibility label for more options button in MainToolbar -->
     <string name="MainToolbar__proxy_content_description">יפוי כוח</string>
+    <!-- Overflow menu item in MainToolbar that opens donation settings -->
+    <string name="MainToolbar__donate">ביצוע תרומה</string>
     <!-- Accessibility label for search filter button in MainToolbar -->
   <!-- Removed by excludeNonTranslatables <string name="MainToolbar__search_filter_content_description" translatable="false">Search filter</string> -->
 
@@ -9197,6 +8844,8 @@
     <string name="SelectContactScreen__select_contact">בחר איש קשר</string>
     <!-- Placeholder in the search field on the contact picker -->
     <string name="SelectContactScreen__search">חיפוש</string>
+    <!-- Section header in the contact list for names in a writing system that has no letter sections, such as Japanese kanji names with no phonetic reading -->
+    <string name="SelectContactScreen__section_other">Other</string>
     <!-- Content description for the button that clears the contact search field -->
     <string name="SelectContactScreen__clear_search">נקה חיפוש</string>
     <!-- Content description for the badge shown next to a contact that is in the phone\'s address book -->

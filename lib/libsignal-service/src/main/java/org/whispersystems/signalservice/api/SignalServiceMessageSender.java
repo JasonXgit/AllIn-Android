@@ -37,17 +37,17 @@ import org.signal.libsignal.protocol.state.PreKeyBundle;
 import org.signal.libsignal.protocol.state.SessionRecord;
 import org.signal.libsignal.zkgroup.groupsend.GroupSendFullToken;
 import org.signal.network.NetworkResult;
+import org.signal.network.crypto.SealedSenderAccess;
+import org.signal.network.crypto.UnidentifiedAccess;
 import org.signal.network.exceptions.NonSuccessfulResponseCodeException;
 import org.signal.network.exceptions.PushNetworkException;
 import org.signal.network.util.Preconditions;
 import org.whispersystems.signalservice.api.crypto.AttachmentCipherStreamUtil;
 import org.whispersystems.signalservice.api.crypto.ContentHint;
 import org.whispersystems.signalservice.api.crypto.EnvelopeContent;
-import org.whispersystems.signalservice.api.crypto.SealedSenderAccess;
 import org.whispersystems.signalservice.api.crypto.SignalGroupSessionBuilder;
 import org.whispersystems.signalservice.api.crypto.SignalServiceCipher;
 import org.whispersystems.signalservice.api.crypto.SignalSessionBuilder;
-import org.whispersystems.signalservice.api.crypto.UnidentifiedAccess;
 import org.whispersystems.signalservice.api.crypto.UntrustedIdentityException;
 import org.whispersystems.signalservice.api.groupsv2.GroupSendEndorsements;
 import org.whispersystems.signalservice.api.keys.KeysApi;
@@ -1092,7 +1092,8 @@ public class SignalServiceMessageSender {
                                                                 .id(message.getQuote().get().getId())
                                                                 .text(message.getQuote().get().getText())
                                                                 .authorAciBinary(message.getQuote().get().getAuthor().toByteString())
-                                                                .type(message.getQuote().get().getType().getProtoType());
+                                                                .type(message.getQuote().get().getType().getProtoType())
+                                                                .groupId(message.getQuote().get().getGroupId());
 
       List<SignalServiceDataMessage.Mention> mentions = message.getQuote().get().getMentions();
       if (mentions != null && !mentions.isEmpty()) {
@@ -1856,6 +1857,7 @@ public class SignalServiceMessageSender {
     byte[] signedGroupChange = group.getSignedGroupChange();
     if (signedGroupChange != null && signedGroupChange.length <= 2048) {
       builder.groupChange(ByteString.of(signedGroupChange));
+      builder.deleteData(group.getDeleteData());
     }
 
     return builder.build();

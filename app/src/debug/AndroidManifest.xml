@@ -4,6 +4,12 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <application>
+    <!-- Debug-only entry point for driving the language picker without a registered account. -->
+    <activity
+      android:name=".testing.LanguageSplitTestActivity"
+      android:exported="true"
+      android:theme="@style/Signal.DayNight.NoActionBar" />
+
         <activity
             android:name="org.thoughtcrime.securesms.googlevoice.GoogleVoiceSignInActivity"
             android:exported="true"
