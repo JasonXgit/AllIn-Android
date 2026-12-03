@@ -39,7 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -153,24 +153,27 @@ private fun DealsScreen(
 ) {
   var filter by rememberSaveable { mutableStateOf(DealsFilter.UNREAD) }
   var expanded by rememberSaveable { mutableStateOf<Long?>(null) }
-  // Cards read while this screen is open stay in the Unread list until it's reopened, so nothing jumps.
-  val readHere = remember { mutableStateListOf<Long>() }
+  // Bumped when a filter chip (or "Show new deals") is tapped: the list is rebuilt from the latest sync.
+  var refresh by rememberSaveable { mutableIntStateOf(0) }
 
   val filtered = when (filter) {
-    DealsFilter.UNREAD -> data.deals.filter { !it.read || it.id in readHere }
+    DealsFilter.UNREAD -> data.deals.filter { !it.read }
     DealsFilter.STARRED -> data.deals.filter { it.starred }
     DealsFilter.ALL -> data.deals
   }
 
-  // The order cards were first shown in. Deals that arrive from a sync while the screen is open go at the bottom
-  // instead of the top: new cards above the one on screen would count as "scrolled past" and be marked read unseen.
-  val order = rememberSaveable(filter) { ArrayList<Long>() }
-  val shown = run {
-    val known = order.toHashSet()
-    filtered.forEach { if (known.add(it.id)) order.add(it.id) }
-    val byId = filtered.associateBy { it.id }
-    order.mapNotNull { byId[it] }
+  // The list is frozen while it's being read: syncs still download in the background, but cards don't appear,
+  // disappear or move until a chip is tapped. New cards above the one on screen would count as "scrolled past" and
+  // be marked read unseen. Cards keep their latest star/read state; one removed by a sync keeps its last copy.
+  val frozenIds = rememberSaveable(filter, refresh) { ArrayList<Long>() }
+  val lastSeen = remember(filter, refresh) { HashMap<Long, Deal>() }
+  if (frozenIds.isEmpty() && filtered.isNotEmpty()) {
+    filtered.forEach { frozenIds.add(it.id) }
   }
+  val liveById = data.deals.associateBy { it.id }
+  val shown = frozenIds.mapNotNull { id -> (liveById[id] ?: lastSeen[id])?.also { lastSeen[id] = it } }
+  val frozenSet = frozenIds.toHashSet()
+  val waiting = filtered.count { it.id !in frozenSet }
 
   Scaffolds.Settings(
     title = "Deals",
@@ -207,10 +210,19 @@ private fun DealsScreen(
             selected = filter == f,
             onClick = {
               filter = f
-              readHere.clear()
+              refresh++
             },
             label = { Text("${f.label} ${number(count)}") }
           )
+        }
+      }
+
+      if (waiting > 0) {
+        TextButton(
+          onClick = { refresh++ },
+          modifier = Modifier.padding(horizontal = 8.dp)
+        ) {
+          Text("Show ${number(waiting)} new deal${if (waiting == 1) "" else "s"}")
         }
       }
 
@@ -239,13 +251,10 @@ private fun DealsScreen(
       LaunchedEffect(listState) {
         snapshotFlow { listState.firstVisibleItemIndex }.collect { first ->
           val past = currentShown.take(first).filter { !it.read }.map { it.id }
-          if (past.isNotEmpty()) {
-            readHere.addAll(past)
-            onScrolledPast(past)
-          }
+          if (past.isNotEmpty()) onScrolledPast(past)
         }
       }
-      LaunchedEffect(filter) { listState.scrollToItem(0) }
+      LaunchedEffect(filter, refresh) { listState.scrollToItem(0) }
 
       LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
         items(shown, key = { it.id }) { deal ->
