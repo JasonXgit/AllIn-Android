@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
+import androidx.annotation.WorkerThread
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.PickVisualMediaRequest
@@ -164,10 +165,13 @@ class GoogleVoiceConversationActivity : BaseActivity() {
     try {
       val thread = withContext(Dispatchers.IO) { GoogleVoiceApi.getThread(threadId) }
       recipients = thread?.phoneNumbers.orEmpty()
-      val loaded = thread?.messages.orEmpty()
-        .filter { it.type == Message.Type.SMS_IN || it.type == Message.Type.SMS_OUT }
-        .sortedBy { it.timestamp }
-        .map { it.toBubble() }
+      val group = recipients.size > 1
+      val loaded = withContext(Dispatchers.IO) {
+        thread?.messages.orEmpty()
+          .filter { it.type == Message.Type.SMS_IN || it.type == Message.Type.SMS_OUT }
+          .sortedBy { it.timestamp }
+          .map { it.toBubble(showSender = group) }
+      }
 
       // Once Google lists a message we sent, show Google's copy instead of ours.
       GoogleVoiceOutbox.acknowledge(threadId) { sent -> loaded.any { sent.matches(it) } }
@@ -220,7 +224,9 @@ data class BubbleMessage(
   val outgoing: Boolean,
   val attachmentIds: List<String> = emptyList(),
   val localPhoto: Bitmap? = null,
-  val status: SendStatus = SendStatus.RECEIVED
+  val status: SendStatus = SendStatus.RECEIVED,
+  /** Who sent it, for incoming texts in group conversations. */
+  val sender: String? = null
 )
 
 internal class PreparedPhoto(val jpeg: ByteArray, val preview: Bitmap)
@@ -244,14 +250,22 @@ private fun GoogleVoiceOutbox.Item.matches(server: BubbleMessage): Boolean {
   return server.outgoing && server.text == text && server.timestamp >= timestamp - TimeUnit.MINUTES.toMillis(2)
 }
 
-private fun Message.toBubble(): BubbleMessage {
+@WorkerThread
+private fun Message.toBubble(showSender: Boolean): BubbleMessage {
   val mms = MMS
+  val senderNumber = mms?.senderPhoneNumber?.takeIf { it.isNotBlank() } ?: contact?.phoneNumber.orEmpty()
+  val sender = if (showSender && type == Message.Type.SMS_IN && senderNumber.isNotBlank()) {
+    GoogleVoiceContacts.displayName(senderNumber, contact?.name)
+  } else {
+    null
+  }
   return BubbleMessage(
     id = ID,
     text = text.ifBlank { mms?.text.orEmpty() },
     timestamp = timestamp,
     outgoing = type == Message.Type.SMS_OUT,
-    attachmentIds = mms?.attachments.orEmpty().filter { it.ID.isNotBlank() }.map { it.ID }
+    attachmentIds = mms?.attachments.orEmpty().filter { it.ID.isNotBlank() }.map { it.ID },
+    sender = sender
   )
 }
 
@@ -299,7 +313,14 @@ private fun GoogleVoiceConversationScreen(
           reverseLayout = true,
           verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-          items(messages.asReversed(), key = { it.id }) { message -> Bubble(message, onRetryClick) }
+          // The list is drawn bottom-up, so each day header comes right after (= above) the first message of its day.
+          messages.indices.reversed().forEach { i ->
+            val message = messages[i]
+            item(key = message.id) { Bubble(message, onRetryClick) }
+            if (needsDayHeader(message.timestamp, messages.getOrNull(i - 1)?.timestamp)) {
+              item(key = "day-${message.id}") { DayHeader(message.timestamp) }
+            }
+          }
         }
       }
     }
@@ -405,13 +426,14 @@ private fun Bubble(message: BubbleMessage, onRetryClick: (String) -> Unit) {
           color = if (message.outgoing) GoogleVoiceAccent.copy(alpha = 0.35f) else MaterialTheme.colorScheme.surfaceVariant,
           shape = RoundedCornerShape(18.dp)
         )
-        .then(if (message.status == SendStatus.FAILED) Modifier.clickable { onRetryClick(message.id) } else Modifier)
+        .bubbleClicks(message.text, if (message.status == SendStatus.FAILED) ({ onRetryClick(message.id) }) else null)
         .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
-      message.localPhoto?.let { BubblePhoto(it) }
+      message.sender?.let { Text(text = it, style = MaterialTheme.typography.labelMedium, color = GoogleVoiceAccent) }
+      message.localPhoto?.let { BubblePicture(it) }
       message.attachmentIds.forEach { AttachmentPhoto(it) }
       if (message.text.isNotEmpty()) {
-        Text(text = message.text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+        MessageText(message.text)
       }
       Text(
         text = footer,
@@ -436,7 +458,7 @@ private fun AttachmentPhoto(attachmentId: String) {
 
   val loaded = bitmap
   if (loaded != null) {
-    BubblePhoto(loaded)
+    BubblePicture(loaded)
   } else {
     Box(modifier = Modifier.size(160.dp).padding(bottom = 4.dp), contentAlignment = Alignment.Center) {
       CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
@@ -444,18 +466,6 @@ private fun AttachmentPhoto(attachmentId: String) {
   }
 }
 
-@Composable
-private fun BubblePhoto(bitmap: Bitmap) {
-  Image(
-    bitmap = bitmap.asImageBitmap(),
-    contentDescription = "Photo",
-    contentScale = ContentScale.Fit,
-    modifier = Modifier
-      .padding(bottom = 4.dp)
-      .heightIn(max = 320.dp)
-      .clip(RoundedCornerShape(12.dp))
-  )
-}
 
 @DayNightPreviews
 @Composable

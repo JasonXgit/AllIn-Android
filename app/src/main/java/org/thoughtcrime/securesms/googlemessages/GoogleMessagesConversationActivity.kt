@@ -53,7 +53,12 @@ import org.signal.core.ui.compose.SignalIcons
 import org.signal.core.ui.compose.theme.SignalTheme
 import org.signal.core.util.logging.Log
 import org.thoughtcrime.securesms.BaseActivity
+import org.thoughtcrime.securesms.googlevoice.BubblePicture
 import org.thoughtcrime.securesms.googlevoice.ComposeBar
+import org.thoughtcrime.securesms.googlevoice.DayHeader
+import org.thoughtcrime.securesms.googlevoice.MessageText
+import org.thoughtcrime.securesms.googlevoice.bubbleClicks
+import org.thoughtcrime.securesms.googlevoice.needsDayHeader
 import org.thoughtcrime.securesms.googlevoice.GoogleVoicePhotos
 import org.thoughtcrime.securesms.googlevoice.PhoneTextsAccent
 import org.thoughtcrime.securesms.util.DateUtils
@@ -133,7 +138,14 @@ class GoogleMessagesConversationActivity : BaseActivity() {
                 verticalArrangement = Arrangement.spacedBy(4.dp)
               ) {
                 items(pending.asReversed(), key = { it.localId }) { item -> PendingBubble(item) }
-                items(messages.asReversed(), key = { it.id }) { message -> TextBubble(message) }
+                // Drawn bottom-up, so each day header comes right after (= above) the first message of its day.
+                messages.indices.reversed().forEach { i ->
+                  val message = messages[i]
+                  item(key = message.id) { TextBubble(message) }
+                  if (needsDayHeader(message.timestamp, messages.getOrNull(i - 1)?.timestamp)) {
+                    item(key = "day-${message.id}") { DayHeader(message.timestamp) }
+                  }
+                }
               }
             }
           }
@@ -233,7 +245,7 @@ class GoogleMessagesConversationActivity : BaseActivity() {
 
   @Composable
   private fun PendingBubble(item: Pending) {
-    BubbleFrame(outgoing = true, onClick = if (item.failed) ({ retry(item.localId) }) else null) {
+    BubbleFrame(outgoing = true, text = item.text, onClick = if (item.failed) ({ retry(item.localId) }) else null) {
       item.photo?.let { Photo(it) }
       if (item.text.isNotEmpty()) BubbleText(item.text)
       Footer(if (item.failed) "Not sent. Tap to retry." else "Sending…", error = item.failed)
@@ -244,7 +256,7 @@ class GoogleMessagesConversationActivity : BaseActivity() {
   private fun TextBubble(message: GoogleMessages.Text) {
     val context = LocalContext.current
     val time = DateUtils.getBriefRelativeTimeSpanString(context, Locale.getDefault(), message.timestamp).first
-    BubbleFrame(outgoing = message.outgoing, onClick = null) {
+    BubbleFrame(outgoing = message.outgoing, text = message.text, onClick = null) {
       message.senderName?.let {
         Text(text = it, style = MaterialTheme.typography.labelMedium, color = PhoneTextsAccent)
       }
@@ -264,7 +276,7 @@ class GoogleMessagesConversationActivity : BaseActivity() {
 }
 
 @Composable
-private fun BubbleFrame(outgoing: Boolean, onClick: (() -> Unit)?, content: @Composable () -> Unit) {
+private fun BubbleFrame(outgoing: Boolean, text: String, onClick: (() -> Unit)?, content: @Composable () -> Unit) {
   Row(
     modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp),
     horizontalArrangement = if (outgoing) Arrangement.End else Arrangement.Start
@@ -276,7 +288,7 @@ private fun BubbleFrame(outgoing: Boolean, onClick: (() -> Unit)?, content: @Com
           color = if (outgoing) PhoneTextsAccent.copy(alpha = 0.30f) else MaterialTheme.colorScheme.surfaceVariant,
           shape = RoundedCornerShape(18.dp)
         )
-        .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+        .bubbleClicks(text, onClick)
         .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
       content()
@@ -286,7 +298,7 @@ private fun BubbleFrame(outgoing: Boolean, onClick: (() -> Unit)?, content: @Com
 
 @Composable
 private fun BubbleText(text: String) {
-  Text(text = text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+  MessageText(text)
 }
 
 @Composable
@@ -315,12 +327,7 @@ private fun AttachmentPhoto(attachment: GoogleMessages.Attachment) {
 
 @Composable
 private fun Photo(bitmap: Bitmap) {
-  Image(
-    bitmap = bitmap.asImageBitmap(),
-    contentDescription = "Photo",
-    contentScale = ContentScale.Fit,
-    modifier = Modifier.padding(bottom = 4.dp).heightIn(max = 320.dp).clip(RoundedCornerShape(12.dp))
-  )
+  BubblePicture(bitmap)
 }
 
 /** AllIn: pictures from phone texts, downloaded from Google and kept in memory only. */
