@@ -1534,6 +1534,13 @@ open class MessageTable(context: Context?, databaseHelper: SignalDatabase) : Dat
       .run()
   }
 
+  fun isArchivedStory(messageId: Long): Boolean {
+    return readableDatabase
+      .exists(TABLE_NAME)
+      .where("$IS_ARCHIVED_STORY_CLAUSE AND $ID = ?", messageId)
+      .run()
+  }
+
   fun getOutgoingStoriesTo(recipientId: RecipientId): Reader {
     val recipient = Recipient.resolved(recipientId)
     val threadId: Long? = if (recipient.isGroup) {
@@ -5250,6 +5257,16 @@ open class MessageTable(context: Context?, databaseHelper: SignalDatabase) : Dat
       .update(TABLE_NAME)
       .values(NOTIFIED_TIMESTAMP to timestamp)
       .where(query.where, query.whereArgs)
+      .run()
+  }
+
+  /**
+   * Whether the message has been posted in a notification that hasn't been dismissed or read yet.
+   */
+  fun isInActiveNotification(messageId: Long): Boolean {
+    return readableDatabase
+      .exists(TABLE_NAME)
+      .where("$ID = ? AND $NOTIFIED = 0 AND $NOTIFIED_TIMESTAMP > 0", messageId)
       .run()
   }
 

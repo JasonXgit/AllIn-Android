@@ -50,7 +50,8 @@ class GroupsV2UpdateMessageProducerTest {
   private val alice = ACI.from(UUID.randomUUID())
   private val bob = ACI.from(UUID.randomUUID())
   private val selfIds = ServiceIds(you, PNI.from(UUID.randomUUID()))
-  private val producer = GroupsV2UpdateMessageProducer(ApplicationProvider.getApplicationContext(), selfIds, null)
+  private var selfIsAdmin = false
+  private val producer = GroupsV2UpdateMessageProducer(ApplicationProvider.getApplicationContext(), selfIds, { selfIsAdmin }, null)
 
   @Before
   fun setup() {
@@ -307,7 +308,7 @@ class GroupsV2UpdateMessageProducerTest {
   }
 
   @Test
-  fun `member removed member and deleted their messages shows the plain removal to others`() {
+  fun `member removed member and deleted their messages shows the plain removal to non admins`() {
     val change = ChangeBuilder.changeBy(alice)
       .deleteMember(bob)
       .build()
@@ -315,7 +316,37 @@ class GroupsV2UpdateMessageProducerTest {
       .deleteMembersDeleteData(listOf(bob.toByteString()))
       .build()
 
+    selfIsAdmin = false
+
     assertEquals(listOf("Alice removed Bob."), describeChange(change))
+    assertEquals(listOf("Alice removed Bob."), describeConvertedChange(null, change))
+  }
+
+  @Test
+  fun `member removed member and deleted their messages shows the delete to admins`() {
+    val change = ChangeBuilder.changeBy(alice)
+      .deleteMember(bob)
+      .build()
+      .newBuilder()
+      .deleteMembersDeleteData(listOf(bob.toByteString()))
+      .build()
+
+    selfIsAdmin = true
+
+    assertEquals(listOf("Alice removed Bob and deleted the group messages on their device."), describeChange(change))
+    assertEquals(listOf("Alice removed Bob and deleted the group messages on their device."), describeConvertedChange(null, change))
+  }
+
+  @Test
+  fun `member removed member without deleting messages shows the plain removal to admins`() {
+    val change = ChangeBuilder.changeBy(alice)
+      .deleteMember(bob)
+      .build()
+
+    selfIsAdmin = true
+
+    assertEquals(listOf("Alice removed Bob."), describeChange(change))
+    assertEquals(listOf("Alice removed Bob."), describeConvertedChange(null, change))
   }
 
   @Test

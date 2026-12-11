@@ -2027,16 +2027,28 @@ class ConversationFragment :
   }
 
   private fun presentTypingIndicator() {
+    var jumpToTypingIndicator = false
+
     typingIndicatorAdapter.registerAdapterDataObserver(object : RecyclerView.AdapterDataObserver() {
       override fun onItemRangeInserted(positionStart: Int, itemCount: Int) {
         if (positionStart == 0 && itemCount == 1 && layoutManager.findFirstCompletelyVisibleItemPosition() == 0) {
-          scrollToPositionDelegate.resetScrollPosition()
+          if (jumpToTypingIndicator) {
+            scrollToBottom()
+          } else {
+            scrollToPositionDelegate.resetScrollPosition()
+          }
         }
       }
     })
 
-    AppDependencies.typingStatusRepository.getTypists(args.threadId).observe(viewLifecycleOwner) {
+    val typists = AppDependencies.typingStatusRepository.getTypists(args.threadId)
+    var isInitialState = typists.value != null
+
+    typists.observe(viewLifecycleOwner) {
       val recipient = viewModel.recipientSnapshot ?: return@observe
+
+      jumpToTypingIndicator = isInitialState
+      isInitialState = false
 
       typingIndicatorAdapter.setState(
         ConversationTypingIndicatorAdapter.State(
@@ -2046,6 +2058,8 @@ class ConversationFragment :
           isReplacedByIncomingMessage = it.isReplacedByIncomingMessage
         )
       )
+
+      jumpToTypingIndicator = false
     }
   }
 
@@ -2792,6 +2806,11 @@ class ConversationFragment :
       canJumpToPosition = adapter::canJumpToPosition
     )
 
+    adapter.stateRestorationPolicy = if (viewModel.hasAppliedStartPosition) {
+      RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
+    } else {
+      RecyclerView.Adapter.StateRestorationPolicy.PREVENT
+    }
     adapter.setPagingController(viewModel.pagingController)
 
     recyclerViewColorizer = RecyclerViewColorizer(binding.conversationItemRecycler)
@@ -3861,14 +3880,19 @@ class ConversationFragment :
   //region Scroll Handling
 
   private fun moveToStartPosition(meta: ConversationData) {
-    if (meta.getStartPosition() == 0) {
-      layoutManager.scrollToPositionWithOffset(0, 0) {
-        animationsAllowed = true
-        markReadHelper.stopIgnoringViewReveals(MarkReadHelper.getLatestTimestamp(adapter, layoutManager).orNull())
-      }
+    if (viewModel.hasAppliedStartPosition) {
+      layoutManager.awaitPopulatedLayout(::onStartPositionApplied)
+    } else if (meta.getStartPosition() == 0) {
+      layoutManager.scrollToPositionWithOffset(0, 0, ::onStartPositionApplied)
     } else {
       binding.toolbar.viewTreeObserver.addOnGlobalLayoutListener(StartPositionScroller(meta))
     }
+  }
+
+  private fun onStartPositionApplied() {
+    viewModel.hasAppliedStartPosition = true
+    animationsAllowed = true
+    markReadHelper.stopIgnoringViewReveals(MarkReadHelper.getLatestTimestamp(adapter, layoutManager).orNull())
   }
 
   /** Helper to scroll the conversation to the correct position and offset based on toolbar height and the type of position */
@@ -3889,16 +3913,10 @@ class ConversationFragment :
 
       if (!meta.messageRequestData.isMessageRequestAccepted) {
         // Always scroll to the top to show header in MR state
-        layoutManager.scrollToPositionTopAligned(meta.threadSize, toolbarOffset) {
-          animationsAllowed = true
-          markReadHelper.stopIgnoringViewReveals(MarkReadHelper.getLatestTimestamp(adapter, layoutManager).orNull())
-        }
+        layoutManager.scrollToPositionTopAligned(meta.threadSize, toolbarOffset, ::onStartPositionApplied)
       } else if (meta.shouldScrollToFirstUnread()) {
         // Land the divider just below the toolbar.
-        layoutManager.scrollToPositionTopAligned(startPosition, toolbarOffset) {
-          animationsAllowed = true
-          markReadHelper.stopIgnoringViewReveals(MarkReadHelper.getLatestTimestamp(adapter, layoutManager).orNull())
-        }
+        layoutManager.scrollToPositionTopAligned(startPosition, toolbarOffset, ::onStartPositionApplied)
       } else {
         val offset = when {
           startPosition == 0 -> 0
@@ -3906,8 +3924,7 @@ class ConversationFragment :
           else -> binding.conversationItemRecycler.height
         }
         layoutManager.scrollToPositionWithOffset(startPosition, offset) {
-          animationsAllowed = true
-          markReadHelper.stopIgnoringViewReveals(MarkReadHelper.getLatestTimestamp(adapter, layoutManager).orNull())
+          onStartPositionApplied()
           if (meta.shouldJumpToMessage()) {
             binding.conversationItemRecycler.post {
               adapter.pulseAtPosition(startPosition)
@@ -4236,6 +4253,11 @@ class ConversationFragment :
     override fun onMoreTextClicked(conversationRecipientId: RecipientId, messageId: Long, isMms: Boolean) {
       context ?: return
       LongMessageFragment.create(messageId, isMms).show(childFragmentManager, null)
+    }
+
+    override fun onFirstLargeAttachmentDownloadStarted() {
+      context ?: return
+      AutoDownloadLargeFileBottomSheet.show(childFragmentManager)
     }
 
     override fun onStickerClicked(stickerSlide: StickerSlide) {
