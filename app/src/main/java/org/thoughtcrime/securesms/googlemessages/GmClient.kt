@@ -122,7 +122,7 @@ class GmClient(val auth: GmAuth, private val onEvent: (GmEvent) -> Unit) {
     private val BROWSER_DETAILS = BrowserDetails(
       userAgent = USER_AGENT,
       browserType = BrowserType.OTHER,
-      OS = "AllIn",
+      OS = "Ohana Messenger",
       deviceType = DeviceType.TABLET
     )
 

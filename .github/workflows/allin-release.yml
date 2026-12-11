@@ -94,7 +94,7 @@ jobs:
         built_name=$(echo "$badging" | sed -E "s/.*versionName='([^']+)'.*/\1/")
         [ "$built_name" = "$version" ] || { echo "Built $built_name but expected $version"; exit 1; }
 
-        asset="AllIn-$version.apk"
+        asset="OhanaMessenger-$version.apk"
         cp "$apk" "$asset"
         cat > latest.json <<EOF
         {
@@ -105,18 +105,18 @@ jobs:
           "uploadTimestamp": $(date +%s%3N)
         }
         EOF
-        bundle="AllIn-$version-play.aab"
+        bundle="OhanaMessenger-$version-play.aab"
         cp "$(ls app/build/outputs/bundle/playProdRelease/*.aab | head -1)" "$bundle"
         echo "bundle=$bundle" >> "$GITHUB_OUTPUT"
-        gh release create "v$version" "$asset" latest.json "$bundle" --target "$GITHUB_SHA" --title "AllIn $version" \
-          --notes "${NOTES:-AllIn update}"
+        gh release create "v$version" "$asset" latest.json "$bundle" --target "$GITHUB_SHA" --title "Ohana Messenger $version" \
+          --notes "${NOTES:-Ohana Messenger update}"
       env:
         GH_TOKEN: ${{ github.token }}
         NOTES: ${{ github.event.head_commit.message }}
 
     # Google Play internal testing ("internal" track: family testers, no Google review; was closed testing until 2026-11-06). Needs the secret PLAY_SERVICE_ACCOUNT_JSON (a Google Cloud service
     # account invited in Play Console > Users and permissions), and the app's FIRST bundle uploaded by hand in Play
-    # Console. Without the secret this is skipped; upload AllIn-<version>-play.aab from the GitHub release by hand.
+    # Console. Without the secret this is skipped; upload OhanaMessenger-<version>-play.aab from the GitHub release by hand.
     - name: Upload to Google Play (internal testing)
       id: play
       if: steps.version.outputs.exists != 'true' && env.HAS_PLAY_JSON == 'true'

@@ -258,14 +258,14 @@ private fun savePhoto(context: Context, bitmap: Bitmap) {
   }
   try {
     val values = ContentValues().apply {
-      put(MediaStore.Images.Media.DISPLAY_NAME, "AllIn-${System.currentTimeMillis()}.jpg")
+      put(MediaStore.Images.Media.DISPLAY_NAME, "OhanaMessenger-${System.currentTimeMillis()}.jpg")
       put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
-      put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/AllIn")
+      put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Ohana Messenger")
     }
     val resolver = context.contentResolver
     val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: throw IllegalStateException("No media store")
     resolver.openOutputStream(uri)?.use { bitmap.compress(Bitmap.CompressFormat.JPEG, 95, it) }
-    Toast.makeText(context, "Saved to Pictures/AllIn", Toast.LENGTH_SHORT).show()
+    Toast.makeText(context, "Saved to Pictures/Ohana Messenger", Toast.LENGTH_SHORT).show()
   } catch (e: Exception) {
     Log.w(TAG, "Couldn't save photo", e)
     Toast.makeText(context, "Couldn't save this photo.", Toast.LENGTH_LONG).show()

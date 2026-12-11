@@ -76,7 +76,7 @@ class FamilyLocationService : Service(), LocationListener {
       } catch (e: Exception) {
         // Android refuses to start location services from the background without "Allow all the time".
         Log.w(TAG, "Couldn't start", e)
-        Family.status = "Open AllIn once to restart location sharing"
+        Family.status = "Open Ohana Messenger once to restart location sharing"
       }
     }
 
@@ -118,7 +118,7 @@ class FamilyLocationService : Service(), LocationListener {
       )
     } catch (e: Exception) {
       Log.w(TAG, "Not allowed to run in the foreground", e)
-      Family.status = "Open AllIn once to restart location sharing"
+      Family.status = "Open Ohana Messenger once to restart location sharing"
       stopSelf()
       return START_NOT_STICKY
     }
@@ -229,7 +229,7 @@ class FamilyLocationService : Service(), LocationListener {
     if (Build.VERSION.SDK_INT >= 26 && manager.getNotificationChannel(CHANNEL_ID) == null) {
       manager.createNotificationChannel(
         NotificationChannel(CHANNEL_ID, "Family location sharing", NotificationManager.IMPORTANCE_MIN).apply {
-          description = "Shown while AllIn shares this phone's location with your family"
+          description = "Shown while Ohana Messenger shares this phone's location with your family"
           setShowBadge(false)
         }
       )

@@ -124,6 +124,25 @@ object GoogleVoiceApi {
     }
   }
 
+  /**
+   * Downloads a voicemail's recording. Google's own link ([mediaUrl]) when the message has one, otherwise the web app's
+   * media path. Unverified against the live service: callers show the transcript whatever happens here.
+   */
+  @WorkerThread
+  @Throws(GoogleVoiceException::class)
+  fun downloadVoicemail(messageId: String, mediaUrl: String?): ByteArray {
+    val url = when {
+      mediaUrl.isNullOrBlank() -> "$ORIGIN/u/0/a/v/$messageId"
+      mediaUrl.startsWith("https://") -> mediaUrl
+      mediaUrl.startsWith("/") -> "$ORIGIN$mediaUrl"
+      else -> "$ORIGIN/u/0/a/v/$messageId"
+    }
+    return execute("voicemail", null) {
+      url(url)
+      header("Sec-Fetch-Site", "same-origin")
+    }
+  }
+
   /** A random ID like the web app's, small enough to survive a round trip through JavaScript numbers. */
   fun newTransactionId(): Long = Random.nextLong(100_000_000_000_000)
 

@@ -235,7 +235,7 @@ private fun DealsScreen(
         ) {
           Text(
             text = when {
-              data.lastSync == 0L -> "No deals saved yet. They download the first time AllIn syncs while you're online."
+              data.lastSync == 0L -> "No deals saved yet. They download the first time Ohana Messenger syncs while you're online."
               filter == DealsFilter.STARRED -> "Nothing starred yet. Tap ☆ on a deal to save it for later."
               else -> "All caught up."
             },

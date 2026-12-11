@@ -1,4 +1,4 @@
-# AllIn: draws play-store/images/featureGraphic.png on Windows (Segoe fonts). Usage: python scripts/allin_play_banner.py play-store/images/featureGraphic.png
+# Ohana Messenger (AllIn): draws play-store/images/featureGraphic.png on Windows (Segoe fonts). Usage: python scripts/allin_play_banner.py play-store/images/featureGraphic.png
 import sys
 from PIL import Image, ImageDraw, ImageFont
 out = sys.argv[1]
@@ -25,7 +25,12 @@ d.polygon([(x0 + 48, y0 + 128), (x0 + 48, y0 + 162), (x0 + 84, y0 + 128)], fill=
 af = ImageFont.truetype(F + "segoeuib.ttf", 100)
 d.text((x0 + 88, y0 + 62), "A", font=af, fill=TEAL, anchor="mm")
 # title + tagline
-d.text((322, 82), "AllIn", font=bold, fill="white")
+TITLE = "Ohana Messenger"
+size = 104
+while d.textlength(TITLE, font=bold) > W - 322 - 40:
+    size -= 2
+    bold = ImageFont.truetype(F + "segoeuib.ttf", size)
+d.text((322, 82 + (104 - size) // 2), TITLE, font=bold, fill="white")
 d.text((326, 210), "Your chats, texts and family in one app", font=sub, fill=(204, 242, 236))
 # chips
 chips = [("🔒", "Private chats"), ("📱", "Google Voice"), ("🏈", "Fantasy"), ("🏷️", "Deals"), ("📍", "Family")]

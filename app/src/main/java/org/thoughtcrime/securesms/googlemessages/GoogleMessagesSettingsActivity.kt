@@ -208,7 +208,7 @@ private fun PhoneTextsSettingsScreen(
         Rows.ToggleRow(
           checked = enabled,
           text = "Show phone texts",
-          label = "Show your SMS, MMS and RCS texts in your chat list, and reply from AllIn. Needs Google Messages as your texting app. This works the way messages.google.com does, so it may stop working if Google changes it.",
+          label = "Show your SMS, MMS and RCS texts in your chat list, and reply from Ohana Messenger. Needs Google Messages as your texting app. This works the way messages.google.com does, so it may stop working if Google changes it.",
           onCheckChanged = onEnabledChanged
         )
       }
@@ -221,13 +221,13 @@ private fun PhoneTextsSettingsScreen(
             Rows.TextRow(text = status, label = "Tap to unpair from Google Messages", onClick = onUnpairClick)
           }
           item {
-            Rows.ToggleRow(checked = notifications, text = "Notifications", label = "Notify for new texts in AllIn", onCheckChanged = onNotificationsChanged)
+            Rows.ToggleRow(checked = notifications, text = "Notifications", label = "Notify for new texts in Ohana Messenger", onCheckChanged = onNotificationsChanged)
           }
           item {
             Rows.ToggleRow(
               checked = relay,
-              text = "Use on AllIn Desktop",
-              label = "Let AllIn on your computer show these texts and send replies through this phone, end-to-end encrypted through Signal.",
+              text = "Use on Ohana Messenger Desktop",
+              label = "Let Ohana Messenger on your computer show these texts and send replies through this phone, end-to-end encrypted through Signal.",
               onCheckChanged = onRelayChanged
             )
           }

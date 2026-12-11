@@ -1,9 +1,9 @@
-AllIn is a private messaging app for family and friends, built on the open-source Signal app. Your chats, texts and the few things you check every day, in one place.
+Ohana Messenger is a private messaging app for family and friends, built on the open-source Signal app. Your chats, texts and the few things you check every day, in one place.
 
 PRIVATE MESSAGES
 • End-to-end encrypted messages, voice and video calls with anyone who uses Signal.
-• Moving from Signal? AllIn walks you through bringing your chats along.
-• Use it on your computer too, with AllIn Desktop for Windows.
+• Moving from Signal? Ohana Messenger walks you through bringing your chats along.
+• Use it on your computer too, with Ohana Messenger Desktop for Windows.
 
 OPTIONAL EXTRAS (all off until you turn them on in Settings)
 • Google Voice: your Google Voice texts in the same chat list, with notifications, replies and photos.
@@ -12,7 +12,7 @@ OPTIONAL EXTRAS (all off until you turn them on in Settings)
 • Family / Find My Device: ring a lost phone even when it's on silent, or see where it is on the family map.
 
 PRIVATE BY DESIGN
-AllIn has no ads and no analytics. Your Google Voice texts stay on your phone and are never saved by AllIn. Family locations go end-to-end encrypted only to your family's own account.
+Ohana Messenger has no ads and no analytics. Your Google Voice texts stay on your phone and are never saved by Ohana Messenger. Family locations go end-to-end encrypted only to your family's own account.
 
-AllIn is an independent app. It is not affiliated with or endorsed by Signal Messenger LLC, Google or ESPN.
+Ohana Messenger is an independent app. It is not affiliated with or endorsed by Signal Messenger LLC, Google or ESPN.
 Source code: https://github.com/JasonXgit/AllIn-Android

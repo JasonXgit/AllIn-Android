@@ -39,6 +39,8 @@ class ChatListRowMapper(
       Conversation.Type.CHAT_FOLDER_EMPTY -> ChatListRow.FolderEmpty
       Conversation.Type.ARCHIVED_EMPTY -> ChatListRow.ArchivedEmpty
       Conversation.Type.EMPTY -> ChatListRow.Empty
+      // AllIn: Google Voice rows are drawn by the classic chat list only; this new (unused) list skips them.
+      Conversation.Type.GOOGLE_VOICE -> ChatListRow.Empty
     }
   }
 

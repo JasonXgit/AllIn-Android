@@ -593,7 +593,7 @@ androidComponents {
       .toTransformMany(SingleArtifact.APK)
     renameTask.configure {
       transformationRequest.set(renameRequest)
-      appName.set(project.property("allinAppName") as String)
+      appName.set((project.property("allinAppName") as String).replace(" ", ""))
     }
 
     // Include the test-only library on non-release builds.

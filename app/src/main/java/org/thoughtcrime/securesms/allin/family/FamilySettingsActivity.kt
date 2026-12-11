@@ -73,7 +73,7 @@ class FamilySettingsActivity : BaseActivity() {
               Rows.ToggleRow(
                 checked = enabled,
                 text = "Find My Device & location sharing",
-                label = "Lets your family's AllIn bot see where this phone is and ring it if it's lost. " +
+                label = "Lets your family's bot see where this phone is and ring it if it's lost. " +
                   "It only takes orders from the family bot (${Family.controller}).",
                 onCheckChanged = ::onToggle
               )
@@ -85,10 +85,10 @@ class FamilySettingsActivity : BaseActivity() {
                 Rows.TextRow(
                   text = "Location: " + when (location) {
                     "always" -> "allowed all the time"
-                    "while using" -> "only while using AllIn"
+                    "while using" -> "only while using Ohana Messenger"
                     else -> "not allowed"
                   },
-                  label = if (location == "always") "Good" else "Tap and choose \"Allow all the time\", or family can't see this phone when AllIn is closed",
+                  label = if (location == "always") "Good" else "Tap and choose \"Allow all the time\", or family can't see this phone when Ohana Messenger is closed",
                   onClick = ::askNext
                 )
               }
@@ -143,7 +143,7 @@ class FamilySettingsActivity : BaseActivity() {
 
   private fun onToggle(on: Boolean) {
     if (on && !SignalStore.account.isPrimaryDevice) {
-      status = "Only works on the phone where AllIn is your main Signal app."
+      status = "Only works on the phone where Ohana Messenger is your main Signal app."
       return
     }
     if (on) {
@@ -151,7 +151,7 @@ class FamilySettingsActivity : BaseActivity() {
       MaterialAlertDialogBuilder(this)
         .setTitle("Share this phone's location?")
         .setMessage(
-          "AllIn collects this phone's location to let your family find it and see where it is, even when the app is " +
+          "Ohana Messenger collects this phone's location to let your family find it and see where it is, even when the app is " +
             "closed or not in use. It's sent only to your family's bot (${Family.controller}) over Signal, end-to-end " +
             "encrypted, and is used for nothing else. You can turn this off here at any time."
         )

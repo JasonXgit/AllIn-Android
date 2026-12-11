@@ -44,6 +44,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -70,6 +72,7 @@ import org.signal.core.ui.compose.theme.SignalTheme
 import org.signal.core.ui.R as CoreUiR
 import org.signal.core.util.logging.Log
 import org.thoughtcrime.securesms.BaseActivity
+import org.thoughtcrime.securesms.googlevoice.GoogleVoiceCalls.voicemailTranscript
 import org.thoughtcrime.securesms.googlevoice.proto.Message
 import org.thoughtcrime.securesms.util.DateUtils
 import org.thoughtcrime.securesms.util.DynamicNoActionBarTheme
@@ -92,6 +95,9 @@ class GoogleVoiceConversationActivity : BaseActivity() {
     /** How often the open conversation is re-checked for new messages. */
     private const val REFRESH_MS = 5_000L
 
+    /** How often calls and voicemails with this number are re-checked. */
+    private const val CALLS_REFRESH_MS = 60_000L
+
     @JvmStatic
     fun createIntent(context: Context, threadId: String, name: String): Intent {
       return Intent(context, GoogleVoiceConversationActivity::class.java)
@@ -103,6 +109,7 @@ class GoogleVoiceConversationActivity : BaseActivity() {
   private val theme = DynamicNoActionBarTheme()
 
   private var serverMessages by mutableStateOf<List<BubbleMessage>?>(null)
+  private var calls by mutableStateOf<List<BubbleMessage>>(emptyList())
   private var error by mutableStateOf<String?>(null)
   private var draft by mutableStateOf("")
   private var attachment by mutableStateOf<PreparedPhoto?>(null)
@@ -125,7 +132,11 @@ class GoogleVoiceConversationActivity : BaseActivity() {
         val outbox by GoogleVoiceOutbox.items.collectAsState()
         GoogleVoiceConversationScreen(
           name = name,
-          messages = serverMessages?.let { server -> server + outbox.filter { it.threadId == threadId }.map { it.toBubble() } },
+          messages = serverMessages?.let { server ->
+            val known = server.mapTo(HashSet()) { it.id }
+            (server + calls.filter { it.id !in known }).sortedBy { it.timestamp } +
+              outbox.filter { it.threadId == threadId }.map { it.toBubble() }
+          },
           error = error,
           draft = draft,
           attachment = attachment?.preview,
@@ -147,6 +158,29 @@ class GoogleVoiceConversationActivity : BaseActivity() {
         }
       }
     }
+
+    lifecycleScope.launch {
+      repeatOnLifecycle(Lifecycle.State.RESUMED) {
+        while (true) {
+          loadCalls()
+          delay(CALLS_REFRESH_MS)
+        }
+      }
+    }
+  }
+
+  /** Calls and voicemails live in Google's call threads, found by this conversation's phone number (one-to-one only). */
+  private suspend fun loadCalls() {
+    // Wait for the thread to tell us the number.
+    while (serverMessages == null && error == null) delay(500)
+    val number = recipients.singleOrNull() ?: return
+    try {
+      calls = withContext(Dispatchers.IO) { GoogleVoiceCalls.with(number).map { it.toBubble(showSender = false) } }
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      Log.w(TAG, "Couldn't load calls", e)
+    }
   }
 
   override fun onResume() {
@@ -158,6 +192,7 @@ class GoogleVoiceConversationActivity : BaseActivity() {
 
   override fun onPause() {
     GoogleVoiceNotifications.openThreadId = null
+    GoogleVoiceCalls.stop()
     super.onPause()
   }
 
@@ -168,7 +203,7 @@ class GoogleVoiceConversationActivity : BaseActivity() {
       val group = recipients.size > 1
       val loaded = withContext(Dispatchers.IO) {
         thread?.messages.orEmpty()
-          .filter { it.type == Message.Type.SMS_IN || it.type == Message.Type.SMS_OUT }
+          .filter { it.type == Message.Type.SMS_IN || it.type == Message.Type.SMS_OUT || it.type in GoogleVoiceCalls.CALL_TYPES }
           .sortedBy { it.timestamp }
           .map { it.toBubble(showSender = group) }
       }
@@ -226,8 +261,15 @@ data class BubbleMessage(
   val localPhoto: Bitmap? = null,
   val status: SendStatus = SendStatus.RECEIVED,
   /** Who sent it, for incoming texts in group conversations. */
-  val sender: String? = null
+  val sender: String? = null,
+  val kind: BubbleKind = BubbleKind.TEXT,
+  /** Calls and voicemails: how long, in seconds. */
+  val durationSeconds: Int = 0,
+  /** Voicemails: Google's link to the recording, if it gave one. */
+  val mediaUrl: String? = null
 )
+
+enum class BubbleKind { TEXT, MISSED_CALL, INCOMING_CALL, OUTGOING_CALL, VOICEMAIL }
 
 internal class PreparedPhoto(val jpeg: ByteArray, val preview: Bitmap)
 
@@ -247,7 +289,7 @@ private fun GoogleVoiceOutbox.Item.toBubble() = BubbleMessage(
 /** True if [server] is Google's copy of this sent text. */
 private fun GoogleVoiceOutbox.Item.matches(server: BubbleMessage): Boolean {
   if (serverId != null && server.id == serverId) return true
-  return server.outgoing && server.text == text && server.timestamp >= timestamp - TimeUnit.MINUTES.toMillis(2)
+  return server.kind == BubbleKind.TEXT && server.outgoing && server.text == text && server.timestamp >= timestamp - TimeUnit.MINUTES.toMillis(2)
 }
 
 @WorkerThread
@@ -259,13 +301,27 @@ private fun Message.toBubble(showSender: Boolean): BubbleMessage {
   } else {
     null
   }
+  val kind = when (type) {
+    Message.Type.MISSED_CALL -> BubbleKind.MISSED_CALL
+    Message.Type.INCOMING_CALL -> BubbleKind.INCOMING_CALL
+    Message.Type.OUTGOING_CALL, Message.Type.OUTGOING_CALL_CANCELLED -> BubbleKind.OUTGOING_CALL
+    Message.Type.VOICEMAIL -> BubbleKind.VOICEMAIL
+    else -> BubbleKind.TEXT
+  }
   return BubbleMessage(
     id = ID,
-    text = text.ifBlank { mms?.text.orEmpty() },
+    text = when (kind) {
+      BubbleKind.VOICEMAIL -> voicemailTranscript()
+      BubbleKind.TEXT -> text.ifBlank { mms?.text.orEmpty() }
+      else -> ""
+    },
     timestamp = timestamp,
-    outgoing = type == Message.Type.SMS_OUT,
+    outgoing = type == Message.Type.SMS_OUT || kind == BubbleKind.OUTGOING_CALL,
     attachmentIds = mms?.attachments.orEmpty().filter { it.ID.isNotBlank() }.map { it.ID },
-    sender = sender
+    sender = sender,
+    kind = kind,
+    durationSeconds = durationSeconds.toInt(),
+    mediaUrl = mediaURL.takeIf { it.isNotBlank() }
   )
 }
 
@@ -404,6 +460,122 @@ internal fun ComposeBar(
 
 @Composable
 private fun Bubble(message: BubbleMessage, onRetryClick: (String) -> Unit) {
+  when (message.kind) {
+    BubbleKind.TEXT -> TextBubble(message, onRetryClick)
+    BubbleKind.VOICEMAIL -> VoicemailBubble(message)
+    else -> CallRow(message)
+  }
+}
+
+private fun formatDuration(seconds: Int): String = "%d:%02d".format(seconds / 60, seconds % 60)
+
+/** A call, as one centered line like Signal's call events: "Missed call · 3:14 PM". */
+@Composable
+private fun CallRow(message: BubbleMessage) {
+  val context = LocalContext.current
+  val time = DateUtils.getOnlyTimeString(context, message.timestamp)
+  val missed = message.kind == BubbleKind.MISSED_CALL
+  val label = when (message.kind) {
+    BubbleKind.MISSED_CALL -> "Missed call"
+    BubbleKind.INCOMING_CALL -> "Incoming call"
+    else -> "Outgoing call"
+  }
+  val duration = if (!missed && message.durationSeconds > 0) " · ${formatDuration(message.durationSeconds)}" else ""
+  val color = if (missed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+
+  Row(
+    modifier = Modifier
+      .fillMaxWidth()
+      .padding(vertical = 6.dp),
+    horizontalArrangement = Arrangement.Center,
+    verticalAlignment = Alignment.CenterVertically
+  ) {
+    Icon(painter = painterResource(CoreUiR.drawable.symbol_phone_24), contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
+    Text(
+      text = "  $label · $time$duration",
+      style = MaterialTheme.typography.labelMedium,
+      color = color
+    )
+  }
+}
+
+/** A voicemail: play button, length and Google's transcript. */
+@Composable
+private fun VoicemailBubble(message: BubbleMessage) {
+  val context = LocalContext.current
+  val scope = rememberCoroutineScope()
+  val playing by GoogleVoiceCalls.playing.collectAsState()
+  var loading by remember(message.id) { mutableStateOf(false) }
+  val isPlaying = playing == message.id
+  val time = DateUtils.getBriefRelativeTimeSpanString(context, Locale.getDefault(), message.timestamp).first
+
+  Row(
+    modifier = Modifier
+      .fillMaxWidth()
+      .padding(horizontal = 12.dp, vertical = 2.dp),
+    horizontalArrangement = Arrangement.Start
+  ) {
+    Column(
+      modifier = Modifier
+        .widthIn(max = 300.dp)
+        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(18.dp))
+        .bubbleClicks(message.text, null)
+        .padding(start = 4.dp, end = 12.dp, top = 4.dp, bottom = 8.dp)
+    ) {
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        IconButton(
+          enabled = !loading,
+          onClick = {
+            if (isPlaying) {
+              GoogleVoiceCalls.stop()
+              return@IconButton
+            }
+            loading = true
+            scope.launch {
+              try {
+                val bytes = withContext(Dispatchers.IO) { GoogleVoiceCalls.recording(message.id, message.mediaUrl) }
+                GoogleVoiceCalls.play(message.id, bytes)
+              } catch (e: CancellationException) {
+                throw e
+              } catch (e: Exception) {
+                Log.w("GoogleVoiceVoicemail", "Couldn't play voicemail", e)
+                Toast.makeText(context, "Couldn't play this voicemail. It can be heard in the Google Voice app.", Toast.LENGTH_LONG).show()
+              } finally {
+                loading = false
+              }
+            }
+          }
+        ) {
+          if (loading) {
+            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+          } else {
+            Icon(
+              painter = painterResource(if (isPlaying) CoreUiR.drawable.symbol_pause_24 else CoreUiR.drawable.symbol_play_fill_24),
+              contentDescription = if (isPlaying) "Stop" else "Play voicemail",
+              tint = GoogleVoiceAccent
+            )
+          }
+        }
+        Text(
+          text = "Voicemail" + if (message.durationSeconds > 0) " · ${formatDuration(message.durationSeconds)}" else "",
+          style = MaterialTheme.typography.titleSmall,
+          color = MaterialTheme.colorScheme.onSurface
+        )
+      }
+      Column(modifier = Modifier.padding(start = 8.dp)) {
+        if (message.text.isNotBlank()) {
+          MessageText(message.text)
+        } else {
+          Text(text = "No transcript", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Text(text = time, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+      }
+    }
+  }
+}
+
+@Composable
+private fun TextBubble(message: BubbleMessage, onRetryClick: (String) -> Unit) {
   val context = LocalContext.current
   val time = DateUtils.getBriefRelativeTimeSpanString(context, Locale.getDefault(), message.timestamp).first
   val footer = when (message.status) {

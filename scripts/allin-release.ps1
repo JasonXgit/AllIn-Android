@@ -8,7 +8,7 @@
 # Needs: JDK 21 (JAVA_HOME_21), Android SDK (ANDROID_HOME), gh logged in, and the key in ..\keys.
 
 param(
-  [string]$Notes = "AllIn update",
+  [string]$Notes = "Ohana Messenger update",
   [string]$Repo = "JasonXgit/AllIn-Android"
 )
 
@@ -34,7 +34,7 @@ $versionCode = [int]([regex]::Match($badging, "versionCode='(\d+)'").Groups[1].V
 $versionName = [regex]::Match($badging, "versionName='([^']+)'").Groups[1].Value
 $sha256 = (Get-FileHash $apk.FullName -Algorithm SHA256).Hash.ToLower()
 $tag = "v$versionName"
-$assetName = "AllIn-$versionName.apk"
+$assetName = "OhanaMessenger-$versionName.apk"
 
 $out = Join-Path $env:TEMP "allin-release-$versionName"
 New-Item -ItemType Directory -Force $out | Out-Null
@@ -52,7 +52,7 @@ Copy-Item $apk.FullName (Join-Path $out $assetName) -Force
 Write-Host "Publishing $tag (versionCode $versionCode, sha256 $sha256)..."
 git push allin HEAD:allin
 if ($LASTEXITCODE -ne 0) { throw "git push failed" }
-gh release create $tag (Join-Path $out $assetName) (Join-Path $out "latest.json") --repo $Repo --target (git rev-parse HEAD) --title "AllIn $versionName" --notes $Notes
+gh release create $tag (Join-Path $out $assetName) (Join-Path $out "latest.json") --repo $Repo --target (git rev-parse HEAD) --title "Ohana Messenger $versionName" --notes $Notes
 if ($LASTEXITCODE -ne 0) { throw "gh release create failed" }
 
 Write-Host "Released: https://github.com/$Repo/releases/tag/$tag"

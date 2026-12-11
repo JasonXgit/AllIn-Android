@@ -66,7 +66,7 @@ object MoveFromSignal {
 
     AlertDialog.Builder(activity)
       .setTitle("Remove Signal?")
-      .setMessage("AllIn is set up, so you don't need the Signal app on this phone any more. Check your chats came over first.")
+      .setMessage("Ohana Messenger is set up, so you don't need the Signal app on this phone any more. Check your chats came over first.")
       .setPositiveButton("Uninstall Signal") { _, _ ->
         activity.startActivity(Intent(Intent.ACTION_DELETE, Uri.parse("package:$SIGNAL_PACKAGE")))
       }
@@ -117,9 +117,9 @@ private fun MoveFromSignalScreen(onOpenSignal: () -> Unit, onContinue: () -> Uni
         .verticalScroll(rememberScrollState())
         .padding(24.dp)
     ) {
-      Text("Move from Signal to AllIn", style = MaterialTheme.typography.headlineSmall)
+      Text("Move from Signal to Ohana Messenger", style = MaterialTheme.typography.headlineSmall)
       Text(
-        "Signal is on this phone. AllIn can bring your chats over, then Signal can be removed. It takes a few minutes.",
+        "Signal is on this phone. Ohana Messenger can bring your chats over, then Signal can be removed. It takes a few minutes.",
         style = MaterialTheme.typography.bodyLarge
       )
 
@@ -132,19 +132,19 @@ private fun MoveFromSignalScreen(onOpenSignal: () -> Unit, onContinue: () -> Uni
       OutlinedButton(onClick = onOpenSignal, modifier = Modifier.fillMaxWidth()) { Text("Open Signal") }
 
       Step(
-        "2. Set up AllIn",
-        "Come back here and tap Continue. Enter your phone number. When AllIn asks about your old messages, " +
+        "2. Set up Ohana Messenger",
+        "Come back here and tap Continue. Enter your phone number. When Ohana Messenger asks about your old messages, " +
           "choose to restore from a backup on this phone, pick the backup, and enter the code."
       )
       Step(
         "3. Remove Signal",
-        "Once your chats are in AllIn, AllIn will offer to uninstall Signal. " +
-          "Setting up AllIn with your number signs Signal out on this phone, so make the backup first."
+        "Once your chats are in Ohana Messenger, Ohana Messenger will offer to uninstall Signal. " +
+          "Setting up Ohana Messenger with your number signs Signal out on this phone, so make the backup first."
       )
 
       Button(onClick = onContinue, modifier = Modifier.fillMaxWidth()) { Text("Continue") }
       Text(
-        "No backup? Tap Continue anyway to start AllIn without your old messages.",
+        "No backup? Tap Continue anyway to start Ohana Messenger without your old messages.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
       )
