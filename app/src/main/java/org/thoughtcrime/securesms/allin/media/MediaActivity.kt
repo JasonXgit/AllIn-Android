@@ -1,5 +1,6 @@
 package org.thoughtcrime.securesms.allin.media
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -8,6 +9,7 @@ import android.os.Bundle
 import android.util.LruCache
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -71,6 +73,7 @@ import org.signal.core.ui.compose.theme.SignalTheme
 import org.signal.core.util.logging.Log
 import org.thoughtcrime.securesms.BaseActivity
 import org.thoughtcrime.securesms.R
+import org.thoughtcrime.securesms.keyvalue.SignalStore
 import org.thoughtcrime.securesms.util.DynamicNoActionBarTheme
 import java.io.IOException
 
@@ -102,6 +105,20 @@ class MediaActivity : BaseActivity() {
   private var busy by mutableStateOf(false)
   private var message by mutableStateOf<String?>(null)
   private var signedIn by mutableStateOf(emptySet<MediaSection>())
+
+  private val googleSignIn = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+    if (result.resultCode != Activity.RESULT_OK) return@registerForActivityResult
+    busy = true
+    message = "Signing in…"
+    lifecycleScope.launch {
+      message = withContext(Dispatchers.IO) {
+        if (!SignalStore.media.enabled) SignalStore.media.enabled = true
+        MediaApi.keysFromSignIn()
+      }
+      busy = false
+      signedIn = MediaSection.entries.filter { it.signedIn }.toSet()
+    }
+  }
 
   override fun onCreate(savedInstanceState: Bundle?) {
     theme.onCreate(this)
@@ -137,7 +154,10 @@ class MediaActivity : BaseActivity() {
             selected = null
             message = null
           },
-          onSignInClick = { startActivity(MediaSettingsActivity.createIntent(this)) },
+          onSignInClick = {
+            message = null
+            googleSignIn.launch(MediaSignInActivity.createIntent(this))
+          },
           onNavigationClick = { if (selected != null) selected = null else finish() }
         )
       }
@@ -258,11 +278,13 @@ private fun MediaScreen(
             horizontalAlignment = Alignment.CenterHorizontally
           ) {
             Text(
-              text = "Sign in to ${section.host} first.",
+              text = "Sign in with the Google account you use for ${section.host}.",
               style = MaterialTheme.typography.bodyLarge,
-              color = MaterialTheme.colorScheme.onSurfaceVariant
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              textAlign = TextAlign.Center
             )
-            TextButton(onClick = onSignInClick) { Text("Open Media settings") }
+            Button(onClick = onSignInClick, enabled = !busy, modifier = Modifier.padding(top = 12.dp)) { Text("Sign in with Google") }
+            if (message != null) StatusText(message, Modifier.padding(top = 8.dp))
           }
         }
         selected != null -> Detail(selected, busy, message, onAdd, onSearchNow, onBackToResults)

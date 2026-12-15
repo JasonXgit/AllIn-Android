@@ -12,6 +12,8 @@ import org.json.JSONObject
 import org.json.JSONTokener
 import org.signal.core.util.logging.Log
 import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.websession.WebProfiles
+import org.thoughtcrime.securesms.websession.WebSignInActivity
 import java.io.IOException
 import java.net.URLEncoder
 import java.text.NumberFormat
@@ -156,6 +158,63 @@ object MediaApi {
   private fun JSONObject.str(name: String): String = if (isNull(name)) "" else optString(name)
 
   private fun JSONObject.int(name: String): Int? = if (has(name) && !isNull(name)) optInt(name) else null
+
+  /** The family sites' shared Google sign-in cookie (oauth2-proxy at arr.jason.ky, set for all of jason.ky). */
+  private const val SIGN_IN_COOKIE = "_library_auth"
+
+  /** The Google sign-in cookie from [MediaSignInActivity], if signed in. */
+  fun signInCookie(): String? = WebSignInActivity.cookie(MediaSection.MOVIES.baseUrl, SIGN_IN_COOKIE)
+
+  /**
+   * After "Sign in with Google": reads each site's key the way its own web page does (the signed-in page settings,
+   * initialize.json, include it), checks it and saves it. Returns an error message, or null when every site worked.
+   */
+  @WorkerThread
+  fun keysFromSignIn(): String? {
+    val cookie = signInCookie() ?: return "Sign-in didn't finish. Try again."
+    val failed = mutableListOf<String>()
+    for (section in MediaSection.entries) {
+      val key = readKey(section, cookie)
+      val problem = if (key == null) "no key" else checkKey(section, key)
+      if (key != null && problem == null) {
+        section.apiKey = key
+      } else {
+        Log.w(TAG, "Couldn't sign in to ${section.host}: $problem")
+        failed += section.host
+      }
+    }
+    return when {
+      failed.size == MediaSection.entries.size -> "Couldn't sign in. That Google account may not have access to the family media sites."
+      failed.isNotEmpty() -> "Signed in, except ${failed.joinToString(" and ")}."
+      else -> null
+    }
+  }
+
+  private fun readKey(section: MediaSection, cookie: String): String? {
+    val request = Request.Builder()
+      .url("${section.baseUrl}/initialize.json")
+      .header("Cookie", "$SIGN_IN_COOKIE=$cookie")
+      .header("Accept", "application/json")
+      .header("User-Agent", USER_AGENT)
+      .build()
+    return try {
+      client.newCall(request).execute().use { response ->
+        if (!response.isSuccessful) return null
+        Regex("\"apiKey\"\\s*:\\s*\"([A-Za-z0-9]{16,64})\"").find(response.body.string())?.groupValues?.get(1)
+      }
+    } catch (e: IOException) {
+      Log.w(TAG, "Couldn't reach ${section.host}", e)
+      null
+    }
+  }
+
+  /** Forgets every key and the Google sign-in cookie. */
+  fun signOut() {
+    MediaSection.entries.forEach { it.apiKey = "" }
+    val cookies = WebProfiles.cookieManager(null)
+    cookies.setCookie(MediaSection.MOVIES.baseUrl, "$SIGN_IN_COOKIE=; Max-Age=0; Domain=.jason.ky; Path=/")
+    cookies.flush()
+  }
 
   /** Checks a key; returns an error message, or null when it works. */
   @WorkerThread
