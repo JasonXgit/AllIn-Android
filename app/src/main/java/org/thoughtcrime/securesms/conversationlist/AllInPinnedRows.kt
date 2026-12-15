@@ -42,6 +42,7 @@ import org.thoughtcrime.securesms.allin.deals.DealsActivity
 import org.thoughtcrime.securesms.allin.deals.DealsData
 import org.thoughtcrime.securesms.allin.deals.DealsStore
 import org.thoughtcrime.securesms.allin.deals.DealsSync
+import org.thoughtcrime.securesms.allin.media.MediaActivity
 import org.thoughtcrime.securesms.fantasy.EspnApi
 import org.thoughtcrime.securesms.fantasy.EspnException
 import org.thoughtcrime.securesms.fantasy.FantasyFootballActivity
@@ -68,11 +69,21 @@ class AllInPinnedRows(private val view: ComposeView, private val owner: Lifecycl
   private var fantasySummary by mutableStateOf<String?>(null)
   private var showFantasy by mutableStateOf(false)
   private var showDeals by mutableStateOf(false)
+  private var showMedia by mutableStateOf(false)
 
   init {
     view.setContent {
       SignalTheme {
         Column {
+          if (showMedia) {
+            PinnedRow(
+              title = "Media",
+              summary = "Movies · TV Shows · Music · Books",
+              icon = R.drawable.symbol_video_24,
+              iconSize = 26,
+              onClick = { view.context.startActivity(MediaActivity.createIntent(view.context)) }
+            )
+          }
           if (showDeals) {
             val deals by DealsStore.data.collectAsState()
             val status by DealsSync.status.collectAsState()
@@ -104,7 +115,8 @@ class AllInPinnedRows(private val view: ComposeView, private val owner: Lifecycl
   fun refresh(isArchive: Boolean) {
     showFantasy = !isArchive && SignalStore.fantasy.enabled && SignalStore.fantasy.signedIn
     showDeals = !isArchive && SignalStore.deals.enabled && SignalStore.deals.signedIn
-    view.visibility = if (showFantasy || showDeals) View.VISIBLE else View.GONE
+    showMedia = !isArchive && SignalStore.media.enabled && SignalStore.media.anySignedIn
+    view.visibility = if (showFantasy || showDeals || showMedia) View.VISIBLE else View.GONE
     if (showDeals) DealsSync.requestSync()
     if (!showFantasy) return
 

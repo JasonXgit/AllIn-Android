@@ -88,6 +88,7 @@ private fun LazyListScope.allinSettingsRows() {
   allinRow("Phone texts (SMS & RCS)", org.signal.core.ui.R.drawable.symbol_chat_24) { org.thoughtcrime.securesms.googlemessages.GoogleMessagesSettingsActivity.createIntent(it) }
   allinRow("Family (Find My Device)", R.drawable.symbol_location_circle_24) { org.thoughtcrime.securesms.allin.family.FamilySettingsActivity.createIntent(it) }
   allinRow("Deals", R.drawable.symbol_tag_24) { org.thoughtcrime.securesms.allin.deals.DealsSettingsActivity.createIntent(it) }
+  allinRow("Media", R.drawable.symbol_video_24) { org.thoughtcrime.securesms.allin.media.MediaSettingsActivity.createIntent(it) }
   allinRow("Fantasy Football", R.drawable.ic_avatar_football, Modifier.size(24.dp)) { FantasySettingsActivity.createIntent(it) }
   item { Dividers.Default() }
 }

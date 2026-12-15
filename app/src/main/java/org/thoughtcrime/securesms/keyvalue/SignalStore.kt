@@ -68,6 +68,7 @@ class SignalStore(context: Application, private val store: KeyValueStore) {
   val googleMessagesValues = GoogleMessagesValues(store)
   val fantasyValues = FantasyValues(store)
   val dealsValues = DealsValues(store)
+  val mediaValues = MediaValues(store)
 
   init {
     SignalStoreChangeListeners.register(this)
@@ -123,6 +124,7 @@ class SignalStore(context: Application, private val store: KeyValueStore) {
       googleMessages.onFirstEverAppLaunch()
       fantasy.onFirstEverAppLaunch()
       deals.onFirstEverAppLaunch()
+      media.onFirstEverAppLaunch()
     }
 
     @JvmStatic
@@ -160,7 +162,8 @@ class SignalStore(context: Application, private val store: KeyValueStore) {
           googleVoice.keysToIncludeInBackup +
           googleMessages.keysToIncludeInBackup +
           fantasy.keysToIncludeInBackup +
-          deals.keysToIncludeInBackup
+          deals.keysToIncludeInBackup +
+          media.keysToIncludeInBackup
       }
 
     /**
@@ -351,6 +354,11 @@ class SignalStore(context: Application, private val store: KeyValueStore) {
     @get:JvmName("deals")
     val deals: DealsValues
       get() = instance!!.dealsValues
+
+    @JvmStatic
+    @get:JvmName("media")
+    val media: MediaValues
+      get() = instance!!.mediaValues
 
     val groupsV2AciAuthorizationCache: GroupsV2AuthorizationSignalStoreCache
       get() = GroupsV2AuthorizationSignalStoreCache.createAciCache(instance!!.store)
