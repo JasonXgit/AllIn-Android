@@ -78,9 +78,11 @@ jobs:
       if: steps.version.outputs.exists != 'true'
       # websiteProd = the APK that updates itself from GitHub; playProd = the bundle for Google Play (no self-update).
       # Two separate Gradle runs: compiling both variants in one run exhausts the runner's memory.
+      # --no-parallel: Signal 8.40 turned on org.gradle.parallel, and parallel Kotlin compiles ran the shared
+      # 4 GB Kotlin daemon out of memory on the 16 GB runner (8.40.2-allin.1 failed that way).
       run: |
-        ./gradlew --no-daemon assembleWebsiteProdRelease
-        ./gradlew --no-daemon bundlePlayProdRelease
+        ./gradlew --no-daemon --no-parallel assembleWebsiteProdRelease
+        ./gradlew --no-daemon --no-parallel bundlePlayProdRelease
 
     - name: Publish the release
       id: publish

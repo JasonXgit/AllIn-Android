@@ -15,6 +15,8 @@ class MediaValues internal constructor(store: KeyValueStore) : SignalStoreValues
     private const val MOVIES_KEY: String = "media.movies_key"
     private const val TV_KEY: String = "media.tv_key"
     private const val MUSIC_KEY: String = "media.music_key"
+    private const val ALLOWED: String = "media.allowed"
+    private const val BOOK_REQUESTS: String = "media.book_requests"
   }
 
   public override fun onFirstEverAppLaunch() = Unit
@@ -29,6 +31,12 @@ class MediaValues internal constructor(store: KeyValueStore) : SignalStoreValues
   var tvKey by stringValue(TV_KEY, "")
 
   var musicKey by stringValue(MUSIC_KEY, "")
+
+  /** The server said this Google account may use Media (checked at sign-in and when Media opens). */
+  var allowed by booleanValue(ALLOWED, false)
+
+  /** Books asked for on this device (Shelfmark has no per-person history): JSON array, newest first. */
+  var bookRequests by stringValue(BOOK_REQUESTS, "[]")
 
   val anySignedIn: Boolean
     get() = moviesKey.isNotEmpty() || tvKey.isNotEmpty() || musicKey.isNotEmpty()

@@ -2,7 +2,11 @@ package org.thoughtcrime.securesms.allin.media
 
 import android.app.Activity
 import android.content.Context
+import android.app.DownloadManager
 import android.content.Intent
+import android.net.Uri
+import android.os.Environment
+import android.widget.Toast
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Bundle
@@ -81,7 +85,9 @@ import java.io.IOException
  * AllIn: the Media screen, opened from the row pinned above the chat list. Movies, TV Shows and Music search
  * Jason's servers ([MediaApi]); tapping a result shows its synopsis and either that we have it, or buttons to put it
  * on the request list (with the server's default settings) or to add it and start looking for it right away.
- * Books isn't connected yet.
+ * Books searches LibGen through Shelfmark ([BooksApi]; English EPUBs unless changed) and the person picks the file.
+ * "Requests" (top right) lists what this person asked for, whether we got it yet, and downloads files to the phone.
+ * Media only opens for the Google accounts the server allows ([MediaApi.verifyAccess]).
  */
 class MediaActivity : BaseActivity() {
 
@@ -105,6 +111,20 @@ class MediaActivity : BaseActivity() {
   private var busy by mutableStateOf(false)
   private var message by mutableStateOf<String?>(null)
   private var signedIn by mutableStateOf(emptySet<MediaSection>())
+  private var booksSignedIn by mutableStateOf(false)
+  private var denied by mutableStateOf<String?>(null)
+
+  private var bookTerm by mutableStateOf("")
+  private var bookFormat by mutableStateOf(BooksApi.DEFAULT_FORMAT)
+  private var bookLanguage by mutableStateOf(BooksApi.DEFAULT_LANGUAGE)
+  private var bookResults by mutableStateOf<List<BookRelease>?>(null)
+  private var bookSearchedFor by mutableStateOf("")
+  private var selectedBook by mutableStateOf<BookRelease?>(null)
+
+  private var showRequests by mutableStateOf(false)
+  private var requests by mutableStateOf<List<RequestEntry>?>(null)
+  private var openRequest by mutableStateOf<RequestEntry?>(null)
+  private var requestFiles by mutableStateOf<List<RequestFile>?>(null)
 
   private val googleSignIn = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
     if (result.resultCode != Activity.RESULT_OK) return@registerForActivityResult
@@ -116,7 +136,7 @@ class MediaActivity : BaseActivity() {
         MediaApi.keysFromSignIn()
       }
       busy = false
-      signedIn = MediaSection.entries.filter { it.signedIn }.toSet()
+      refreshSignIn()
     }
   }
 
@@ -126,9 +146,28 @@ class MediaActivity : BaseActivity() {
 
     setContent {
       SignalTheme {
-        BackHandler(enabled = selected != null) {
-          selected = null
-          message = null
+        BackHandler(enabled = selected != null || selectedBook != null || showRequests) { back() }
+
+        if (denied != null) {
+          Scaffolds.Settings(title = "Media", onNavigationClick = { finish() }, navigationIcon = SignalIcons.ArrowStart.imageVector) { padding ->
+            Box(modifier = Modifier.padding(padding)) { Note(denied!!) }
+          }
+          return@SignalTheme
+        }
+
+        if (showRequests) {
+          RequestsScreen(
+            requests = requests,
+            open = openRequest,
+            files = requestFiles,
+            busy = busy,
+            message = message,
+            onRefresh = { loadRequests() },
+            onOpen = { openRequest(it) },
+            onDownload = { download(it) },
+            onBack = { back() }
+          )
+          return@SignalTheme
         }
 
         MediaScreen(
@@ -154,11 +193,28 @@ class MediaActivity : BaseActivity() {
             selected = null
             message = null
           },
+          booksSignedIn = booksSignedIn,
+          books = BooksState(bookTerm, bookFormat, bookLanguage, bookResults, bookSearchedFor, selectedBook),
+          onBookTermChange = { bookTerm = it },
+          onBookFormat = { bookFormat = it },
+          onBookLanguage = { bookLanguage = it },
+          onBookSearch = { searchBooks() },
+          onBookClick = {
+            selectedBook = it
+            message = null
+          },
+          onBookRequest = { requestBook(it) },
+          onRequestsClick = {
+            showRequests = true
+            openRequest = null
+            message = null
+            loadRequests()
+          },
           onSignInClick = {
             message = null
             googleSignIn.launch(MediaSignInActivity.createIntent(this))
           },
-          onNavigationClick = { if (selected != null) selected = null else finish() }
+          onNavigationClick = { if (selected != null || selectedBook != null) back() else finish() }
         )
       }
     }
@@ -167,7 +223,124 @@ class MediaActivity : BaseActivity() {
   override fun onResume() {
     super.onResume()
     theme.onResume(this)
-    signedIn = MediaSection.entries.filter { it.signedIn }.toSet()
+    refreshSignIn()
+    if (SignalStore.media.anySignedIn) {
+      lifecycleScope.launch {
+        val access = withContext(Dispatchers.IO) { MediaApi.verifyAccess() }
+        if (access == MediaApi.Access.DENIED) denied = MediaApi.NOT_ALLOWED
+        MediaApi.accessMessage(access)?.let { if (access != MediaApi.Access.DENIED) message = it }
+        refreshSignIn()
+      }
+    }
+  }
+
+  private fun refreshSignIn() {
+    val allowed = SignalStore.media.allowed
+    signedIn = if (allowed) MediaSection.entries.filter { it.signedIn }.toSet() else emptySet()
+    booksSignedIn = allowed && MediaApi.signInCookie() != null
+  }
+
+  private fun back() {
+    message = null
+    when {
+      showRequests && openRequest != null -> {
+        openRequest = null
+        requestFiles = null
+      }
+      showRequests -> showRequests = false
+      selectedBook != null -> selectedBook = null
+      selected != null -> selected = null
+      else -> finish()
+    }
+  }
+
+  private fun searchBooks() {
+    val term = bookTerm.trim()
+    if (term.isEmpty() || busy) return
+    busy = true
+    message = null
+    lifecycleScope.launch {
+      try {
+        bookResults = withContext(Dispatchers.IO) { BooksApi.search(term, bookFormat, bookLanguage) }
+        bookSearchedFor = term
+      } catch (e: MediaException) {
+        Log.w(TAG, "Book search failed", e)
+        message = e.message
+      } finally {
+        busy = false
+      }
+    }
+  }
+
+  private fun requestBook(release: BookRelease) {
+    if (busy) return
+    busy = true
+    message = null
+    lifecycleScope.launch {
+      message = try {
+        withContext(Dispatchers.IO) { BooksApi.request(release) }
+        "Asked for it. It usually arrives in a few minutes: see Requests."
+      } catch (e: MediaException) {
+        Log.w(TAG, "Book request failed", e)
+        e.message
+      } finally {
+        busy = false
+      }
+    }
+  }
+
+  private fun loadRequests() {
+    if (busy) return
+    busy = true
+    message = null
+    lifecycleScope.launch {
+      try {
+        requests = withContext(Dispatchers.IO) { MediaApi.myRequests() }
+      } catch (e: MediaException) {
+        Log.w(TAG, "Couldn't load requests", e)
+        message = e.message
+      } finally {
+        busy = false
+      }
+    }
+  }
+
+  private fun openRequest(entry: RequestEntry) {
+    openRequest = entry
+    requestFiles = null
+    message = null
+    lifecycleScope.launch {
+      try {
+        requestFiles = withContext(Dispatchers.IO) { MediaApi.files(entry) }
+      } catch (e: MediaException) {
+        message = e.message
+        requestFiles = emptyList()
+      }
+    }
+  }
+
+  /** Hands the file to Android's download manager (keeps going in the background, shows progress, lands in Downloads). */
+  private fun download(file: RequestFile) {
+    val cookie = BooksApi.cookieHeader()
+    if (cookie == null) {
+      message = "Sign in with Google again first."
+      return
+    }
+    val name = file.name.substringAfterLast('/').replace(Regex("""[\\/:*?"<>|]"""), "_").ifBlank { "download" }
+    try {
+      val request = DownloadManager.Request(Uri.parse(file.url))
+        .addRequestHeader("Cookie", cookie)
+        .addRequestHeader("User-Agent", "OhanaMessenger/1.0")
+        .setTitle(name)
+        .setDescription("Ohana Messenger")
+        .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+        .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name)
+      (getSystemService(DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
+      Toast.makeText(this, "Downloading $name to Downloads", Toast.LENGTH_SHORT).show()
+    } catch (e: Exception) {
+      Log.w(TAG, "Couldn't start the download", e)
+      message = "Couldn't start the download."
+    }
   }
 
   private fun search() {
@@ -243,6 +416,15 @@ private fun MediaScreen(
   onAdd: (MediaItem, Boolean) -> Unit,
   onSearchNow: (MediaItem) -> Unit,
   onBackToResults: () -> Unit,
+  booksSignedIn: Boolean,
+  books: BooksState,
+  onBookTermChange: (String) -> Unit,
+  onBookFormat: (String) -> Unit,
+  onBookLanguage: (String) -> Unit,
+  onBookSearch: () -> Unit,
+  onBookClick: (BookRelease) -> Unit,
+  onBookRequest: (BookRelease) -> Unit,
+  onRequestsClick: () -> Unit,
   onSignInClick: () -> Unit,
   onNavigationClick: () -> Unit
 ) {
@@ -256,6 +438,16 @@ private fun MediaScreen(
         .fillMaxSize()
         .padding(paddingValues)
     ) {
+      if (signedIn.isNotEmpty() || booksSignedIn) {
+        Row(
+          modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+          horizontalArrangement = Arrangement.End
+        ) {
+          OutlinedButton(onClick = onRequestsClick) { Text("Requests") }
+        }
+      }
       Row(
         modifier = Modifier
           .horizontalScroll(rememberScrollState())
@@ -269,24 +461,14 @@ private fun MediaScreen(
       }
 
       when {
-        section == null -> Note("Books are coming soon.")
-        section !in signedIn -> {
-          Column(
-            modifier = Modifier
-              .fillMaxWidth()
-              .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-          ) {
-            Text(
-              text = "Sign in with the Google account you use for ${section.host}.",
-              style = MaterialTheme.typography.bodyLarge,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-              textAlign = TextAlign.Center
-            )
-            Button(onClick = onSignInClick, enabled = !busy, modifier = Modifier.padding(top = 12.dp)) { Text("Sign in with Google") }
-            if (message != null) StatusText(message, Modifier.padding(top = 8.dp))
-          }
+        section == null && !booksSignedIn -> SignInPrompt(BooksApi.HOST, busy, message, onSignInClick)
+        section == null && books.selected != null -> BookDetail(books.selected, busy, message, onBookRequest, onBackToResults = onNavigationClick)
+        section == null -> {
+          BookSearchBar(books, busy, onBookTermChange, onBookFormat, onBookLanguage, onBookSearch)
+          if (message != null) StatusText(message, Modifier.padding(horizontal = 16.dp))
+          BookResults(books.results, books.searchedFor, onBookClick)
         }
+        section !in signedIn -> SignInPrompt(section.host, busy, message, onSignInClick)
         selected != null -> Detail(selected, busy, message, onAdd, onSearchNow, onBackToResults)
         else -> {
           SearchBar(section, term, busy, onTermChange, onSearch)
@@ -548,6 +730,299 @@ private object Posters {
       }
     } catch (e: IOException) {
       null
+    }
+  }
+}
+
+/** What the Books tab shows. */
+private data class BooksState(
+  val term: String,
+  val format: String,
+  val language: String,
+  val results: List<BookRelease>?,
+  val searchedFor: String,
+  val selected: BookRelease?
+)
+
+@Composable
+private fun SignInPrompt(host: String, busy: Boolean, message: String?, onSignInClick: () -> Unit) {
+  Column(
+    modifier = Modifier
+      .fillMaxWidth()
+      .padding(24.dp),
+    horizontalAlignment = Alignment.CenterHorizontally
+  ) {
+    Text(
+      text = "Sign in with the Google account you use for $host.",
+      style = MaterialTheme.typography.bodyLarge,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      textAlign = TextAlign.Center
+    )
+    Button(onClick = onSignInClick, enabled = !busy, modifier = Modifier.padding(top = 12.dp)) { Text("Sign in with Google") }
+    if (message != null) StatusText(message, Modifier.padding(top = 8.dp))
+  }
+}
+
+@Composable
+private fun BookSearchBar(
+  books: BooksState,
+  busy: Boolean,
+  onTermChange: (String) -> Unit,
+  onFormat: (String) -> Unit,
+  onLanguage: (String) -> Unit,
+  onSearch: () -> Unit
+) {
+  val focus = LocalFocusManager.current
+  val submit = {
+    focus.clearFocus()
+    onSearch()
+  }
+  Column {
+    Row(
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(horizontal = 16.dp, vertical = 8.dp),
+      verticalAlignment = Alignment.CenterVertically
+    ) {
+      OutlinedTextField(
+        value = books.term,
+        onValueChange = onTermChange,
+        singleLine = true,
+        placeholder = { Text("Search for a book or author") },
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { submit() }),
+        shape = RoundedCornerShape(24.dp),
+        modifier = Modifier.weight(1f)
+      )
+      Spacer(modifier = Modifier.width(8.dp))
+      if (busy) {
+        CircularProgressIndicator(modifier = Modifier.size(32.dp), strokeWidth = 3.dp)
+      } else {
+        Button(onClick = submit, enabled = books.term.isNotBlank()) { Text("Search") }
+      }
+    }
+    Row(
+      modifier = Modifier
+        .horizontalScroll(rememberScrollState())
+        .padding(horizontal = 16.dp),
+      horizontalArrangement = Arrangement.spacedBy(6.dp),
+      verticalAlignment = Alignment.CenterVertically
+    ) {
+      BooksApi.FORMATS.forEach { f ->
+        FilterChip(selected = books.format == f, onClick = { onFormat(f) }, label = { Text(f.uppercase()) })
+      }
+    }
+    Row(
+      modifier = Modifier
+        .horizontalScroll(rememberScrollState())
+        .padding(horizontal = 16.dp),
+      horizontalArrangement = Arrangement.spacedBy(6.dp),
+      verticalAlignment = Alignment.CenterVertically
+    ) {
+      BooksApi.LANGUAGES.forEach { (code, label) ->
+        FilterChip(selected = books.language == code, onClick = { onLanguage(code) }, label = { Text(label) })
+      }
+    }
+    Text(
+      text = "Searching LibGen through ${BooksApi.HOST}",
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+    )
+  }
+}
+
+private fun bookLine(book: BookRelease): String =
+  listOf(book.format.uppercase(), book.size, book.language.uppercase()).filter { it.isNotBlank() }.joinToString(" · ")
+
+@Composable
+private fun BookResults(results: List<BookRelease>?, searchedFor: String, onClick: (BookRelease) -> Unit) {
+  if (results == null) return
+  if (results.isEmpty()) {
+    Note("Nothing found for “$searchedFor”. Try another format or language.")
+    return
+  }
+  LazyColumn(modifier = Modifier.fillMaxSize()) {
+    items(results, key = { it.sourceId }) { book ->
+      Column(
+        modifier = Modifier
+          .fillMaxWidth()
+          .clickable { onClick(book) }
+          .padding(horizontal = 16.dp, vertical = 10.dp)
+      ) {
+        Text(book.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        if (book.author.isNotBlank()) {
+          Text(book.author, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Text(bookLine(book), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+      }
+      Dividers.Default()
+    }
+  }
+}
+
+@Composable
+private fun BookDetail(book: BookRelease, busy: Boolean, message: String?, onRequest: (BookRelease) -> Unit, onBackToResults: () -> Unit) {
+  Column(
+    modifier = Modifier
+      .fillMaxSize()
+      .verticalScroll(rememberScrollState())
+      .padding(horizontal = 16.dp)
+  ) {
+    TextButton(onClick = onBackToResults) { Text("‹ Back to results") }
+    Text(book.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+    if (book.author.isNotBlank()) Text(book.author, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 4.dp))
+    Text(bookLine(book), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+    Row(modifier = Modifier.padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      Button(onClick = { onRequest(book) }, enabled = !busy) { Text("Get this one") }
+      if (busy) CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 3.dp)
+    }
+    if (message != null) StatusText(message, Modifier.padding(top = 8.dp))
+    Text(
+      text = "It goes into the family book library, and shows up under My requests, where you can download it to this phone.",
+      style = MaterialTheme.typography.bodyMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      modifier = Modifier.padding(top = 16.dp, bottom = 32.dp)
+    )
+  }
+}
+
+@Composable
+private fun RequestBadge(state: RequestState) {
+  val (text, color) = when (state) {
+    RequestState.GOT -> "Got it" to Color(0xFF34A853)
+    RequestState.SOME -> "Some of it" to Color(0xFFF9A825)
+    RequestState.GETTING -> "Still getting" to Color(0xFFF9A825)
+    RequestState.FAILED -> "Problem" to Color(0xFFD93025)
+  }
+  Text(
+    text = text,
+    style = MaterialTheme.typography.labelMedium,
+    fontWeight = FontWeight.SemiBold,
+    color = color,
+    modifier = Modifier
+      .background(color.copy(alpha = 0.18f), RoundedCornerShape(8.dp))
+      .padding(horizontal = 8.dp, vertical = 2.dp)
+  )
+}
+
+private fun kindLabel(entry: RequestEntry): String = when (entry.section) {
+  MediaSection.MOVIES -> "Movie"
+  MediaSection.TV -> "TV show"
+  MediaSection.MUSIC -> "Music"
+  null -> "Book"
+}
+
+@Composable
+private fun RequestsScreen(
+  requests: List<RequestEntry>?,
+  open: RequestEntry?,
+  files: List<RequestFile>?,
+  busy: Boolean,
+  message: String?,
+  onRefresh: () -> Unit,
+  onOpen: (RequestEntry) -> Unit,
+  onDownload: (RequestFile) -> Unit,
+  onBack: () -> Unit
+) {
+  Scaffolds.Settings(
+    title = if (open == null) "My requests" else open.title,
+    onNavigationClick = onBack,
+    navigationIcon = SignalIcons.ArrowStart.imageVector
+  ) { paddingValues ->
+    Column(
+      modifier = Modifier
+        .fillMaxSize()
+        .padding(paddingValues)
+    ) {
+      if (open == null) {
+        Row(
+          modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+          verticalAlignment = Alignment.CenterVertically
+        ) {
+          Text(
+            text = "Movies, shows and music you asked for in Ohana Messenger, and books asked for on this phone.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f)
+          )
+          if (busy) {
+            CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 3.dp)
+          } else {
+            TextButton(onClick = onRefresh) { Text("Refresh") }
+          }
+        }
+        if (message != null) StatusText(message, Modifier.padding(horizontal = 16.dp))
+        when {
+          requests == null -> Unit
+          requests.isEmpty() -> Note("Nothing requested yet. Search in Movies, TV Shows, Music or Books and ask for something.")
+          else -> LazyColumn(modifier = Modifier.fillMaxSize()) {
+            items(requests, key = { it.key }) { entry ->
+              Row(
+                modifier = Modifier
+                  .fillMaxWidth()
+                  .clickable { onOpen(entry) }
+                  .padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+              ) {
+                Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                  Text(
+                    text = entry.title + (entry.year?.let { " ($it)" } ?: ""),
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                  )
+                  Text(
+                    text = kindLabel(entry) + " · " + entry.statusText,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                  )
+                }
+                RequestBadge(entry.state)
+              }
+              Dividers.Default()
+            }
+          }
+        }
+      } else {
+        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+          Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(kindLabel(open) + " · " + open.statusText, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            RequestBadge(open.state)
+          }
+          if (message != null) StatusText(message, Modifier.padding(top = 8.dp))
+        }
+        when {
+          files == null -> Box(modifier = Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(modifier = Modifier.size(32.dp), strokeWidth = 3.dp)
+          }
+          files.isEmpty() -> Note(if (open.state == RequestState.GOT) "No files to download." else "Nothing to download yet. Check back once it's in.")
+          else -> LazyColumn(modifier = Modifier.fillMaxSize()) {
+            items(files, key = { it.url }) { file ->
+              Row(
+                modifier = Modifier
+                  .fillMaxWidth()
+                  .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+              ) {
+                Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                  Text(file.name.substringAfterLast('/'), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                  if (file.size.isNotBlank()) {
+                    Text(file.size, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                  }
+                }
+                OutlinedButton(onClick = { onDownload(file) }) { Text("Download") }
+              }
+              Dividers.Default()
+            }
+          }
+        }
+      }
     }
   }
 }

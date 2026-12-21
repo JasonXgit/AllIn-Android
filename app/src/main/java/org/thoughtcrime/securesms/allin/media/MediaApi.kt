@@ -166,12 +166,78 @@ object MediaApi {
   fun signInCookie(): String? = WebSignInActivity.cookie(MediaSection.MOVIES.baseUrl, SIGN_IN_COOKIE)
 
   /**
+   * Media is only for the Google accounts the server allows (the "ohana_media" flag in the gate's access.json).
+   * 200 = allowed, 403 = not; a redirect or 401 = the Google sign-in ran out.
+   */
+  private const val ACCESS_URL = "https://my.jason.ky/app/media-access"
+  const val NOT_ALLOWED = "Media isn't turned on for this Google account."
+  private const val SIGN_IN_AGAIN = "Sign in with Google again to use Media."
+
+  enum class Access { ALLOWED, DENIED, SIGN_IN, OFFLINE }
+
+  @WorkerThread
+  private fun serverAccess(cookie: String?): Access {
+    if (cookie == null) return Access.SIGN_IN
+    val request = Request.Builder()
+      .url(ACCESS_URL)
+      .header("Cookie", "$SIGN_IN_COOKIE=$cookie")
+      .header("Accept", "application/json")
+      .header("User-Agent", USER_AGENT)
+      .build()
+    return try {
+      client.newCall(request).execute().use { response ->
+        when (response.code) {
+          200 -> Access.ALLOWED
+          403 -> Access.DENIED
+          else -> if (response.isRedirect || response.code == 401) Access.SIGN_IN else Access.OFFLINE
+        }
+      }
+    } catch (e: IOException) {
+      Log.w(TAG, "Couldn't check Media access")
+      Access.OFFLINE
+    }
+  }
+
+  /**
+   * Checks the account again (when Media opens, and for sign-ins made before the check existed). Anything but
+   * "allowed" signs out of Media, except that an account allowed before stays allowed while the server can't be reached.
+   */
+  @WorkerThread
+  fun verifyAccess(): Access {
+    val access = serverAccess(signInCookie())
+    when (access) {
+      Access.ALLOWED -> SignalStore.media.allowed = true
+      Access.DENIED, Access.SIGN_IN -> signOut()
+      Access.OFFLINE -> Unit
+    }
+    return if (access == Access.OFFLINE && !SignalStore.media.allowed) Access.SIGN_IN else access
+  }
+
+  fun accessMessage(access: Access): String? = when (access) {
+    Access.ALLOWED, Access.OFFLINE -> null
+    Access.DENIED -> NOT_ALLOWED
+    Access.SIGN_IN -> SIGN_IN_AGAIN
+  }
+
+  /**
    * After "Sign in with Google": reads each site's key the way its own web page does (the signed-in page settings,
    * initialize.json, include it), checks it and saves it. Returns an error message, or null when every site worked.
    */
   @WorkerThread
   fun keysFromSignIn(): String? {
     val cookie = signInCookie() ?: return "Sign-in didn't finish. Try again."
+    when (serverAccess(cookie)) {
+      Access.ALLOWED -> SignalStore.media.allowed = true
+      Access.DENIED -> {
+        signOut()
+        return NOT_ALLOWED
+      }
+      Access.SIGN_IN -> {
+        signOut()
+        return "Sign-in didn't finish. Try again."
+      }
+      Access.OFFLINE -> return "Can't reach my.jason.ky. Check the internet connection."
+    }
     val failed = mutableListOf<String>()
     for (section in MediaSection.entries) {
       val key = readKey(section, cookie)
@@ -211,6 +277,7 @@ object MediaApi {
   /** Forgets every key and the Google sign-in cookie. */
   fun signOut() {
     MediaSection.entries.forEach { it.apiKey = "" }
+    SignalStore.media.allowed = false
     val cookies = WebProfiles.cookieManager(null)
     cookies.setCookie(MediaSection.MOVIES.baseUrl, "$SIGN_IN_COOKIE=; Max-Age=0; Domain=.jason.ky; Path=/")
     cookies.flush()
@@ -460,6 +527,49 @@ object MediaApi {
     call(section, section.apiKey, "POST", "/command", body)
   }
 
+  /**
+   * Marks [item] on its server with a "req-<phone digits>" tag for this account, so the family's media-notify
+   * service (server-mini) can send a Signal message from Jarvis when it lands in the library. Movies and shows
+   * carry the tag themselves; for music it goes on the artist (Lidarr tags only artists). Never fails the request:
+   * a tag that can't be set only means no message later.
+   */
+  private fun tagRequester(item: MediaItem, added: JSONObject? = null) {
+    val digits = try {
+      SignalStore.account.e164.orEmpty().filter { it.isDigit() }
+    } catch (e: Exception) {
+      ""
+    }
+    if (digits.length < 8) return
+    val section = item.section
+    val raw = added ?: item.raw
+    val (path, idsField, id) = when (item.type) {
+      MediaType.MOVIE -> Triple("/movie/editor", "movieIds", item.libraryId ?: libraryId(raw))
+      MediaType.SERIES -> Triple("/series/editor", "seriesIds", item.libraryId ?: libraryId(raw))
+      MediaType.ARTIST -> Triple("/artist/editor", "artistIds", item.libraryId ?: libraryId(raw))
+      MediaType.ALBUM -> Triple(
+        "/artist/editor",
+        "artistIds",
+        raw.int("artistId")?.takeIf { it > 0 } ?: item.raw.int("artistId")?.takeIf { it > 0 } ?: raw.optJSONObject("artist")?.let(::libraryId)
+      )
+    }
+    if (id == null) return
+    try {
+      val label = "req-$digits"
+      val tagId = get(section, "/tag").objects().firstOrNull { it.str("label") == label }?.int("id")
+        ?: (call(section, section.apiKey, "POST", "/tag", JSONObject().put("label", label)) as? JSONObject)?.int("id")
+        ?: return
+      call(
+        section,
+        section.apiKey,
+        "PUT",
+        path,
+        JSONObject().put(idsField, JSONArray().put(id)).put("tags", JSONArray().put(tagId)).put("applyTags", "add")
+      )
+    } catch (e: MediaException) {
+      Log.w(TAG, "Couldn't tag the request for ${section.host}")
+    }
+  }
+
   /** Adds [item] with the default settings; with [searchNow] the server also starts looking for it. */
   @WorkerThread
   @Throws(MediaException::class)
@@ -472,6 +582,7 @@ object MediaApi {
       if (item.type == MediaType.ALBUM && item.state == MediaState.NONE) {
         call(section, section.apiKey, "PUT", "/album/monitor", JSONObject().put("albumIds", JSONArray().put(item.libraryId)).put("monitored", true))
       }
+      tagRequester(item)
       if (searchNow) searchExisting(item)
       return details(item)
     }
@@ -541,6 +652,7 @@ object MediaApi {
 
     val added = call(section, section.apiKey, "POST", path, body) as? JSONObject
     val next = item.copy(libraryId = added?.let(::libraryId), state = MediaState.WANTED, stateText = defaultText(MediaState.WANTED))
+    tagRequester(next, added)
     return try {
       details(next)
     } catch (e: MediaException) {
@@ -566,7 +678,194 @@ object MediaApi {
     if (item.libraryId == null || (item.type == MediaType.ALBUM && item.state == MediaState.NONE)) {
       return add(item, searchNow = true)
     }
+    tagRequester(item)
     searchExisting(item)
     return details(item)
   }
+
+  // ---------- Requests: what this person asked for ----------
+
+  /** Movie and episode files are served read-only by the gated file host, at their path on the server. */
+  private const val FILES_URL = "https://files.jason.ky"
+
+  private fun myDigits(): String = try {
+    SignalStore.account.e164.orEmpty().filter { it.isDigit() }
+  } catch (e: Exception) {
+    ""
+  }
+
+  fun fileUrl(serverPath: String): String =
+    FILES_URL + serverPath.split('/').joinToString("/") { if (it.isEmpty()) it else URLEncoder.encode(it, "UTF-8").replace("+", "%20") }
+
+  private fun sizeText(bytes: Long): String = when {
+    bytes >= 1L shl 30 -> String.format(Locale.US, "%.1f GB", bytes / (1L shl 30).toDouble())
+    bytes >= 1L shl 20 -> String.format(Locale.US, "%.0f MB", bytes / (1L shl 20).toDouble())
+    else -> String.format(Locale.US, "%.0f kB", bytes / 1024.0)
+  }
+
+  /** Download progress per library id ("movieId", "seriesId", "artistId") from the server's download queue. */
+  private fun queueProgress(section: MediaSection, idField: String): Map<Int, Int> {
+    val records = (get(section, "/queue?pageSize=500") as? JSONObject)?.optJSONArray("records") ?: return emptyMap()
+    val result = mutableMapOf<Int, Pair<Long, Long>>()
+    for (i in 0 until records.length()) {
+      val r = records.optJSONObject(i) ?: continue
+      val id = r.int(idField) ?: continue
+      val size = r.optDouble("size", 0.0).toLong()
+      val left = r.optDouble("sizeleft", 0.0).toLong()
+      val (s0, l0) = result[id] ?: (0L to 0L)
+      result[id] = (s0 + size) to (l0 + left)
+    }
+    return result.mapValues { (_, v) -> if (v.first > 0) (100 * (v.first - v.second) / v.first).toInt() else 0 }
+  }
+
+  private fun sectionRequests(section: MediaSection, digits: String): List<RequestEntry> {
+    if (!section.signedIn) return emptyList()
+    val tag = get(section, "/tag").objects().firstOrNull { it.str("label") == "req-$digits" } ?: return emptyList()
+    val detail = get(section, "/tag/detail/${tag.int("id")}") as? JSONObject ?: return emptyList()
+    val (idsField, path, queueField) = when (section) {
+      MediaSection.MOVIES -> Triple("movieIds", "/movie/", "movieId")
+      MediaSection.TV -> Triple("seriesIds", "/series/", "seriesId")
+      MediaSection.MUSIC -> Triple("artistIds", "/artist/", "artistId")
+    }
+    val ids = detail.optJSONArray(idsField) ?: return emptyList()
+    val progress = try {
+      queueProgress(section, queueField)
+    } catch (e: MediaException) {
+      emptyMap()
+    }
+    return (0 until ids.length()).mapNotNull { index ->
+      val id = ids.optInt(index)
+      val raw = try {
+        get(section, "$path$id") as? JSONObject
+      } catch (e: MediaException) {
+        null
+      } ?: return@mapNotNull null
+      val item = parse(
+        when (section) {
+          MediaSection.MOVIES -> MediaType.MOVIE
+          MediaSection.TV -> MediaType.SERIES
+          MediaSection.MUSIC -> MediaType.ARTIST
+        },
+        raw
+      )
+      val downloading = progress[id]
+      val state = when {
+        item.state == MediaState.HAVE -> RequestState.GOT
+        item.state == MediaState.PARTIAL -> RequestState.SOME
+        else -> RequestState.GETTING
+      }
+      val status = when {
+        downloading != null && state != RequestState.GOT -> "Downloading now ($downloading%)" + if (state == RequestState.SOME) " · " + item.stateText else ""
+        state == RequestState.GOT -> if (section == MediaSection.MOVIES) "Got it" else item.stateText.replace("We have", "Got")
+        state == RequestState.SOME -> item.stateText.replace("We have", "Got") + ", still getting the rest"
+        else -> "Still getting it (looking for a copy)"
+      }
+      RequestEntry(
+        key = "${section.name}:$id",
+        section = section,
+        libraryId = id,
+        title = item.title,
+        year = item.year,
+        posterUrl = item.posterUrl,
+        state = state,
+        statusText = status,
+        addedAt = raw.str("added"),
+        book = null
+      )
+    }
+  }
+
+  /** Everything this account asked for: movies, shows and music (tagged on the servers) and this device's books. */
+  @WorkerThread
+  @Throws(MediaException::class)
+  fun myRequests(): List<RequestEntry> {
+    val digits = myDigits()
+    val result = mutableListOf<RequestEntry>()
+    var failure: MediaException? = null
+    if (digits.length >= 8) {
+      for (section in MediaSection.entries) {
+        try {
+          result += sectionRequests(section, digits)
+        } catch (e: MediaException) {
+          failure = e
+        }
+      }
+    }
+    val books = BooksApi.requests()
+    if (books.isNotEmpty()) {
+      val statuses = try {
+        BooksApi.statuses()
+      } catch (e: MediaException) {
+        failure = e
+        null
+      }
+      books.forEach { book ->
+        val st = statuses?.get(book.id)
+        val (state, text) = when (st?.state) {
+          "complete" -> RequestState.GOT to "Got it"
+          "error" -> RequestState.FAILED to ("Couldn't get it" + (st?.message.orEmpty().takeIf { it.isNotBlank() && it != "Error" }?.let { ": $it" } ?: ""))
+          "cancelled" -> RequestState.FAILED to "Cancelled"
+          "downloading" -> RequestState.GETTING to "Downloading now" + (st?.progress?.let { " ($it%)" } ?: "")
+          null -> if (statuses == null) RequestState.GETTING to "Can't check right now" else RequestState.GOT to "Got it"
+          else -> RequestState.GETTING to "Still getting it"
+        }
+        result += RequestEntry(
+          key = "BOOK:${book.id}",
+          section = null,
+          libraryId = null,
+          title = book.title,
+          year = null,
+          posterUrl = null,
+          state = state,
+          statusText = text + (if (book.author.isNotBlank()) " · ${book.author}" else ""),
+          addedAt = java.time.Instant.ofEpochMilli(book.requestedAt).toString(),
+          book = book
+        )
+      }
+    }
+    if (result.isEmpty() && failure != null) throw failure!!
+    return result.sortedByDescending { it.addedAt }
+  }
+
+  /** The files of a request that are ready, for downloading to the phone. */
+  @WorkerThread
+  @Throws(MediaException::class)
+  fun files(entry: RequestEntry): List<RequestFile> {
+    entry.book?.let { book ->
+      return if (entry.state == RequestState.GOT) listOf(RequestFile(BooksApi.fileName(book), BooksApi.fileUrl(book.id), "", true)) else emptyList()
+    }
+    val section = entry.section ?: return emptyList()
+    val id = entry.libraryId ?: return emptyList()
+    val files: List<JSONObject> = when (section) {
+      MediaSection.MOVIES -> listOfNotNull((get(section, "/movie/$id") as? JSONObject)?.optJSONObject("movieFile"))
+      MediaSection.TV -> get(section, "/episodefile?seriesId=$id").objects().sortedBy { it.str("relativePath") }
+      MediaSection.MUSIC -> get(section, "/trackfile?artistId=$id").objects().sortedBy { it.str("path") }
+    }
+    return files.mapNotNull { f ->
+      val path = f.str("path").ifBlank { return@mapNotNull null }
+      val size = f.optDouble("size", 0.0).toLong()
+      val label = f.str("relativePath").ifBlank { path.substringAfterLast('/') }
+      RequestFile(label, fileUrl(path), if (size > 0) sizeText(size) else "", false)
+    }
+  }
 }
+
+enum class RequestState { GOT, SOME, GETTING, FAILED }
+
+/** One thing this person asked for. [section] is null for a book. */
+data class RequestEntry(
+  val key: String,
+  val section: MediaSection?,
+  val libraryId: Int?,
+  val title: String,
+  val year: Int?,
+  val posterUrl: String?,
+  val state: RequestState,
+  val statusText: String,
+  /** ISO time, for newest first. */
+  val addedAt: String,
+  val book: BookRequest?
+)
+
+/** A downloadable file; [fromBooks] = served by Shelfmark rather than the file host. */
+data class RequestFile(val name: String, val url: String, val size: String, val fromBooks: Boolean)

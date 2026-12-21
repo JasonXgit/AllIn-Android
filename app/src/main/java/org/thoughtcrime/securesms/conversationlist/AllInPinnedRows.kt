@@ -43,6 +43,7 @@ import org.thoughtcrime.securesms.allin.deals.DealsData
 import org.thoughtcrime.securesms.allin.deals.DealsStore
 import org.thoughtcrime.securesms.allin.deals.DealsSync
 import org.thoughtcrime.securesms.allin.media.MediaActivity
+import org.thoughtcrime.securesms.allin.media.MediaApi
 import org.thoughtcrime.securesms.fantasy.EspnApi
 import org.thoughtcrime.securesms.fantasy.EspnException
 import org.thoughtcrime.securesms.fantasy.FantasyFootballActivity
@@ -115,8 +116,16 @@ class AllInPinnedRows(private val view: ComposeView, private val owner: Lifecycl
   fun refresh(isArchive: Boolean) {
     showFantasy = !isArchive && SignalStore.fantasy.enabled && SignalStore.fantasy.signedIn
     showDeals = !isArchive && SignalStore.deals.enabled && SignalStore.deals.signedIn
-    showMedia = !isArchive && SignalStore.media.enabled && SignalStore.media.anySignedIn
+    showMedia = !isArchive && SignalStore.media.enabled && SignalStore.media.anySignedIn && SignalStore.media.allowed
     view.visibility = if (showFantasy || showDeals || showMedia) View.VISIBLE else View.GONE
+    if (!isArchive && SignalStore.media.enabled && SignalStore.media.anySignedIn && !SignalStore.media.allowed) {
+      // Signed in before the Media access check existed: ask the server once, then show the row if allowed.
+      owner.lifecycleScope.launch {
+        withContext(Dispatchers.IO) { MediaApi.verifyAccess() }
+        showMedia = SignalStore.media.enabled && SignalStore.media.anySignedIn && SignalStore.media.allowed
+        view.visibility = if (showFantasy || showDeals || showMedia) View.VISIBLE else View.GONE
+      }
+    }
     if (showDeals) DealsSync.requestSync()
     if (!showFantasy) return
 
