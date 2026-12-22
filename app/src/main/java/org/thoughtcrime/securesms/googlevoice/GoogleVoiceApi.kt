@@ -2,7 +2,9 @@ package org.thoughtcrime.securesms.googlevoice
 
 import android.util.Base64
 import android.webkit.CookieManager
+import androidx.annotation.VisibleForTesting
 import androidx.annotation.WorkerThread
+import com.squareup.wire.ProtoAdapter
 import okhttp3.FormBody
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -80,7 +82,7 @@ object GoogleVoiceApi {
   @Throws(GoogleVoiceException::class)
   fun listThreads(paginationToken: String? = null): RespListThreads {
     val body = pblite(ThreadFolder.ALL_THREADS.value, 20, 15, paginationToken, null, pblite(null, 1, 1))
-    return RespListThreads.ADAPTER.decode(post("api2thread/list", body))
+    return decode("api2thread/list", RespListThreads.ADAPTER, post("api2thread/list", body))
   }
 
   /** Loads one conversation with up to [messageCount] of its messages. */
@@ -88,7 +90,7 @@ object GoogleVoiceApi {
   @Throws(GoogleVoiceException::class)
   fun getThread(threadId: String, messageCount: Int = 100, paginationToken: String? = null): Thread? {
     val body = pblite(threadId, messageCount, paginationToken, pblite(null, 1, 1))
-    return RespGetThread.ADAPTER.decode(post("api2thread/get", body)).thread
+    return decode("api2thread/get", RespGetThread.ADAPTER, post("api2thread/get", body)).thread
   }
 
   /**
@@ -103,7 +105,7 @@ object GoogleVoiceApi {
     val media = photo?.let { pblite(MEDIA_TYPE_JPEG, it) }
     val to = recipients.takeIf { it.isNotEmpty() }?.let { PbLite(JSONArray(it).toString()) }
     val body = pblite(null, null, null, null, text, threadId, to, null, pblite(transactionId), media, pblite(trackingData))
-    return RespSendSMS.ADAPTER.decode(post("api2thread/sendsms", body))
+    return decode("api2thread/sendsms", RespSendSMS.ADAPTER, post("api2thread/sendsms", body))
   }
 
   /** Marks a conversation as read, here and in Google's own apps. */
@@ -289,6 +291,17 @@ object GoogleVoiceApi {
       .header("Sec-Fetch-Dest", "empty")
   }
 
+  /** Reads an answer. One that can't be read is a [GoogleVoiceException] like any other failure, so it can't end the app. */
+  @VisibleForTesting
+  @Throws(GoogleVoiceException::class)
+  internal fun <T> decode(endpoint: String, adapter: ProtoAdapter<T>, bytes: ByteArray): T {
+    return try {
+      adapter.decode(bytes)
+    } catch (e: Exception) {
+      throw GoogleVoiceException.Failed("$endpoint sent an unreadable answer: ${e.javaClass.simpleName}", e)
+    }
+  }
+
   /** Sends [body] as a POST, or a GET when it's null. */
   private fun execute(endpoint: String, body: PbLite?, configure: Request.Builder.() -> Unit): ByteArray {
     val request = signedInRequest()
@@ -300,7 +313,11 @@ object GoogleVoiceApi {
       val bytes = response.body.bytes()
       val safetyType = response.header("X-Goog-Safety-Content-Type")
       if (safetyType?.startsWith(CONTENT_TYPE_PROTOBUF) == true && response.header("Content-Type")?.startsWith("text/plain") == true) {
-        Base64.decode(bytes, Base64.DEFAULT)
+        try {
+          Base64.decode(bytes, Base64.DEFAULT)
+        } catch (e: IllegalArgumentException) {
+          throw GoogleVoiceException.Failed("$endpoint sent an unreadable answer", e)
+        }
       } else {
         bytes
       }

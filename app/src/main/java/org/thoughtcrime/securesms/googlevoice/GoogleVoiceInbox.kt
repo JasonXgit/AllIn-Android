@@ -70,7 +70,8 @@ object GoogleVoiceInbox {
         .sortedByDescending { it.dateMs }
       update(summaries)
       threads
-    } catch (e: GoogleVoiceException) {
+    } catch (e: Exception) {
+      // Not only GoogleVoiceException: this runs in the background, where anything uncaught would close the app.
       Log.w(TAG, "Refresh failed", e)
       null
     }

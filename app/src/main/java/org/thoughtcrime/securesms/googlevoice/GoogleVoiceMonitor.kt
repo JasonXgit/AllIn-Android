@@ -1,5 +1,6 @@
 package org.thoughtcrime.securesms.googlevoice
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -74,7 +75,13 @@ object GoogleVoiceMonitor {
     while (true) {
       val threads = GoogleVoiceInbox.refresh()
       if (threads != null) {
-        GoogleVoiceNotifications.onThreads(threads)
+        try {
+          GoogleVoiceNotifications.onThreads(threads)
+        } catch (e: CancellationException) {
+          throw e
+        } catch (e: Exception) {
+          Log.w(TAG, "Couldn't notify", e)
+        }
       }
       withTimeoutOrNull(if (live) LIVE_CHECK_MS else FALLBACK_CHECK_MS) { checkRequests.receive() }
     }
@@ -113,7 +120,9 @@ object GoogleVoiceMonitor {
         live = false
         status = "Signed out by Google. Sign in again."
         delay(MAX_BACKOFF_MS)
-      } catch (e: GoogleVoiceException.Failed) {
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Exception) {
         failures++
         Log.w(TAG, "Realtime channel failed ($failures in a row)", e)
         live = false

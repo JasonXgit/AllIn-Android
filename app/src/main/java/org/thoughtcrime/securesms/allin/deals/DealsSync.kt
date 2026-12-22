@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -139,6 +140,12 @@ object DealsSync {
       } catch (e: DealsException) {
         Log.w(TAG, "Deal Reader sync failed", e)
         Status.Failed(e.message ?: "Sync failed")
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Exception) {
+        // This runs in the background, where anything uncaught would close the app (and again at the next start).
+        Log.w(TAG, "Deal Reader sync failed unexpectedly", e)
+        Status.Failed("Sync failed")
       }
 
       if (_status.value == Status.Idle) {
