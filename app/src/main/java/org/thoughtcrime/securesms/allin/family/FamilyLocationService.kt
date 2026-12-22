@@ -11,6 +11,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.hardware.Sensor
+import android.hardware.SensorManager
+import android.hardware.TriggerEvent
+import android.hardware.TriggerEventListener
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
@@ -18,6 +22,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
@@ -45,8 +50,10 @@ object FamilyPermissions {
 
 /**
  * AllIn: reports this phone's location to the family controller while Family is on: about every 2 minutes while
- * moving, every 15 minutes while still, and immediately on a "locate" command. Runs as a location foreground
- * service (Android only allows frequent background location that way), with a quiet ongoing notification.
+ * moving, every 15 minutes while still, and immediately on a "locate" command. A phone that stays still also asks
+ * Android for its location less often ([FamilyPace]); the motion sensor or the next fix speeds it up again. Runs as
+ * a location foreground service (Android only allows frequent background location that way), with a quiet ongoing
+ * notification.
  */
 class FamilyLocationService : Service(), LocationListener {
 
@@ -59,7 +66,6 @@ class FamilyLocationService : Service(), LocationListener {
 
     private val MOVING_INTERVAL_MS = TimeUnit.MINUTES.toMillis(2)
     private val STILL_INTERVAL_MS = TimeUnit.MINUTES.toMillis(15)
-    private val UPDATE_INTERVAL_MS = TimeUnit.SECONDS.toMillis(30)
     private const val MOVING_METERS = 100f
     private const val MOVING_SPEED = 1.5f
 
@@ -100,6 +106,14 @@ class FamilyLocationService : Service(), LocationListener {
   private var lastSentAt = 0L
   private var moving = false
   private var listening = false
+  private val pace = FamilyPace(SystemClock.elapsedRealtime())
+
+  /** Wakes the service when a still phone starts to move. One-shot: Android switches it off after it fires. */
+  private val motionListener = object : TriggerEventListener() {
+    override fun onTrigger(event: TriggerEvent?) {
+      if (pace.speedUp(SystemClock.elapsedRealtime())) restartListening()
+    }
+  }
 
   override fun onBind(intent: Intent?): IBinder? = null
 
@@ -136,6 +150,7 @@ class FamilyLocationService : Service(), LocationListener {
       lastKnown()?.let { report(it, force = true) }
       // A fresh fix usually follows within seconds; report it too.
       lastSentAt = 0
+      if (pace.speedUp(SystemClock.elapsedRealtime())) restartListening()
     }
     return START_STICKY
   }
@@ -157,18 +172,34 @@ class FamilyLocationService : Service(), LocationListener {
     }
     for (provider in providers) {
       try {
-        manager.requestLocationUpdates(provider, UPDATE_INTERVAL_MS, 0f, this, Looper.getMainLooper())
+        manager.requestLocationUpdates(provider, pace.intervalMs, 0f, this, Looper.getMainLooper())
         listening = true
       } catch (e: Exception) {
         Log.w(TAG, "Couldn't listen to $provider", e)
       }
     }
     // Make sure "still" phones still check in every 15 minutes even if no new fix arrives.
+    handler.removeCallbacks(heartbeat)
     handler.postDelayed(heartbeat, STILL_INTERVAL_MS)
+    if (pace.intervalMs == FamilyPace.SLOW_INTERVAL_MS) watchForMotion()
+  }
+
+  /** Asks Android again with the new [FamilyPace.intervalMs]. */
+  private fun restartListening() {
+    if (!running) return
+    stopListening()
+    startListening()
+  }
+
+  private fun watchForMotion() {
+    val sensors = getSystemService(SensorManager::class.java) ?: return
+    val sensor = sensors.getDefaultSensor(Sensor.TYPE_SIGNIFICANT_MOTION) ?: return
+    sensors.requestTriggerSensor(motionListener, sensor)
   }
 
   private fun stopListening() {
     handler.removeCallbacks(heartbeat)
+    getSystemService(SensorManager::class.java)?.cancelTriggerSensor(motionListener, null)
     if (listening) {
       getSystemService(LocationManager::class.java)?.removeUpdates(this)
       listening = false
@@ -192,6 +223,7 @@ class FamilyLocationService : Service(), LocationListener {
 
   override fun onLocationChanged(location: Location) {
     report(location, force = false)
+    if (pace.onFix(moving, SystemClock.elapsedRealtime())) restartListening()
   }
 
   /** Sends [location] if it's due: 2 minutes apart while moving, 15 while still. */

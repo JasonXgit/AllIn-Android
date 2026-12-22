@@ -27,6 +27,7 @@ import org.thoughtcrime.securesms.conversationlist.model.ConversationFilter
 import org.thoughtcrime.securesms.conversationlist.model.ConversationReader
 import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.database.ThreadTable
+import org.thoughtcrime.securesms.googlevoice.GoogleVoiceInbox
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
 
 @RunWith(RobolectricTestRunner::class)
@@ -49,6 +50,10 @@ class UnarchivedConversationListDataSourceTest {
 
     mockkObject(SignalDatabase)
     every { SignalDatabase.threads } returns threadTable
+
+    // AllIn: Google Voice and phone texts are off unless a test adds some.
+    mockkStatic(GoogleVoiceInbox::class)
+    every { GoogleVoiceInbox.allTextThreads() } returns emptyList()
 
     allChatsFolder = setupAllChatsFolder()
     testSubject = UnarchivedConversationListDataSource(allChatsFolder, ConversationFilter.OFF, false)
@@ -270,6 +275,33 @@ class UnarchivedConversationListDataSourceTest {
     cursor.moveToLast()
     assertEquals(0, cursor.getColumnIndex(ConversationReader.HEADER_COLUMN[0]))
   }
+
+  @Test
+  fun givenTextThreads_whenIGetTotalCount_thenIExpectThemCountedWithOneDateQuery() {
+    // GIVEN
+    every { threadTable.getPinnedConversationListCount(ConversationFilter.OFF, allChatsFolder) } returns 0
+    every { threadTable.getUnarchivedConversationListCount(ConversationFilter.OFF, allChatsFolder) } returns 3
+    every { threadTable.getArchivedConversationListCount(ConversationFilter.OFF) } returns 0
+    every { threadTable.getUnpinnedConversationDatesNewerThan(any()) } returns listOf(90L, 60L)
+    every { GoogleVoiceInbox.allTextThreads() } returns listOf(textThread(-1, 80L), textThread(-2, 50L))
+
+    // WHEN
+    val result = testSubject.totalCount
+
+    // THEN
+    assertEquals(5, result)
+    verify(exactly = 1) { threadTable.getUnpinnedConversationDatesNewerThan(50L) }
+  }
+
+  private fun textThread(listId: Long, dateMs: Long) = GoogleVoiceInbox.ThreadSummary(
+    listId = listId,
+    threadId = "t$listId",
+    name = "",
+    snippet = "",
+    dateMs = dateMs,
+    unread = false,
+    lastMessageOutgoing = false
+  )
 
   private fun setupThreadDatabaseCursors(pinned: Int, unpinned: Int) {
     every {

@@ -1,5 +1,6 @@
 package org.thoughtcrime.securesms.googlevoice
 
+import android.os.SystemClock
 import androidx.annotation.WorkerThread
 import org.signal.core.util.logging.Log
 import org.thoughtcrime.securesms.dependencies.AppDependencies
@@ -54,6 +55,29 @@ object GoogleVoiceInbox {
   @JvmStatic
   fun findAny(listId: Long): ThreadSummary? = find(listId) ?: org.thoughtcrime.securesms.googlemessages.GoogleMessages.threads().firstOrNull { it.listId == listId }
 
+  /** When the last fetch started (elapsed ms); null before the first one and after a failure. */
+  @Volatile
+  private var lastStartedAt: Long? = null
+
+  private const val JUST_OPENED_MS = 5_000L
+  private const val REFRESH_MS = 15_000L
+  private const val LIVE_REFRESH_MS = 60_000L
+
+  /**
+   * Whether the chat list should fetch again: straight away when it was [justOpened] (unless the start of the app just
+   * did), then now and then. With [live] updates, new texts already trigger their own fetch.
+   */
+  fun isDue(lastStartedAt: Long?, now: Long, live: Boolean, justOpened: Boolean): Boolean {
+    val maxAge = if (justOpened) JUST_OPENED_MS else if (live) LIVE_REFRESH_MS else REFRESH_MS
+    return lastStartedAt == null || now - lastStartedAt >= maxAge
+  }
+
+  /** [refresh], unless a recent one is still good enough. */
+  @WorkerThread
+  fun refreshIfDue(justOpened: Boolean) {
+    if (!isActive() || isDue(lastStartedAt, SystemClock.elapsedRealtime(), GoogleVoiceMonitor.live, justOpened)) refresh()
+  }
+
   /** Fetches the latest threads and redraws the chat list if anything changed. Returns the threads, or null on failure. */
   @WorkerThread
   fun refresh(): List<Thread>? {
@@ -62,6 +86,7 @@ object GoogleVoiceInbox {
       return null
     }
 
+    lastStartedAt = SystemClock.elapsedRealtime()
     return try {
       val threads = GoogleVoiceApi.listThreads().threads
       val summaries = threads
@@ -73,6 +98,7 @@ object GoogleVoiceInbox {
     } catch (e: Exception) {
       // Not only GoogleVoiceException: this runs in the background, where anything uncaught would close the app.
       Log.w(TAG, "Refresh failed", e)
+      lastStartedAt = null
       null
     }
   }

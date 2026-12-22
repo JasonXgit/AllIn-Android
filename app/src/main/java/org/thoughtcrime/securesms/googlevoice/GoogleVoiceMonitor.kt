@@ -37,8 +37,10 @@ object GoogleVoiceMonitor {
 
   private var job: Job? = null
 
+  /** Whether Google's realtime channel is open, so new texts arrive without asking. */
   @Volatile
-  private var live = false
+  var live = false
+    private set
 
   /** A short description of the connection, for the settings screen. */
   @Volatile
