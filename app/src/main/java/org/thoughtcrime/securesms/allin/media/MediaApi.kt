@@ -683,12 +683,76 @@ object MediaApi {
     return details(item)
   }
 
+  // ---------- Track: a message each time something is updated ----------
+
+  private fun trackLabel(): String {
+    val digits = myDigits()
+    if (digits.length < 8) throw MediaException("This phone doesn't know your Signal number, so it can't track.")
+    return "track-$digits"
+  }
+
+  /** Where a tag for [item] goes: movies and shows carry it themselves, music on the artist. */
+  private fun tagTarget(item: MediaItem): Triple<String, String, Int>? {
+    val (path, idsField, id) = when (item.type) {
+      MediaType.MOVIE -> Triple("/movie", "movieIds", item.libraryId)
+      MediaType.SERIES -> Triple("/series", "seriesIds", item.libraryId)
+      MediaType.ARTIST -> Triple("/artist", "artistIds", item.libraryId)
+      MediaType.ALBUM -> Triple(
+        "/artist",
+        "artistIds",
+        item.raw.int("artistId")?.takeIf { it > 0 } ?: item.raw.optJSONObject("artist")?.let(::libraryId)
+      )
+    }
+    return id?.let { Triple(path, idsField, it) }
+  }
+
+  private fun findTag(section: MediaSection, label: String): Int? = get(section, "/tag").objects().firstOrNull { it.str("label") == label }?.int("id")
+
+  /** Whether this account tracks [item] (music: its artist). */
+  @WorkerThread
+  @Throws(MediaException::class)
+  fun isTracked(item: MediaItem): Boolean {
+    val label = trackLabel()
+    val (path, _, id) = tagTarget(item) ?: return false
+    val tagId = findTag(item.section, label) ?: return false
+    val tags = (get(item.section, "$path/$id") as? JSONObject)?.optJSONArray("tags") ?: return false
+    return (0 until tags.length()).any { tags.optInt(it) == tagId }
+  }
+
+  /**
+   * Starts or stops tracking [item] with a "track-<phone digits>" tag: media-notify then sends a Signal message every
+   * time something new (episodes, albums, a better copy of a movie) arrives. Unlike the request tag, errors show.
+   */
+  @WorkerThread
+  @Throws(MediaException::class)
+  fun track(item: MediaItem, on: Boolean): Boolean {
+    val section = item.section
+    val label = trackLabel()
+    val (path, idsField, id) = tagTarget(item) ?: throw MediaException("It isn't on the request list yet.")
+    var tagId = findTag(section, label)
+    if (tagId == null && on) {
+      tagId = (call(section, section.apiKey, "POST", "/tag", JSONObject().put("label", label)) as? JSONObject)?.int("id")
+    }
+    if (tagId != null) {
+      call(
+        section,
+        section.apiKey,
+        "PUT",
+        "$path/editor",
+        JSONObject().put(idsField, JSONArray().put(id)).put("tags", JSONArray().put(tagId)).put("applyTags", if (on) "add" else "remove")
+      )
+    }
+    // Read it back, so the button never claims something the server didn't do.
+    if (isTracked(item) != on) throw MediaException("${section.host} didn't save it. Try again later.")
+    return on
+  }
+
   // ---------- Requests: what this person asked for ----------
 
   /** Movie and episode files are served read-only by the gated file host, at their path on the server. */
   private const val FILES_URL = "https://files.jason.ky"
 
-  private fun myDigits(): String = try {
+  internal fun myDigits(): String = try {
     SignalStore.account.e164.orEmpty().filter { it.isDigit() }
   } catch (e: Exception) {
     ""
@@ -720,21 +784,26 @@ object MediaApi {
 
   private fun sectionRequests(section: MediaSection, digits: String): List<RequestEntry> {
     if (!section.signedIn) return emptyList()
-    val tag = get(section, "/tag").objects().firstOrNull { it.str("label") == "req-$digits" } ?: return emptyList()
-    val detail = get(section, "/tag/detail/${tag.int("id")}") as? JSONObject ?: return emptyList()
+    val tags = get(section, "/tag").objects()
     val (idsField, path, queueField) = when (section) {
       MediaSection.MOVIES -> Triple("movieIds", "/movie/", "movieId")
       MediaSection.TV -> Triple("seriesIds", "/series/", "seriesId")
       MediaSection.MUSIC -> Triple("artistIds", "/artist/", "artistId")
     }
-    val ids = detail.optJSONArray(idsField) ?: return emptyList()
+    fun tagged(label: String): List<Int> {
+      val tag = tags.firstOrNull { it.str("label") == label } ?: return emptyList()
+      val ids = (get(section, "/tag/detail/${tag.int("id")}") as? JSONObject)?.optJSONArray(idsField) ?: return emptyList()
+      return (0 until ids.length()).map { ids.optInt(it) }
+    }
+    val tracked = tagged("track-$digits").toSet()
+    val ids = (tagged("req-$digits") + tracked).distinct()
+    if (ids.isEmpty()) return emptyList()
     val progress = try {
       queueProgress(section, queueField)
     } catch (e: MediaException) {
       emptyMap()
     }
-    return (0 until ids.length()).mapNotNull { index ->
-      val id = ids.optInt(index)
+    return ids.mapNotNull { id ->
       val raw = try {
         get(section, "$path$id") as? JSONObject
       } catch (e: MediaException) {
@@ -768,7 +837,7 @@ object MediaApi {
         year = item.year,
         posterUrl = item.posterUrl,
         state = state,
-        statusText = status,
+        statusText = if (id in tracked) "$status · Tracking" else status,
         addedAt = raw.str("added"),
         book = null
       )

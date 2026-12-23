@@ -63,13 +63,14 @@ object BooksApi {
 
   fun cookieHeader(): String? = MediaApi.signInCookie()?.let { "$SIGN_IN_COOKIE=$it" }
 
-  private fun call(method: String, path: String, body: JSONObject? = null): Any? {
+  private fun call(method: String, path: String, body: JSONObject? = null, requester: String = ""): Any? {
     val cookie = cookieHeader() ?: throw MediaException("Sign in with Google first.")
     val request = Request.Builder()
       .url("$BASE_URL$path")
       .header("Cookie", cookie)
       .header("Accept", "application/json")
       .header("User-Agent", USER_AGENT)
+      .apply { if (requester.isNotEmpty()) header("X-Ohana-Requester", requester) }
       .method(method, body?.toString()?.toRequestBody("application/json".toMediaType()))
       .build()
     try {
@@ -128,18 +129,54 @@ object BooksApi {
     }.filter { it.sourceId.isNotBlank() && (language == "any" || it.language.isBlank() || it.language == language) }
   }
 
-  /** Asks Shelfmark to fetch [release] into the library, and remembers it on this device. */
+  /**
+   * Asks Shelfmark to fetch [release] into the library, and remembers it on this device. The gate in front of Shelfmark
+   * reads X-Ohana-Requester (this account's Signal number) and has Jarvis tell them when the book is there; that also
+   * works for a book somebody already asked for, which Shelfmark itself refuses. Returns what to tell the person.
+   */
   @WorkerThread
   @Throws(MediaException::class)
-  fun request(release: BookRelease) {
+  fun request(release: BookRelease): String {
     val body = JSONObject(release.raw.toString())
       .put("title", release.title)
       .put("content_type", "ebook")
     if (release.author.isNotBlank()) body.put("author", release.author)
-    call("POST", "/api/releases/download", body)
+    val digits = MediaApi.myDigits().takeIf { it.length >= 8 }.orEmpty()
+    val have = try {
+      state(release.sourceId) == "complete"
+    } catch (e: MediaException) {
+      false
+    }
+    // Something we have isn't downloaded again; it only goes on this device's list.
+    var already = have
+    if (!have) {
+      try {
+        call("POST", "/api/releases/download", body, digits)
+      } catch (e: MediaException) {
+        if (e.message?.contains(Regex("already in (the )?(download )?queue", RegexOption.IGNORE_CASE)) != true) throw e
+        already = true
+      }
+    }
     val list = requests().filter { it.id != release.sourceId }.toMutableList()
     list.add(0, BookRequest(release.sourceId, release.title, release.author, release.format, System.currentTimeMillis()))
     save(list.take(MAX_REQUESTS_KEPT))
+    if (!already) return "Asked for it. It usually arrives in a few minutes: see Requests."
+    return if (have) {
+      "It's already in the library. You can download it under Requests."
+    } else {
+      "It's already on its way. Jarvis sends you a Signal message when it's there."
+    }
+  }
+
+  /**
+   * Shelfmark's state of one file, also when it finished long ago: the snapshot adds its last 200 downloads, which
+   * /api/status forgets after an hour. null = nobody asked for it lately.
+   */
+  @WorkerThread
+  @Throws(MediaException::class)
+  fun state(id: String): String? {
+    val status = (call("GET", "/api/activity/snapshot") as? JSONObject)?.optJSONObject("status") ?: return null
+    return status.keys().asSequence().firstOrNull { status.optJSONObject(it)?.has(id) == true }
   }
 
   fun requests(): List<BookRequest> {

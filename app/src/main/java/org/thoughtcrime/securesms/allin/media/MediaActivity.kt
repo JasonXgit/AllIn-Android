@@ -120,6 +120,13 @@ class MediaActivity : BaseActivity() {
   private var bookResults by mutableStateOf<List<BookRelease>?>(null)
   private var bookSearchedFor by mutableStateOf("")
   private var selectedBook by mutableStateOf<BookRelease?>(null)
+  private var bookState by mutableStateOf<String?>(null)
+
+  /** Asked for or tracked just now; the message comes once, so there is nothing to stop. */
+  private var bookAsked by mutableStateOf(false)
+
+  /** Whether this person tracks the open item; null while unknown. */
+  private var tracked by mutableStateOf<Boolean?>(null)
 
   private var showRequests by mutableStateOf(false)
   private var requests by mutableStateOf<List<RequestEntry>?>(null)
@@ -189,6 +196,10 @@ class MediaActivity : BaseActivity() {
           onItemClick = { open(it) },
           onAdd = { item, now -> run(if (now) "Added to the request list. Searching for it now." else "Added to the request list.") { MediaApi.add(item, now) } },
           onSearchNow = { item -> run("Searching for it now. It can take a while to download.") { MediaApi.searchNow(item) } },
+          tracked = tracked,
+          onTrack = { item, on -> track(item, on) },
+          bookState = bookState,
+          bookAsked = bookAsked,
           onBackToResults = {
             selected = null
             message = null
@@ -199,10 +210,7 @@ class MediaActivity : BaseActivity() {
           onBookFormat = { bookFormat = it },
           onBookLanguage = { bookLanguage = it },
           onBookSearch = { searchBooks() },
-          onBookClick = {
-            selectedBook = it
-            message = null
-          },
+          onBookClick = { openBook(it) },
           onBookRequest = { requestBook(it) },
           onRequestsClick = {
             showRequests = true
@@ -278,8 +286,7 @@ class MediaActivity : BaseActivity() {
     message = null
     lifecycleScope.launch {
       message = try {
-        withContext(Dispatchers.IO) { BooksApi.request(release) }
-        "Asked for it. It usually arrives in a few minutes: see Requests."
+        withContext(Dispatchers.IO) { BooksApi.request(release) }.also { if (selectedBook?.sourceId == release.sourceId) bookAsked = true }
       } catch (e: MediaException) {
         Log.w(TAG, "Book request failed", e)
         e.message
@@ -364,6 +371,7 @@ class MediaActivity : BaseActivity() {
 
   private fun open(item: MediaItem) {
     selected = item
+    tracked = null
     message = null
     if (item.libraryId == null) return
     lifecycleScope.launch {
@@ -372,6 +380,57 @@ class MediaActivity : BaseActivity() {
       } catch (e: MediaException) {
         // The search result is good enough.
       }
+      loadTracked(item.key)
+    }
+  }
+
+  /** Looks up whether the open item is tracked (after opening it, and once it lands on the list). */
+  private suspend fun loadTracked(key: String) {
+    val item = selected?.takeIf { it.key == key && it.libraryId != null } ?: return
+    val on = try {
+      withContext(Dispatchers.IO) { MediaApi.isTracked(item) }
+    } catch (e: MediaException) {
+      Log.w(TAG, "Couldn't look up tracking", e)
+      // Tracking something twice does no harm, so the button stays usable.
+      if (selected?.key == key) {
+        tracked = false
+        message = "Couldn't check whether you already track this."
+      }
+      return
+    }
+    if (selected?.key == key) tracked = on
+  }
+
+  private fun track(item: MediaItem, on: Boolean) {
+    if (busy) return
+    busy = true
+    message = null
+    lifecycleScope.launch {
+      try {
+        val now = withContext(Dispatchers.IO) { MediaApi.track(item, on) }
+        if (selected?.key == item.key) tracked = now
+        message = if (now) "Tracking it. Jarvis sends you a Signal message when it's updated." else "You no longer track it."
+      } catch (e: MediaException) {
+        Log.w(TAG, "Tracking failed", e)
+        message = e.message
+      } finally {
+        busy = false
+      }
+    }
+  }
+
+  private fun openBook(book: BookRelease) {
+    selectedBook = book
+    bookState = null
+    bookAsked = false
+    message = null
+    lifecycleScope.launch {
+      val state = try {
+        withContext(Dispatchers.IO) { BooksApi.state(book.sourceId) }
+      } catch (e: MediaException) {
+        null
+      }
+      if (selectedBook?.sourceId == book.sourceId) bookState = state
     }
   }
 
@@ -387,8 +446,10 @@ class MediaActivity : BaseActivity() {
     message = null
     lifecycleScope.launch {
       try {
-        replace(withContext(Dispatchers.IO) { action() })
+        val result = withContext(Dispatchers.IO) { action() }
+        replace(result)
         message = done
+        if (tracked == null) loadTracked(result.key)
       } catch (e: MediaException) {
         Log.w(TAG, "Media action failed", e)
         message = e.message
@@ -415,6 +476,10 @@ private fun MediaScreen(
   onItemClick: (MediaItem) -> Unit,
   onAdd: (MediaItem, Boolean) -> Unit,
   onSearchNow: (MediaItem) -> Unit,
+  tracked: Boolean?,
+  onTrack: (MediaItem, Boolean) -> Unit,
+  bookState: String?,
+  bookAsked: Boolean,
   onBackToResults: () -> Unit,
   booksSignedIn: Boolean,
   books: BooksState,
@@ -462,14 +527,14 @@ private fun MediaScreen(
 
       when {
         section == null && !booksSignedIn -> SignInPrompt(BooksApi.HOST, busy, message, onSignInClick)
-        section == null && books.selected != null -> BookDetail(books.selected, busy, message, onBookRequest, onBackToResults = onNavigationClick)
+        section == null && books.selected != null -> BookDetail(books.selected, bookState, bookAsked, busy, message, onBookRequest, onBackToResults = onNavigationClick)
         section == null -> {
           BookSearchBar(books, busy, onBookTermChange, onBookFormat, onBookLanguage, onBookSearch)
           if (message != null) StatusText(message, Modifier.padding(horizontal = 16.dp))
           BookResults(books.results, books.searchedFor, onBookClick)
         }
         section !in signedIn -> SignInPrompt(section.host, busy, message, onSignInClick)
-        selected != null -> Detail(selected, busy, message, onAdd, onSearchNow, onBackToResults)
+        selected != null -> Detail(selected, tracked, busy, message, onAdd, onSearchNow, onTrack, onBackToResults)
         else -> {
           SearchBar(section, term, busy, onTermChange, onSearch)
           if (message != null) StatusText(message, Modifier.padding(horizontal = 16.dp))
@@ -580,10 +645,12 @@ private fun Badge(state: MediaState) {
 @Composable
 private fun Detail(
   item: MediaItem,
+  tracked: Boolean?,
   busy: Boolean,
   message: String?,
   onAdd: (MediaItem, Boolean) -> Unit,
   onSearchNow: (MediaItem) -> Unit,
+  onTrack: (MediaItem, Boolean) -> Unit,
   onBackToResults: () -> Unit
 ) {
   Column(
@@ -639,10 +706,25 @@ private fun Detail(
         }
         MediaState.HAVE -> Unit
       }
+      if (item.libraryId != null && item.state != MediaState.NONE) {
+        OutlinedButton(onClick = { onTrack(item, tracked != true) }, enabled = !busy && tracked != null) {
+          Text(if (tracked == true) "✓ Tracking (stop)" else "Track")
+        }
+      }
       if (busy) CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 3.dp)
     }
 
     if (message != null) StatusText(message, Modifier.padding(top = 8.dp))
+    if (item.libraryId != null && item.state != MediaState.NONE) {
+      StatusText(
+        when (item.type) {
+          MediaType.MOVIE -> "Track: a Signal message when it arrives or a better copy replaces it."
+          MediaType.SERIES -> "Track: a Signal message each time new episodes arrive."
+          MediaType.ARTIST, MediaType.ALBUM -> "Track: a Signal message each time new music by this artist arrives."
+        },
+        Modifier.padding(top = 8.dp)
+      )
+    }
 
     Text(
       text = item.overview.ifBlank { "No synopsis available." },
@@ -862,7 +944,7 @@ private fun BookResults(results: List<BookRelease>?, searchedFor: String, onClic
 }
 
 @Composable
-private fun BookDetail(book: BookRelease, busy: Boolean, message: String?, onRequest: (BookRelease) -> Unit, onBackToResults: () -> Unit) {
+private fun BookDetail(book: BookRelease, state: String?, asked: Boolean, busy: Boolean, message: String?, onRequest: (BookRelease) -> Unit, onBackToResults: () -> Unit) {
   Column(
     modifier = Modifier
       .fillMaxSize()
@@ -873,13 +955,26 @@ private fun BookDetail(book: BookRelease, busy: Boolean, message: String?, onReq
     Text(book.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
     if (book.author.isNotBlank()) Text(book.author, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 4.dp))
     Text(bookLine(book), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+    val have = state == "complete"
+    val onItsWay = state != null && !have && state != "error" && state != "cancelled"
+    if (have || onItsWay) {
+      Text(
+        text = if (have) "✓ We have it" else "Already asked for, on its way",
+        style = MaterialTheme.typography.bodyLarge,
+        fontWeight = FontWeight.SemiBold,
+        color = if (have) Color(0xFF34A853) else MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.padding(top = 12.dp)
+      )
+    }
     Row(modifier = Modifier.padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-      Button(onClick = { onRequest(book) }, enabled = !busy) { Text("Get this one") }
+      Button(onClick = { onRequest(book) }, enabled = !busy && !asked) {
+        Text(if (asked) "✓ Done" else if (have) "Add to my requests" else if (onItsWay) "Track" else "Get this one")
+      }
       if (busy) CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 3.dp)
     }
     if (message != null) StatusText(message, Modifier.padding(top = 8.dp))
     Text(
-      text = "It goes into the family book library, and shows up under My requests, where you can download it to this phone.",
+      text = "It goes into the family book library, and shows up under My requests, where you can download it to this phone. Jarvis sends you a Signal message when it's there.",
       style = MaterialTheme.typography.bodyMedium,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
       modifier = Modifier.padding(top = 16.dp, bottom = 32.dp)
@@ -943,7 +1038,7 @@ private fun RequestsScreen(
           verticalAlignment = Alignment.CenterVertically
         ) {
           Text(
-            text = "Movies, shows and music you asked for in Ohana Messenger, and books asked for on this phone.",
+            text = "Movies, shows and music you asked for or track in Ohana Messenger, and books asked for on this phone.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f)
@@ -957,7 +1052,7 @@ private fun RequestsScreen(
         if (message != null) StatusText(message, Modifier.padding(horizontal = 16.dp))
         when {
           requests == null -> Unit
-          requests.isEmpty() -> Note("Nothing requested yet. Search in Movies, TV Shows, Music or Books and ask for something.")
+          requests.isEmpty() -> Note("Nothing requested or tracked yet. Search in Movies, TV Shows, Music or Books and ask for something.")
           else -> LazyColumn(modifier = Modifier.fillMaxSize()) {
             items(requests, key = { it.key }) { entry ->
               Row(
