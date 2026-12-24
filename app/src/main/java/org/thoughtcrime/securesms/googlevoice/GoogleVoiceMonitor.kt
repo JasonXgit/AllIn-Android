@@ -35,10 +35,16 @@ object GoogleVoiceMonitor {
   private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
   private val checkRequests = Channel<Unit>(Channel.CONFLATED)
 
+  /** Ends the wait before the next try of the realtime channel. */
+  private val reconnectRequests = Channel<Unit>(Channel.CONFLATED)
+
   private var job: Job? = null
 
   @Volatile
   private var live = false
+
+  @Volatile
+  private var signedOut = false
 
   /** A short description of the connection, for the settings screen. */
   @Volatile
@@ -56,6 +62,10 @@ object GoogleVoiceMonitor {
           launch { checkLoop() }
           realtimeLoop()
         }
+      } else if (signedOut) {
+        // Signed in again while already running: try right away.
+        reconnectRequests.trySend(Unit)
+        requestCheck()
       }
     } else if (job != null) {
       Log.i(TAG, "Stopping")
@@ -119,7 +129,10 @@ object GoogleVoiceMonitor {
         Log.w(TAG, "Signed out", e)
         live = false
         status = "Signed out by Google. Sign in again."
-        delay(MAX_BACKOFF_MS)
+        reconnectRequests.tryReceive()
+        signedOut = true
+        withTimeoutOrNull(MAX_BACKOFF_MS) { reconnectRequests.receive() }
+        signedOut = false
       } catch (e: CancellationException) {
         throw e
       } catch (e: Exception) {

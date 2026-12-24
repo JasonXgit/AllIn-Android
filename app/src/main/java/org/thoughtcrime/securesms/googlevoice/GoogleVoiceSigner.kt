@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Base64
 import android.webkit.JavascriptInterface
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -62,6 +63,11 @@ class GoogleVoiceSigner @MainThread constructor(context: Context) {
   @Volatile
   private var allowedScriptUrl: String? = null
 
+  /** Android ended the WebView's process (it does that to free memory); a new signer is needed. */
+  @Volatile
+  var isDead = false
+    private set
+
   private val webView = WebView(context.applicationContext).apply {
     settings.javaScriptEnabled = true
     settings.userAgentString = WebSignInActivity.chromeUserAgent(context)
@@ -72,6 +78,16 @@ class GoogleVoiceSigner @MainThread constructor(context: Context) {
           return null
         }
         return WebResourceResponse("text/plain", "utf-8", 204, "No Content", emptyMap(), ByteArrayInputStream(ByteArray(0)))
+      }
+
+      // Without this, Android closes the whole app along with the WebView's process.
+      override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+        Log.w(TAG, "WebView process ended (crashed: ${detail.didCrash()})")
+        isDead = true
+        scriptLoaded.complete(false)
+        pending.values.forEach { it.complete(null) }
+        view.destroy()
+        return true
       }
     }
   }
@@ -108,6 +124,8 @@ class GoogleVoiceSigner @MainThread constructor(context: Context) {
       }
     } catch (e: Exception) {
       Log.w(TAG, "Couldn't sign message", e)
+      // Start over with a fresh program next time, in case this one is broken.
+      waa = null
       null
     }
   }
@@ -116,10 +134,13 @@ class GoogleVoiceSigner @MainThread constructor(context: Context) {
   fun destroy() {
     scope.cancel()
     pending.values.forEach { it.cancel() }
-    webView.destroy()
+    if (!isDead) {
+      webView.destroy()
+    }
   }
 
   private suspend fun ensureLoaded() {
+    if (isDead) throw GoogleVoiceException.Failed("The WebView's process ended")
     if (waa != null && System.currentTimeMillis() - waaCreatedAt < PROGRAM_LIFETIME_MS && scriptLoaded.isCompleted) {
       return
     }
@@ -143,9 +164,10 @@ class GoogleVoiceSigner @MainThread constructor(context: Context) {
     // Like the web app, report a blank signature once per program. Off the send path, so it doesn't slow sending.
     scope.launch {
       try {
-        val blank = run(null) ?: return@launch
+        val blank = withTimeout(TIMEOUT_MS) { run(null) } ?: return@launch
         withContext(Dispatchers.IO) { GoogleVoiceApi.pingWaa(blank) }
-      } catch (e: GoogleVoiceException) {
+      } catch (e: Exception) {
+        // Anything uncaught here would close the app.
         Log.w(TAG, "Waa ping failed", e)
       }
     }

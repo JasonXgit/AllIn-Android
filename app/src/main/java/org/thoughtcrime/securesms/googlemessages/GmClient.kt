@@ -272,7 +272,10 @@ class GmClient(val auth: GmAuth, private val onEvent: (GmEvent) -> Unit) {
           if (closed || !isActive) break
           errors++
           Log.w(TAG, "Long poll failed ($errors in a row): ${e.javaClass.simpleName}")
-          if (connected) onEvent(GmEvent.ConnectionChanged(false))
+          if (connected) {
+            disconnectedAt = System.currentTimeMillis()
+            onEvent(GmEvent.ConnectionChanged(false))
+          }
           connected = false
           delay(minOf(errors * 5_000L, 60_000L))
         } finally {

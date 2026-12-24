@@ -1,6 +1,7 @@
 package org.thoughtcrime.securesms.googlemessages
 
 import android.util.Base64
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -8,6 +9,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.signal.core.util.logging.Log
 import org.thoughtcrime.securesms.dependencies.AppDependencies
@@ -43,6 +45,7 @@ object GoogleMessages {
 
   private const val CONVERSATION_COUNT = 50
   private const val MESSAGE_COUNT = 40
+  private const val MAX_RETRY_DELAY_MS = 5 * 60_000L
 
   private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -106,16 +109,31 @@ object GoogleMessages {
     client = newClient
     status = "Connecting…"
     job = scope.launch {
-      try {
-        runCatching { newClient.fetchConfig() }.onFailure { Log.w(TAG, "Config fetch failed", it) }
-        newClient.connect()
-        delay(3_000)
-        syncConversations()
-      } catch (e: GmException.LoggedOut) {
-        onLoggedOut()
-      } catch (e: Exception) {
-        Log.w(TAG, "Couldn't connect", e)
-        status = "Couldn't reach Google Messages. Retrying…"
+      var failures = 0
+      var opened = false
+      while (isActive) {
+        try {
+          if (!opened) {
+            runCatching { newClient.fetchConfig() }.onFailure { Log.w(TAG, "Config fetch failed", it) }
+            // Fails without a connection when the session token has to be renewed first. Once this has worked, the
+            // client keeps itself connected.
+            newClient.connect()
+            opened = true
+            delay(3_000)
+          }
+          syncConversations()
+          return@launch
+        } catch (e: GmException.LoggedOut) {
+          onLoggedOut()
+          return@launch
+        } catch (e: CancellationException) {
+          throw e
+        } catch (e: Exception) {
+          failures++
+          Log.w(TAG, "Couldn't connect ($failures in a row)", e)
+          status = "Couldn't reach Google Messages. Retrying…"
+          delay(minOf(failures * 10_000L, MAX_RETRY_DELAY_MS))
+        }
       }
     }
   }

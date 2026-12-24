@@ -5,6 +5,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Bundle
 import android.webkit.CookieManager
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -78,6 +79,13 @@ abstract class WebSignInActivity : BaseActivity() {
     cookies.setAcceptThirdPartyCookies(webView, true)
 
     webView.webViewClient = object : WebViewClient() {
+      // Without this, Android closes the whole app along with the WebView's process.
+      override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+        Log.w(tag, "WebView process ended (crashed: ${detail.didCrash()})")
+        finish()
+        return true
+      }
+
       override fun onPageFinished(view: WebView, url: String) {
         val uri = Uri.parse(url)
         Log.i(tag, "Loaded ${uri.host}${uri.path}")

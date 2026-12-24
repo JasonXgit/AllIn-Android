@@ -72,7 +72,11 @@ object FamilyRinger {
     Log.i(TAG, "Ringing")
 
     val audio = context.getSystemService(AudioManager::class.java)
-    savedVolume = audio.getStreamVolume(AudioManager.STREAM_ALARM)
+    if (savedVolume < 0) {
+      // Not when it's still ringing without sound: the volume is already turned up then.
+      savedVolume = audio.getStreamVolume(AudioManager.STREAM_ALARM)
+    }
+    handler.removeCallbacksAndMessages(null)
     audio.setStreamVolume(AudioManager.STREAM_ALARM, audio.getStreamMaxVolume(AudioManager.STREAM_ALARM), 0)
 
     val sound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM) ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)

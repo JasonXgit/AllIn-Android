@@ -31,6 +31,8 @@ object GoogleVoiceOutbox {
 
   data class Item(
     val localId: String,
+    /** The same for every try of one text, so Google can tell a retry from a new text. */
+    val transactionId: Long,
     val threadId: String,
     val recipients: List<String>,
     val text: String,
@@ -49,6 +51,10 @@ object GoogleVoiceOutbox {
   private var signer: GoogleVoiceSigner? = null
 
   private fun signer(): GoogleVoiceSigner {
+    signer?.takeIf { it.isDead }?.let {
+      it.destroy()
+      signer = null
+    }
     return signer ?: GoogleVoiceSigner(AppDependencies.application).also { signer = it }
   }
 
@@ -60,6 +66,7 @@ object GoogleVoiceOutbox {
   fun send(threadId: String, recipients: List<String>, text: String, jpeg: ByteArray?, preview: Bitmap?) {
     val item = Item(
       localId = "local-${GoogleVoiceApi.newTransactionId()}",
+      transactionId = GoogleVoiceApi.newTransactionId(),
       threadId = threadId,
       recipients = recipients,
       text = text,
@@ -86,11 +93,10 @@ object GoogleVoiceOutbox {
     scope.launch {
       for (attempt in 1..ATTEMPTS) {
         try {
-          val transactionId = GoogleVoiceApi.newTransactionId()
           // Without a signature, send anyway with the web app's placeholder: Google may still accept it.
-          val signature = signer().sign(item.threadId, item.recipients, transactionId) ?: "!".also { Log.w(TAG, "Sending without a signature") }
+          val signature = signer().sign(item.threadId, item.recipients, item.transactionId) ?: "!".also { Log.w(TAG, "Sending without a signature") }
           val response = withContext(Dispatchers.IO) {
-            GoogleVoiceApi.sendSms(item.threadId, item.text, transactionId, signature, item.jpeg)
+            GoogleVoiceApi.sendSms(item.threadId, item.text, item.transactionId, signature, item.jpeg)
           }
           set(item.localId) { it.copy(status = Status.SENT, serverId = response.threadItemID.ifBlank { null }) }
           GoogleVoiceMonitor.requestCheck()
