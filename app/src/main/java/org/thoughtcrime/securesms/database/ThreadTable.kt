@@ -1174,14 +1174,15 @@ class ThreadTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTa
     return readableDatabase.rawQuery(query, null)
   }
 
-  /** AllIn: how many unpinned chats in the main list are newer than [date], to place a Google Voice thread among them. */
-  fun getUnpinnedConversationCountNewerThan(date: Long): Int {
+  /** AllIn: the dates of the unpinned chats in the main list newer than [date], newest first, to place text threads among them. */
+  fun getUnpinnedConversationDatesNewerThan(date: Long): List<Long> {
     return readableDatabase
-      .select("COUNT(*)")
+      .select(DATE)
       .from(TABLE_NAME)
       .where("$ACTIVE = 1 AND $ARCHIVED = 0 AND $PINNED_ORDER IS NULL AND $MEANINGFUL_MESSAGES != 0 AND $DATE > ?", date)
+      .orderBy("$DATE DESC")
       .run()
-      .use { cursor -> if (cursor.moveToFirst()) cursor.getInt(0) else 0 }
+      .readToList { cursor -> cursor.requireLong(DATE) }
   }
 
   fun getArchivedConversationListCount(conversationFilter: ConversationFilter): Int {

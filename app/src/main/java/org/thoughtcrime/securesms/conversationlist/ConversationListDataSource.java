@@ -234,16 +234,18 @@ public abstract class ConversationListDataSource implements PagedDataSource<Long
 
       int unpinnedStart = pinnedCount + getHeaderOffset();
 
-      List<Conversation> rows      = new ArrayList<>(threads.size());
-      List<Integer>      positions = new ArrayList<>(threads.size());
-      for (int i = 0; i < threads.size(); i++) {
-        GoogleVoiceInbox.ThreadSummary thread = threads.get(i);
+      List<Conversation> rows  = new ArrayList<>(threads.size());
+      List<Long>         dates = new ArrayList<>(threads.size());
+      for (GoogleVoiceInbox.ThreadSummary thread : threads) {
         rows.add(new Conversation(ConversationReader.buildGoogleVoiceRecord(thread.getListId(), thread.getDateMs(), thread.getUnread())));
-        positions.add(unpinnedStart + threadTable.getUnpinnedConversationCountNewerThan(thread.getDateMs()) + i);
+        dates.add(thread.getDateMs());
       }
 
+      // Threads are newest first, so the chats newer than the last one are all that matter.
+      List<Long> chatDates = threadTable.getUnpinnedConversationDatesNewerThan(dates.get(dates.size() - 1));
+
       googleVoiceRows      = rows;
-      googleVoicePositions = positions;
+      googleVoicePositions = TextThreadPlacement.positions(unpinnedStart, dates, chatDates);
     }
 
     @Override

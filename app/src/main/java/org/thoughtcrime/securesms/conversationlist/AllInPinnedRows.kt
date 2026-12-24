@@ -63,7 +63,7 @@ class AllInPinnedRows(private val view: ComposeView, private val owner: Lifecycl
   companion object {
     private val TAG = Log.tag(AllInPinnedRows::class.java)
 
-    /** How often Google Voice is re-checked while the chat list is on screen. */
+    /** How often the open chat list looks whether Google Voice is due for a check. */
     private const val GOOGLE_VOICE_REFRESH_MS = 15_000L
   }
 
@@ -105,8 +105,10 @@ class AllInPinnedRows(private val view: ComposeView, private val owner: Lifecycl
 
     owner.lifecycleScope.launch {
       owner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+        var justOpened = true
         while (true) {
-          withContext(Dispatchers.IO) { GoogleVoiceInbox.refresh() }
+          withContext(Dispatchers.IO) { GoogleVoiceInbox.refreshIfDue(justOpened) }
+          justOpened = false
           delay(GOOGLE_VOICE_REFRESH_MS)
         }
       }

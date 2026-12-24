@@ -264,7 +264,8 @@ class ChatListRowMapperTest {
 
   @Test
   fun `rows that are not threads keep the key the data source gave them`() {
-    Conversation.Type.entries.filter { it != Conversation.Type.THREAD }.forEach { type ->
+    // AllIn: this list skips Google Voice rows, so they have no key of their own.
+    Conversation.Type.entries.filter { it != Conversation.Type.THREAD && it != Conversation.Type.GOOGLE_VOICE }.forEach { type ->
       val conversation = synthetic(type)
 
       assertThat(mapper.map(conversation).key).isEqualTo(conversation.threadRecord.threadId)
