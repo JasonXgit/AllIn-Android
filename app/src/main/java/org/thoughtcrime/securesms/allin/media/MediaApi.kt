@@ -18,6 +18,9 @@ import java.io.IOException
 import java.net.URLEncoder
 import java.text.NumberFormat
 import java.util.Locale
+import java.util.concurrent.Callable
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 /** The Media screen's sections; Books is shown but not connected yet. */
@@ -89,6 +92,7 @@ object MediaApi {
 
   private const val USER_AGENT = "OhanaMessenger/1.0"
   private const val MAX_RESULTS = 30
+  private const val MAX_CALLS_AT_ONCE = 5
   private const val PREFERRED_QUALITY = "Any"
   private const val PREFERRED_METADATA = "Standard"
 
@@ -153,6 +157,23 @@ object MediaApi {
   private fun Any?.objects(): List<JSONObject> {
     val array = this as? JSONArray ?: return emptyList()
     return (0 until array.length()).mapNotNull { array.optJSONObject(it) }
+  }
+
+  /** [block] for every item, a few at a time (each is a call to the server); results keep their order. */
+  private fun <T, R> inParallel(items: List<T>, block: (T) -> R): List<R> {
+    if (items.size < 2) return items.map(block)
+    val pool = Executors.newFixedThreadPool(minOf(items.size, MAX_CALLS_AT_ONCE))
+    try {
+      return items.map { pool.submit(Callable { block(it) }) }.map {
+        try {
+          it.get()
+        } catch (e: ExecutionException) {
+          throw e.cause ?: e
+        }
+      }
+    } finally {
+      pool.shutdown()
+    }
   }
 
   private fun JSONObject.str(name: String): String = if (isNull(name)) "" else optString(name)
@@ -466,7 +487,7 @@ object MediaApi {
     }.distinctBy { it.key }.take(MAX_RESULTS)
 
     // Search results don't carry episode or track counts: look those up for what's on the server.
-    return items.map { item ->
+    return inParallel(items) { item ->
       if (item.libraryId != null && item.type != MediaType.MOVIE) {
         try {
           details(item)
@@ -803,12 +824,15 @@ object MediaApi {
     } catch (e: MediaException) {
       emptyMap()
     }
-    return ids.mapNotNull { id ->
-      val raw = try {
+    val records = inParallel(ids) { id ->
+      try {
         get(section, "$path$id") as? JSONObject
       } catch (e: MediaException) {
         null
-      } ?: return@mapNotNull null
+      }
+    }
+    return ids.zip(records).mapNotNull { (id, raw) ->
+      if (raw == null) return@mapNotNull null
       val item = parse(
         when (section) {
           MediaSection.MOVIES -> MediaType.MOVIE
@@ -852,12 +876,8 @@ object MediaApi {
     val result = mutableListOf<RequestEntry>()
     var failure: MediaException? = null
     if (digits.length >= 8) {
-      for (section in MediaSection.entries) {
-        try {
-          result += sectionRequests(section, digits)
-        } catch (e: MediaException) {
-          failure = e
-        }
+      inParallel(MediaSection.entries) { section -> runCatching { sectionRequests(section, digits) } }.forEach { answer ->
+        answer.onSuccess { result += it }.onFailure { failure = it as? MediaException ?: throw it }
       }
     }
     val books = BooksApi.requests()

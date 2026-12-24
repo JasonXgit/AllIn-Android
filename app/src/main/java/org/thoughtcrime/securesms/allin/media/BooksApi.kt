@@ -127,6 +127,8 @@ object BooksApi {
       )
       // LibGen's language filter lets a few others through.
     }.filter { it.sourceId.isNotBlank() && (language == "any" || it.language.isBlank() || it.language == language) }
+      // The list on screen needs every id once.
+      .distinctBy { it.sourceId }
   }
 
   /**

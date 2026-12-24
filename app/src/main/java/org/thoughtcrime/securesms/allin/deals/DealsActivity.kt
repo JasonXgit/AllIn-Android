@@ -39,6 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -170,7 +171,7 @@ private fun DealsScreen(
   if (frozenIds.isEmpty() && filtered.isNotEmpty()) {
     filtered.forEach { frozenIds.add(it.id) }
   }
-  val liveById = data.deals.associateBy { it.id }
+  val liveById = remember(data.deals) { data.deals.associateBy { it.id } }
   val shown = frozenIds.mapNotNull { id -> (liveById[id] ?: lastSeen[id])?.also { lastSeen[id] = it } }
   val frozenSet = frozenIds.toHashSet()
   val waiting = filtered.count { it.id !in frozenSet }
@@ -246,7 +247,9 @@ private fun DealsScreen(
         return@Column
       }
 
-      val listState = rememberLazyListState()
+      // A new list starts at the top with its own state: one that remembered the old place could count cards nobody saw as
+      // scrolled past, and mark them read.
+      val listState = key(filter, refresh) { rememberLazyListState() }
       val currentShown by rememberUpdatedState(shown)
       LaunchedEffect(listState) {
         snapshotFlow { listState.firstVisibleItemIndex }.collect { first ->
@@ -254,7 +257,6 @@ private fun DealsScreen(
           if (past.isNotEmpty()) onScrolledPast(past)
         }
       }
-      LaunchedEffect(filter, refresh) { listState.scrollToItem(0) }
 
       LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
         items(shown, key = { it.id }) { deal ->

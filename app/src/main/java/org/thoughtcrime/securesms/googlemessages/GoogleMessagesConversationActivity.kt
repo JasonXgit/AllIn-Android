@@ -86,7 +86,16 @@ class GoogleMessagesConversationActivity : BaseActivity() {
   }
 
   /** A text being sent from this screen, shown until the phone reports it. */
-  private data class Pending(val localId: String, val text: String, val photo: Bitmap?, val jpeg: ByteArray?, val timestamp: Long, val failed: Boolean)
+  private data class Pending(
+    val localId: String,
+    val text: String,
+    val photo: Bitmap?,
+    val jpeg: ByteArray?,
+    val timestamp: Long,
+    val failed: Boolean,
+    /** Messages on the phone that are not this text: they were there before it, or belong to the same text sent earlier. */
+    val others: Set<String>
+  )
 
   private val theme = DynamicNoActionBarTheme()
 
@@ -159,6 +168,11 @@ class GoogleMessagesConversationActivity : BaseActivity() {
         // Live updates: new messages land in GoogleMessages' cache for open conversations.
         GoogleMessages.changes.collectLatest {
           GoogleMessages.cachedMessages(conversationId)?.let { onLoaded(it) }
+          // Something that arrives while the conversation is on screen has been read. Not inside this block: marking it
+          // read is a change too, which would cancel it halfway.
+          if (GoogleMessages.conversation(conversationId)?.unread == true) {
+            this@GoogleMessagesConversationActivity.lifecycleScope.launch(Dispatchers.IO) { runCatching { GoogleMessages.markRead(conversationId) } }
+          }
         }
       }
     }
@@ -191,8 +205,18 @@ class GoogleMessagesConversationActivity : BaseActivity() {
   private fun onLoaded(messages: List<GoogleMessages.Text>) {
     loaded = messages
     error = null
-    // Once the phone lists a text we sent, drop our placeholder.
-    pending = pending.filterNot { p -> messages.any { it.outgoing && it.text == p.text && it.timestamp >= p.timestamp - 120_000 } }
+    // Once the phone lists a text we sent, drop our placeholder. Each message stands for one text, so the same text sent
+    // twice keeps showing the second one until it's there too (or failed).
+    if (pending.isEmpty()) return
+    val taken = HashSet<String>()
+    val waiting = pending.filter { p ->
+      val match = messages.firstOrNull {
+        it.outgoing && it.text == p.text && it.timestamp >= p.timestamp - 120_000 && it.id !in p.others && it.id !in taken
+      }
+      match?.let { taken += it.id }
+      match == null
+    }
+    pending = if (taken.isEmpty()) waiting else waiting.map { it.copy(others = it.others + taken) }
   }
 
   private fun onPhotoPicked(uri: Uri) {
@@ -210,7 +234,7 @@ class GoogleMessagesConversationActivity : BaseActivity() {
     val text = draft.trim()
     val photo = attachment
     if (text.isEmpty() && photo == null) return
-    val item = Pending("local-${System.nanoTime()}", text, photo?.second, photo?.first, System.currentTimeMillis(), failed = false)
+    val item = Pending("local-${System.nanoTime()}", text, photo?.second, photo?.first, System.currentTimeMillis(), failed = false, others = loaded.orEmpty().filter { it.outgoing }.map { it.id }.toSet())
     pending = pending + item
     draft = ""
     attachment = null

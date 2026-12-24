@@ -129,6 +129,7 @@ class MediaActivity : BaseActivity() {
   private var tracked by mutableStateOf<Boolean?>(null)
 
   private var showRequests by mutableStateOf(false)
+  private var loadingRequests by mutableStateOf(false)
   private var requests by mutableStateOf<List<RequestEntry>?>(null)
   private var openRequest by mutableStateOf<RequestEntry?>(null)
   private var requestFiles by mutableStateOf<List<RequestFile>?>(null)
@@ -167,7 +168,7 @@ class MediaActivity : BaseActivity() {
             requests = requests,
             open = openRequest,
             files = requestFiles,
-            busy = busy,
+            busy = loadingRequests,
             message = message,
             onRefresh = { loadRequests() },
             onOpen = { openRequest(it) },
@@ -297,8 +298,8 @@ class MediaActivity : BaseActivity() {
   }
 
   private fun loadRequests() {
-    if (busy) return
-    busy = true
+    if (loadingRequests) return
+    loadingRequests = true
     message = null
     lifecycleScope.launch {
       try {
@@ -307,7 +308,7 @@ class MediaActivity : BaseActivity() {
         Log.w(TAG, "Couldn't load requests", e)
         message = e.message
       } finally {
-        busy = false
+        loadingRequests = false
       }
     }
   }
@@ -317,12 +318,14 @@ class MediaActivity : BaseActivity() {
     requestFiles = null
     message = null
     lifecycleScope.launch {
-      try {
-        requestFiles = withContext(Dispatchers.IO) { MediaApi.files(entry) }
+      val files = try {
+        withContext(Dispatchers.IO) { MediaApi.files(entry) }
       } catch (e: MediaException) {
-        message = e.message
-        requestFiles = emptyList()
+        if (openRequest?.key == entry.key) message = e.message
+        emptyList()
       }
+      // Another one may have been opened meanwhile.
+      if (openRequest?.key == entry.key) requestFiles = files
     }
   }
 
@@ -787,9 +790,12 @@ private fun Poster(item: MediaItem, width: Dp, height: Dp) {
   }
 }
 
-/** Posters, shrunk to at most ~400px and kept in memory for this run of the app. */
+/** Posters, shrunk to below 800px wide and kept in memory (up to 24 MB) for this run of the app. */
 private object Posters {
-  private val cache = LruCache<String, ImageBitmap>(80)
+  private val cache = object : LruCache<String, ImageBitmap>(24 * 1024 * 1024) {
+    // RGB_565: two bytes for each dot.
+    override fun sizeOf(key: String, value: ImageBitmap): Int = value.width * value.height * 2
+  }
 
   fun cached(url: String?): ImageBitmap? = url?.let { cache.get(it) }
 

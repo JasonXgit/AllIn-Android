@@ -26,14 +26,16 @@ import org.signal.core.util.logging.Log
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.keyvalue.SignalStore
 import java.io.FileOutputStream
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * AllIn: keeps [DealsStore] in step with the Deal Reader.
  *
  * A sync first sends the stars and reads made on the phone, then downloads the newest unread deals (up to
  * [MAX_UNREAD]) and all starred ones (up to [MAX_STARRED]), and saves a small picture for each so the list works
- * offline. It runs every [INTERVAL_MS] while AllIn is running, whenever the phone gets a connection back, and when
- * the Deals screen or the chat list opens.
+ * offline. Usually only the deals added since the last sync are fetched ([addNewUnread]); the whole list is fetched every
+ * [FULL_MS] and whenever the unread count doesn't add up. It runs every [INTERVAL_MS] while AllIn is running, whenever
+ * the phone gets a connection back, and when the Deals screen or the chat list opens.
  */
 object DealsSync {
 
@@ -46,6 +48,15 @@ object DealsSync {
 
   /** A sync started by opening a screen is skipped if the last one was this recent (unless there are changes to send). */
   private const val FRESH_MS = 2 * 60_000L
+
+  /** Scores, prices and "expired" of saved deals are refreshed at least this often. */
+  private const val FULL_MS = 3 * 60 * 60_000L
+
+  /** More new deals than this many pages: fetch the whole list instead. */
+  private const val MAX_NEW_PAGES = 5
+
+  /** A picture that couldn't be saved this often isn't tried again until the app restarts. */
+  private const val MAX_IMAGE_TRIES = 3
 
   private const val IMAGE_MAX_PX = 320
 
@@ -60,6 +71,11 @@ object DealsSync {
   private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
   private val mutex = Mutex()
   private var started = false
+
+  /** When the whole list was last fetched; only used inside [mutex]. */
+  private var lastFull = 0L
+
+  private val imageFailures = ConcurrentHashMap<Long, Int>()
 
   private val _status = MutableStateFlow<Status>(Status.Idle)
   val status: StateFlow<Status> = _status.asStateFlow()
@@ -173,14 +189,20 @@ object DealsSync {
   }
 
   private fun download() {
-    val unread = fetch("unread", MAX_UNREAD)
-    val starred = fetch("starred", MAX_STARRED)
+    val known = DealsStore.current()
     val unreadTotal = unreadCount()
+    val now = System.currentTimeMillis()
+    val added = if (now - lastFull in 0 until FULL_MS) addNewUnread(known, unreadTotal) { before -> DealsApi.items("unread", before, PAGE) } else null
+    val unread = added ?: fetch("unread", MAX_UNREAD).also { lastFull = now }
+    val starred = fetch("starred", MAX_STARRED)
 
     DealsStore.update { d ->
+      // Signed out while this sync was running.
+      if (!active) return@update d
       // Re-apply anything the user changed while this sync was running.
       val merged = (unread + starred)
-        .distinctBy { it.id }
+        .associateBy { it.id }
+        .values
         .sortedWith(compareByDescending<Deal> { it.fetchedAt }.thenByDescending { it.id })
         .map { deal ->
           var x = deal
@@ -190,7 +212,36 @@ object DealsSync {
         }
       d.copy(deals = merged, lastSync = System.currentTimeMillis(), unreadOnServer = unreadTotal ?: unread.size)
     }
-    Log.i(TAG, "Synced ${unread.size} unread and ${starred.size} starred deal(s).")
+    Log.i(TAG, "Synced (${if (added == null) "whole list" else "new only"}) ${unread.size} unread and ${starred.size} starred deal(s).")
+  }
+
+  /**
+   * The unread deals after adding the ones that are new since [known], or null when that can't be done safely: the
+   * count on the site must be exactly what we had plus the new ones (it isn't when deals were read on the website,
+   * removed or merged), otherwise the whole list has to be fetched.
+   */
+  internal fun addNewUnread(known: DealsData, unreadTotal: Int?, page: (before: String?) -> DealsApi.ItemsPage): List<Deal>? {
+    val knownTotal = known.unreadOnServer ?: return null
+    if (unreadTotal == null || unreadTotal < knownTotal) return null
+    val have = known.deals.filter { !it.read }
+    val haveIds = have.map { it.id }.toHashSet()
+    if (haveIds.isEmpty()) return null
+
+    val fetched = mutableListOf<Deal>()
+    var before: String? = null
+    var reachedKnown = false
+    for (i in 0 until MAX_NEW_PAGES) {
+      val next = page(before)
+      fetched += next.items
+      reachedKnown = next.items.any { it.id in haveIds }
+      if (reachedKnown || !next.more) break
+      val last = next.items.lastOrNull() ?: break
+      before = "${last.fetchedAt}:${last.id}"
+    }
+    val added = fetched.count { it.id !in haveIds }
+    if (!reachedKnown || knownTotal + added != unreadTotal) return null
+    // The fetched copies are the latest ones. Stars come from the starred list, which every sync fetches.
+    return (fetched + have.map { if (it.starred) it.copy(starred = false) else it }).distinctBy { it.id }.take(MAX_UNREAD)
   }
 
   private fun fetch(view: String, max: Int): List<Deal> {
@@ -220,14 +271,14 @@ object DealsSync {
     val keep = deals.map { "${it.id}.jpg" }.toSet()
     DealsStore.imageFile(0).parentFile?.listFiles()?.forEach { if (it.name !in keep) it.delete() }
 
-    val missing = deals.filter { it.imageUrl != null && !DealsStore.imageFile(it.id).exists() }
+    val missing = deals.filter { it.imageUrl != null && (imageFailures[it.id] ?: 0) < MAX_IMAGE_TRIES && !DealsStore.imageFile(it.id).exists() }
     if (missing.isEmpty()) return
 
     val permits = Semaphore(4)
     var saved = 0
     missing.chunked(20).forEach { batch ->
       val results = batch.map { deal ->
-        scope.async { permits.withPermit { saveImage(deal) } }
+        scope.async { permits.withPermit { saveImage(deal).also { ok -> if (!ok && isOnline()) imageFailures.merge(deal.id, 1, Int::plus) } } }
       }.awaitAll()
       saved += results.count { it }
       _imagesVersion.value++

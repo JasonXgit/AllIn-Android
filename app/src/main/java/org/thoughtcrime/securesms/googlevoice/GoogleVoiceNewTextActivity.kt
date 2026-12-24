@@ -75,6 +75,9 @@ class GoogleVoiceNewTextActivity : BaseActivity() {
   private var status by mutableStateOf<String?>(null)
   private var sending by mutableStateOf(false)
 
+  /** The last try's text and its transaction ID: sending the same thing again keeps the ID, so it can't arrive twice. */
+  private var lastTry: Pair<List<Any?>, Long>? = null
+
   private var searchJob: Job? = null
   private lateinit var signer: GoogleVoiceSigner
 
@@ -223,7 +226,9 @@ class GoogleVoiceNewTextActivity : BaseActivity() {
     status = null
     lifecycleScope.launch {
       try {
-        val transactionId = GoogleVoiceApi.newTransactionId()
+        val content = listOf(numbers, text, photo)
+        val transactionId = lastTry?.takeIf { it.first == content }?.second ?: GoogleVoiceApi.newTransactionId()
+        lastTry = content to transactionId
         val signature = signer.sign("", numbers, transactionId) ?: "!".also { Log.w(TAG, "Sending without a signature") }
         val response = withContext(Dispatchers.IO) {
           GoogleVoiceApi.sendSms("", text, transactionId, signature, photo?.jpeg, recipients = numbers)
