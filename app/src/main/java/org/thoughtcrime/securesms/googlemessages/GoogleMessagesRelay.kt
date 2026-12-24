@@ -42,12 +42,16 @@ object GoogleMessagesRelay {
 
   private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-  @Volatile private var desktopSeenAt = 0L
   @Volatile private var threadsPush: Job? = null
+
+  /** Texts Desktop asked to send, by its ID: the conversation once sent, "" while busy. */
+  private val sends = object : LinkedHashMap<String, String>() {
+    override fun removeEldestEntry(eldest: Map.Entry<String, String>): Boolean = size > 200
+  }
 
   private fun enabled() = GoogleMessages.isActive() && SignalStore.googleMessages.relayToDesktop
 
-  private fun desktopListening() = System.currentTimeMillis() - desktopSeenAt < LISTENING_FOR_MS
+  private fun desktopListening() = System.currentTimeMillis() - SignalStore.googleMessages.desktopSeenAt in 0 until LISTENING_FOR_MS
 
   /** A relay message from one of the user's other devices. */
   @JvmStatic
@@ -61,7 +65,7 @@ object GoogleMessagesRelay {
     // Messages from other phones (another AllIn sending threads) are not for us.
     val type = request.optString("t")
     if (type !in setOf("hello", "thread", "send", "read", "media", "new")) return
-    desktopSeenAt = System.currentTimeMillis()
+    SignalStore.googleMessages.desktopSeenAt = System.currentTimeMillis()
 
     if (!enabled()) {
       send(JSONObject().put("t", "off").put("reason", if (SignalStore.googleMessages.relayToDesktop) "Phone texts are off on the phone" else "Turned off for Desktop on the phone"))
@@ -80,6 +84,13 @@ object GoogleMessagesRelay {
           "read" -> GoogleMessages.markRead(request.getString("id"))
           "send", "new" -> {
             val localId = request.optString("localId")
+            // Signal keeps requests while this phone is offline, so a text and the person's retries of it can all arrive
+            // at once: send it one time.
+            val earlier = synchronized(sends) { sends.putIfAbsent(localId, "") }
+            if (earlier != null) {
+              if (earlier.isNotEmpty()) send(JSONObject().put("t", "sent").put("localId", localId).put("ok", true).put("id", earlier))
+              return@launch
+            }
             try {
               val id = if (type == "new") {
                 val numbers = request.getJSONArray("numbers").let { a -> (0 until a.length()).map { a.getString(it) } }
@@ -89,9 +100,11 @@ object GoogleMessagesRelay {
               }
               val jpeg = request.optString("jpeg").takeIf { it.isNotEmpty() }?.let { Base64.decode(it, Base64.DEFAULT) }
               GoogleMessages.send(id, request.optString("text"), jpeg, jpeg?.let { "image/jpeg" }, jpeg?.let { "photo.jpg" })
+              synchronized(sends) { sends[localId] = id }
               send(JSONObject().put("t", "sent").put("localId", localId).put("ok", true).put("id", id))
             } catch (e: Exception) {
               Log.w(TAG, "Relay send failed", e)
+              synchronized(sends) { sends.remove(localId) }
               send(JSONObject().put("t", "sent").put("localId", localId).put("ok", false).put("error", e.message ?: "Not sent"))
             }
           }

@@ -16,6 +16,7 @@ class GoogleMessagesValues internal constructor(store: KeyValueStore) : SignalSt
     private const val NOTIFICATIONS: String = "google_messages.notifications"
     private const val NOTIFIED_UP_TO: String = "google_messages.notified_up_to"
     private const val RELAY: String = "google_messages.relay"
+    private const val DESKTOP_SEEN_AT: String = "google_messages.desktop_seen_at"
   }
 
   public override fun onFirstEverAppLaunch() = Unit
@@ -35,6 +36,9 @@ class GoogleMessagesValues internal constructor(store: KeyValueStore) : SignalSt
 
   /** Whether AllIn on your computer may read and send these texts through this phone. */
   var relayToDesktop by booleanValue(RELAY, true)
+
+  /** When AllIn on the computer last asked for something (ms); kept so new texts still go there after the app restarts. */
+  var desktopSeenAt by longValue(DESKTOP_SEEN_AT, 0)
 
   val paired: Boolean
     get() = authJson != null
