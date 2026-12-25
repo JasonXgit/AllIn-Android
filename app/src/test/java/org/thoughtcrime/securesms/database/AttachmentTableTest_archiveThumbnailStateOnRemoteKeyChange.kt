@@ -21,6 +21,7 @@ import org.signal.network.api.AttachmentUploadResult
 import org.thoughtcrime.securesms.database.AttachmentTable.ArchiveTransferState
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
 import org.thoughtcrime.securesms.testutil.SystemOutLogger
+import org.thoughtcrime.securesms.testutil.WindowsRenameRule
 import org.whispersystems.signalservice.api.messages.SignalServiceAttachmentRemoteId
 import kotlin.random.Random
 
@@ -34,6 +35,8 @@ import kotlin.random.Random
 class AttachmentTableTest_archiveThumbnailStateOnRemoteKeyChange {
 
   @get:Rule val recipients = RecipientTestRule()
+
+  @get:Rule val windowsRename = WindowsRenameRule()
 
   companion object {
     @BeforeClass

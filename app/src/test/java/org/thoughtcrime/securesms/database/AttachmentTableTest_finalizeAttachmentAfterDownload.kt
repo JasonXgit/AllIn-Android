@@ -19,6 +19,7 @@ import org.signal.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
+import org.thoughtcrime.securesms.testutil.WindowsRenameRule
 import java.io.ByteArrayInputStream
 import java.util.UUID
 import kotlin.random.Random
@@ -33,6 +34,8 @@ import kotlin.random.Random
 class AttachmentTableTest_finalizeAttachmentAfterDownload {
 
   @get:Rule val recipients = RecipientTestRule()
+
+  @get:Rule val windowsRename = WindowsRenameRule()
 
   private lateinit var alice: RecipientId
   private lateinit var bob: RecipientId

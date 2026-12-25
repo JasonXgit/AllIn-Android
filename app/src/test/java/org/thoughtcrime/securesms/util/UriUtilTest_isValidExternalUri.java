@@ -16,10 +16,12 @@ import org.junit.runner.RunWith;
 import org.robolectric.ParameterizedRobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
+import java.io.File;
 import java.util.Arrays;
 import java.util.Collection;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assume.assumeFalse;
 
 @RunWith(ParameterizedRobolectricTestRunner.class)
 @Config(manifest = Config.NONE, application = Application.class)
@@ -28,7 +30,8 @@ public class UriUtilTest_isValidExternalUri {
   private final String  input;
   private final boolean output;
 
-  private static final String APPLICATION_ID = "org.thoughtcrime.securesms";
+  /** AllIn: replaced by the real package name in the test, because ours is not Signal's. */
+  private static final String APPLICATION_ID = "APPLICATION_ID";
 
   @ParameterizedRobolectricTestRunner.Parameters
   public static Collection<Object[]> data() {
@@ -64,7 +67,10 @@ public class UriUtilTest_isValidExternalUri {
   @Test
   public void parse() {
     Context context = ApplicationProvider.getApplicationContext();
-    Uri     uri     = Uri.parse(input);
+    Uri     uri     = Uri.parse(input.replace(APPLICATION_ID, context.getPackageName()));
+
+    // Windows has no /sdcard: there the full path starts with a drive letter, so no file:// path can count as valid
+    assumeFalse(output && input.startsWith("file:") && File.separatorChar == '\\');
 
     assertEquals(output, UriUtil.isValidExternalUri(context, uri));
   }
