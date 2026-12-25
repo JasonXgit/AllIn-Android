@@ -110,7 +110,10 @@ jobs:
         bundle="OhanaMessenger-$version-play.aab"
         cp "$(ls app/build/outputs/bundle/playProdRelease/*.aab | head -1)" "$bundle"
         echo "bundle=$bundle" >> "$GITHUB_OUTPUT"
-        gh release create "v$version" "$asset" latest.json "$bundle" --target "$GITHUB_SHA" --title "Ohana Messenger $version" \
+        # Started by hand from another branch = a trial: a pre-release, which the installed apps don't offer, and nothing goes
+        # to Google Play. When it's good: untick "pre-release" on GitHub, then run "AllIn Google Play upload" with its tag.
+        trial=""; [ "$GITHUB_REF" = refs/heads/allin ] || trial=--prerelease
+        gh release create "v$version" "$asset" latest.json "$bundle" $trial --target "$GITHUB_SHA" --title "Ohana Messenger $version" \
           --notes "${NOTES:-Ohana Messenger update}"
       env:
         GH_TOKEN: ${{ github.token }}
@@ -121,7 +124,7 @@ jobs:
     # Console. Without the secret this is skipped; upload OhanaMessenger-<version>-play.aab from the GitHub release by hand.
     - name: Upload to Google Play (internal testing)
       id: play
-      if: steps.version.outputs.exists != 'true' && env.HAS_PLAY_JSON == 'true'
+      if: github.ref == 'refs/heads/allin' && steps.version.outputs.exists != 'true' && env.HAS_PLAY_JSON == 'true'
       continue-on-error: true
       uses: r0adkll/upload-google-play@v1
       with:
